@@ -58,7 +58,7 @@ const report=await p.evaluate(()=>{
 console.log(report)
 assert.deepEqual(report.bad,[])
 assert(await p.evaluate(()=>sets[151].filter(t=>t[2].teach).length===10))
-for(const i of [0,8,35,86,151,165,203,207,241,254,...Array.from({length:13},(_,i)=>255+i)]){
+for(const i of [0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({length:13},(_,i)=>255+i)]){
  await p.evaluate(i=>openLesson(i,true),i)
  const count=await p.evaluate(()=>tasks.length)
  for(let k=0;k<count;k++){
@@ -68,9 +68,11 @@ for(const i of [0,8,35,86,151,165,203,207,241,254,...Array.from({length:13},(_,i
    if(task[4]==='memory'){
     if(!by('ref').hidden||by('guide').children.length||by('check').innerText.includes('Hide'))throw Error('Memory leaked')
    }
-   if(task[2].base.length!==by('scaffold').children.length)throw Error('Underlay')
+   const expected=[...task[2].context,...task[2].guides].map(([,path])=>path)
+   const actual=[...by('scaffold').querySelectorAll('path')].map(p=>p.getAttribute('d'))
+   if(expected.join()!==actual.join())throw Error('Underlay')
    if(lines.length||score()!==null)throw Error('Prefill counted as ink')
-   const anchored=task[2].base.length>0||!!task[2].photo
+   const anchored=expected.length>0||!!task[2].photo
    const free=task[4]!=='trace'&&!anchored
    lines=task[3].map(d=>{
     const path=document.createElementNS('http://www.w3.org/2000/svg','path')
@@ -103,6 +105,6 @@ for(const i of [0,8,35,86,151,165,203,207,241,254,...Array.from({length:13},(_,i
 await click('review')
 assert(await p.evaluate(()=>state.review&&state.queue.length===2))
 await click('back');await p.reload();await p.waitForSelector('.hero')
-assert.equal(await p.evaluate(()=>course.filter((_,i)=>isDone(i)).length),23)
+assert.equal(await p.evaluate(()=>course.filter((_,i)=>isDone(i)).length),25)
 assert.deepEqual(errors,[])
 }finally{await browser.close()}

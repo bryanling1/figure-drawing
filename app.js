@@ -452,7 +452,7 @@ function score(){
  }
  let overlay=''
  // Starter artwork fixes the scale and position of both the ink and feedback.
- const blank=!task[2].base.length&&!task[2].photo&&!['trace','dots'].includes(task[4])
+ const blank=!task[2].guides.length&&!task[2].context.length&&!task[2].photo&&!['trace','dots'].includes(task[4])
  if(blank){
   // Brush width shouldn't change the proportions of a small drawing.
   if(!lines.some(l=>l.erase)){
@@ -1613,8 +1613,8 @@ Reaching up|Lift the right ~shoulder ridge~. Shorten the slope beside the neck.|
 Front|Draw the ~breastbone~ and the arch below it. Continue down the middle.|M200 101V231 M92 279Q162 263 200 231Q238 263 308 279 M200 231V481|Place the ~belly muscles~ on either side. Sweep the sides down toward the hips.|M148 252L161 447 M252 252L239 447 M151 313H249 M157 378H243 M92 279L139 418 M308 279L261 418|The middle line splits each short band into two. Start with that line to keep the pairs aligned.||The lower end of the breastbone marks where the ribs begin to spread to either side.|Follow the middle from chest to belly. Each short band should cross it without drifting sideways.
 Turning right|Shift the ~rib arch~ right. Curve the middle back toward the belt.|M238 105L252 229 M102 275L252 229L307 281 M252 229Q258 366 200 481|Narrow the far ~belly muscles~. Pull the long side diagonally across the waist.|M191 248L161 447 M278 251L239 447 M184 309L266 323 M174 377L253 389 M102 275L158 414 M307 281L264 411|The right half turns away. Its bands look shorter even though the muscles have not shrunk.||The upper end of the middle line travels with the ribs while the lower end stays near the belt.|Look for more room between the bands and the outside edge on the side turned toward us.
 #Chest on a curved surface|Start where the breast attaches to the ribs. A raised arm changes that attachment and the fold below it.
-At rest|The gray oval is the rib cage. The collarbones run from the throat to the shoulders. Below them, draw two ~attachments~ where the breasts begin on the chest. Leave a gap over the breastbone in the middle.|M86 191Q134 132 191 207 M209 207Q266 132 314 191|Keep the upper curves. Add the ~lower folds~ where the breasts meet the ribs underneath. Then wrap a short guide across each breast.|M86 191Q57 332 151 323Q192 316 191 255 M314 191Q343 332 249 323Q208 316 209 255 M91 249Q137 284 186 251 M214 251Q263 284 309 249|The folds show where the weight settles with both arms down. The short lines show how a stripe on a shirt would bend over that rounded surface.|@200,251,135,169|The ribs give the chest its shape. The chest muscles lie over the ribs, and breast tissue sits on top of the muscles. These curves help place that softer layer before you draw its weight.|Compare each short guide with the fold below it. The guide crosses the surface. The fold marks the bottom edge.
-One arm raised|Lift the right ~attachment~ toward the arm. Keep the left at rest.|M86 191Q134 132 191 207 M209 207Q255 104 301 123 M301 123L344 43|Lift and shorten the right ~fold~. Raise its curved guide too.|M86 191Q57 332 151 323Q192 316 191 255 M301 123Q346 255 271 275Q224 287 212 242 M91 249Q137 284 186 251 M217 222Q265 246 316 184|The skin stretches on the raised side. Leaving both folds level would hide the pull of the arm.|@200,251,135,169|The armpit lifts first. Following it keeps the upper chest attached to the moving shoulder.|Look at the difference between the two lower edges. It should agree with which arm is raised.
+At rest|The gray oval is the rib cage. The collarbones run from the throat to the shoulders. Below them, draw two ~attachments~ where the breasts begin on the chest. Leave a gap over the breastbone in the middle.|M86 191Q134 132 191 207 M209 207Q266 132 314 191|Keep the upper curves. Add the ~lower folds~ where the breasts meet the ribs underneath. Then wrap a short guide across each breast.|M86 191Q57 332 151 323Q192 316 191 255 M314 191Q343 332 249 323Q208 316 209 255 M91 249Q137 284 186 251 M214 251Q263 284 309 249|The folds show where the weight settles with both arms down. The short lines show how a stripe on a shirt would bend over that rounded surface.|@200,251,135,169|The faint fan shapes are the chest muscles. Follow each one from the breastbone to the arm. The breast sits on top, so its outline crosses the muscle underneath. Draw only the blue curves.|Compare each short guide with the fold below it. The guide crosses the surface. The fold marks the bottom edge.
+One arm raised|Lift the right ~attachment~ toward the arm. Keep the left at rest.|M86 191Q134 132 191 207 M209 207Q255 104 301 123 M301 123L344 43|Lift and shorten the right ~fold~. Raise its curved guide too.|M86 191Q57 332 151 323Q192 316 191 255 M301 123Q346 255 271 275Q224 287 212 242 M91 249Q137 284 186 251 M217 222Q265 246 316 184|The skin stretches on the raised side. Leaving both folds level would hide the pull of the arm.|@200,251,135,169|The chest muscles connect to the upper arms. Follow the faint outline on the right to see how the raised arm stretches the muscle beneath the breast.|Look at the difference between the two lower edges. It should agree with which arm is raised.
 #Back into hips|Use the small triangle at the bottom of the spine to connect the turn of the back to the top of the hips.
 Standing|Sweep the ~back muscles~ from both armpits to the waist. Mark the groove between them.|M64 142Q88 312 155 357 M336 142Q312 312 245 357 M200 121V365|Join the ~hip ridges~ to the two dimples. Drop a triangle between them.|M77 406Q103 337 167 366 M323 406Q297 337 233 366 M167 366L200 429L233 366Z|The triangle points down between the hips. Its top edge gives you a short belt line to check against the shoulders.||The wide back narrows before the hip bones begin. That change tells you where the waist belongs.|Use the groove down the back to find the space between the dimples. This connects the back to the hips.
 Leaning|Stretch the left ~side~. Bend the groove toward the higher hip.|M105 85Q69 249 135 380 M356 189Q301 301 249 331 M255 115Q283 280 199 354|Tilt the ~hip ridges~ up on the right. Rotate the triangle with them.|M71 438Q94 374 166 370 M310 370Q286 303 231 340 M166 370L221 413L231 340Z|The shorter distance from armpit to hip tells you where the skin will bunch.||One side of the back gets shorter as the shoulder comes closer to the hip.|The groove bends toward the tilted triangle. They should look like two parts of one continuous spine.
@@ -2699,6 +2699,26 @@ function teachingContext(i,s){
  const label=s.view||s.label
  const body=s.base.join(' ')
  const paired=(name,left,right)=>{add('Left '+name,left);add('Right '+name,right)}
+ // Draw through the foreground. Reuse the complete muscle from Chest & back,
+ // mirroring it about the breastbone and fitting it to the current shoulders.
+ function chestMuscles(center,top,bottom,width,leftLift=false,rightLift=false){
+  const resting=course[17].steps[0].paths[0]
+  const lifted=applications[17][0].paths[0]
+  for(const side of [-1,1]){
+   const raised=side<0?leftLift:rightLift
+   const source=raised?lifted:resting
+   const inner=raised?200:197,outer=raised?75:73
+   const start=raised?178:177,end=raised?275:268
+   const span=width+side*(200-center)
+   const outline=source.replace(/(\d+) (\d+)/g,(_,x,y)=>{
+    const across=(inner-x)/(inner-outer)
+    const px=center+side*(4+across*(span-4))
+    const py=raised&&y<start?top+(y-start)*(top-70)/(start-92):top+(y-start)*(bottom-top)/(end-start)
+    return Math.round(px)+' '+Math.round(py)
+   })
+   add((side<0?'Left':'Right')+' chest muscle · breastbone to upper arm',outline)
+  }
+ }
  if(i===216||i>=48&&i<=51){
   const raised=label==='One arm raised'||i===51&&s.original===0
   const liftLeft=label==='Reaching left arm'
@@ -2711,8 +2731,14 @@ function teachingContext(i,s){
   add('Breastbone between the ribs','M'+x+' '+y+'L'+x+' 281')
   add('Bottom arch of the ribs','M99 352Q'+(x-25)+' 331 '+x+' 281Q'+(x+25)+' 331 301 352')
   paired('side of waist','M99 352Q145 423 103 510','M301 352Q255 423 297 510')
+  chestMuscles(x,y+13,254,145,liftLeft,raised)
+  if(i===51&&s.original===undefined){
+   const [rest,lift]=course[216].views
+   const mirror=d=>d.replace(/(\d+) (\d+)/g,(_,x,y)=>(400-x)+' '+y)
+   paired('breast attachment under fabric',liftLeft?mirror(lift.paths[1]):rest.paths[0],rest.paths[1])
+   paired('lower fold under fabric',liftLeft?mirror(lift.paths[4]):rest.paths[2],rest.paths[3])
+  }
   if(i===216){
-   paired('chest muscle near armpit','M55 126Q65 169 110 174',raised?'M345 70Q315 88 293 124':'M345 126Q335 169 290 174')
    add('Center of belly','M200 281V488')
    paired('belly muscle','M163 329Q152 418 177 490','M237 329Q248 418 223 490')
    if(!raised)paired('hanging upper arm','M55 126Q21 161 39 327','M345 126Q379 161 361 327')
@@ -2722,6 +2748,7 @@ function teachingContext(i,s){
   if(front&&i!==39){
    paired('collarbone','M200 156Q126 132 63 160','M200 156Q274 132 337 160')
    add('Rib cage oval',oval(200,254,110,124))
+   if(s.original!==undefined||[45,46,68,69,71].includes(i))chestMuscles(200,167,262,137)
    if([45,46,47,68,69,71].includes(i)&&s.original==null&&front)include(44,[0,1])
   }else if(s.viewpoint==='Back view'){
    if(![53,54,55].includes(i))add('Spine','M200 105V450')
@@ -2732,6 +2759,7 @@ function teachingContext(i,s){
   }
  }else if(i===215){
   const turn=label==='Turning right'
+  chestMuscles(turn?238:200,117,218,147)
   add('Rib cage oval',oval(200,220,124,148))
   paired('collarbone','M'+(turn?238:200)+' 105Q142 66 53 103','M'+(turn?238:200)+' 105Q295 82 347 103')
  }else if(i===214){
@@ -2743,6 +2771,16 @@ function teachingContext(i,s){
  }else if(i===257){
   add('Rib cage under chest muscles',oval(200,294,116,166))
   add('Breastbone','M200 216V337')
+  if(label==='Female · softer chest'){
+   const muscle=course[i].views[0]
+   muscle.paths.forEach((d,k)=>add(muscle.strokeNames[k],d))
+  }
+ }else if(i===258&&label==='Female · fuller curve'){
+  const muscle=course[i].views[0]
+  add('Chest muscle beneath breast',muscle.paths[0])
+  add('Lower edge of chest muscle',muscle.paths[1])
+ }else if(i===267&&label==='Female · loose fit'){
+  add('Chest muscle under breast and shirt',course[i].views[0].paths[0])
  }
  if(body.includes('M200 97a128')&&front&&i>=76){
   add('Center of face','M200 98V451')
@@ -2771,6 +2809,7 @@ function teachingContext(i,s){
   if(i===17)paired('collarbone','M200 167Q131 140 54 202','M200 167Q269 140 346 202')
  }
  if([28,29,31].includes(i)&&s.original!==undefined){
+  chestMuscles(200,162,251,102)
   add('Chest center under fabric','M200 140V342')
   add('Shoulders beneath shirt','M97 154Q200 131 303 154')
   if(i!==28)add('Rib cage under shirt',oval(200,254,89,129))
@@ -2952,8 +2991,9 @@ function memoryPrompt(i,s){
 function recallList(s){
  let rows=''
  for(const [k,name] of s.strokeNames.entries())rows+='<li>'+name+'</li>'
- const given=s.guides.map(([name])=>name).join(' · ')
- popup('From memory · '+s.viewpoint,'<div class="recallList"><h3>'+c.name+' · '+s.label+'</h3><p>'+ (given?'Already drawn: '+given+'.':s.photo?'Use the photo underneath.':'Blank canvas. Draw at any size.')+'</p><h3>Draw these strokes</h3><ol>'+rows+'</ol></div>',[['Close']])
+ const given=[...s.guides,...s.context].map(([name])=>name).join(' · ')
+ const background=given?'<details><summary>Already drawn</summary><p>'+given+'</p></details>':'<p>'+(s.photo?'Use the photo underneath.':'Blank canvas. Draw at any size.')+'</p>'
+ popup('From memory · '+s.viewpoint,'<div class="recallList"><h3>'+c.name+' · '+s.label+'</h3><h3>Draw these strokes</h3><ol>'+rows+'</ol>'+background+'</div>',[['Close']])
 }
 
 // Keep original scores and map in-progress drawings to matching exercises.
@@ -4314,7 +4354,7 @@ function load(){
  by('recallList').onclick=()=>recallList(s)
  reference()
  by('guide').style.transform=''
- by('scaffold').innerHTML=art(s.base,'#63728a',3)
+ by('scaffold').innerHTML=studyUnderlay(s)
  by('underlay').hidden=!s.photo
  by('guide').innerHTML=task[4]==='trace'?graphic('trace')+badges(task[3]):''
  by('result').textContent='';by('retry').hidden=true

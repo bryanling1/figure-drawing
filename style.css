@@ -167,6 +167,8 @@ html:has(#work:not([hidden])){overscroll-behavior:none;overflow:hidden}
 @media(orientation:portrait){.area{top:20%}}
 #scaffold,#underlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #scaffold{opacity:.42}
+#scaffold .givenLines{opacity:1}
+#scaffold .priorLines{opacity:.74}
 #underlay{opacity:.24;mix-blend-mode:multiply}
 #mode{margin-bottom:7px;font-size:10px}
 #library{margin-right:auto;color:var(--blue)}
@@ -292,6 +294,8 @@ dialog .themeRow{display:flex;justify-content:space-between;align-items:center;f
 #brief:has(#recallList:not([hidden])){max-height:64%;overflow:auto;overscroll-behavior:contain}
 .recallList ol{padding-left:24px;line-height:1.65}
 .recallList p{margin:10px 0 16px}
+.recallList details p{padding:0 14px}
+.recallList h3+h3{margin-top:16px}
 dialog:has(.lineKey){width:min(850px,96vw);max-height:94dvh;padding:20px}
 dialog:has(.lineKey) h2{font-size:19px;margin-bottom:12px}
 .lineKey{display:grid;grid-template-columns:1.12fr 1fr;height:min(66dvh,600px);gap:18px}
