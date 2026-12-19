@@ -14,7 +14,19 @@ Progress stays in this installation's local storage and IndexedDB. There is no a
 
 ## Publishing
 
-GitHub Pages publishes the root of main. Run **npm run build** after changing app assets to regenerate sw.js with a new cache version. Run **node offline.test.mjs**, commit the changes including sw.js and push main. The local server isn't required for the hosted app.
+GitHub Pages publishes the root of `main`. In PowerShell, run these commands in the project directory after changing course content or app files. The build refreshes the offline cache version in `sw.js`.
+
+```powershell
+npm run build
+node offline.test.mjs
+git status --short
+git add -u
+git diff --cached --stat
+git commit -m "Update drawing lessons"
+git push
+```
+
+Review the file list before committing. Stage any new files explicitly with `git add filename`. For a new offline asset, also add it to the list in `build.mjs` before building. Once Pages deploys, run `node pages.test.mjs` to check the hosted app online and offline in a temporary browser profile. The hosted app runs independently of the local server.
 
 ## Local development
 
