@@ -1204,10 +1204,8 @@ function finishStudies(){
  })
 }
 // Scale SVG coordinates directly. Preserve arc flags and relative offsets.
-function comparison(pair){
- const base=['M34 299H366'],paths=[]
- for(const [j,s] of pair.entries()){
-  const fit=d=>d.replace(/([a-z])([^a-z]*)/gi,(_,cmd,args)=>{
+function comparisonPath(d,j){
+  return d.replace(/([a-z])([^a-z]*)/gi,(_,cmd,args)=>{
    const kind=cmd.toUpperCase(),relative=cmd!==kind
    const numbers=args.match(/-?(?:\d*\.)?\d+/g)||[]
    return cmd+numbers.map((value,k)=>{
@@ -1218,6 +1216,11 @@ function comparison(pair){
     return Math.round((Number(value)*.48+shift)*100)/100
    }).join(' ')
   })
+}
+function comparison(pair){
+ const base=['M34 299H366'],paths=[]
+ for(const [j,s] of pair.entries()){
+  const fit=d=>comparisonPath(d,j)
   base.push(...s.base.flatMap(parseLines).map(fit))
   paths.push(...s.paths.map(fit))
  }
@@ -1455,7 +1458,7 @@ function makeTasks(c,i){
  const result=[]
  const add=(s,mode,teach=false,delayed=false)=>{
   const heading=delayed?'Recall':({trace:'Trace',copy:'Copy',memory:'Memory'})[mode]
-  const prompt=mode==='memory'?(s.label==='Compare both'?s.text:'Redraw '+s.label.toLowerCase()+' from memory.'):(mode==='trace'?'Trace the blue strokes in order.':'Copy the blue strokes. Tap to enlarge.')
+  const prompt=mode==='memory'?memoryPrompt(i,s):(mode==='trace'?'Trace the blue strokes in order.':'Copy the blue strokes. Tap to enlarge.')
   result.push([s.label,prompt,{...s,teach,heading,delayed},s.paths,mode])
  }
  const recall=s=>add(s,'memory',false,true)
@@ -1610,7 +1613,7 @@ Reaching up|Lift the right ~shoulder ridge~. Shorten the slope beside the neck.|
 Front|Draw the ~breastbone~ and the arch below it. Continue down the middle.|M200 101V231 M92 279Q162 263 200 231Q238 263 308 279 M200 231V481|Place the ~belly muscles~ on either side. Sweep the sides down toward the hips.|M148 252L161 447 M252 252L239 447 M151 313H249 M157 378H243 M92 279L139 418 M308 279L261 418|The middle line splits each short band into two. Start with that line to keep the pairs aligned.||The lower end of the breastbone marks where the ribs begin to spread to either side.|Follow the middle from chest to belly. Each short band should cross it without drifting sideways.
 Turning right|Shift the ~rib arch~ right. Curve the middle back toward the belt.|M238 105L252 229 M102 275L252 229L307 281 M252 229Q258 366 200 481|Narrow the far ~belly muscles~. Pull the long side diagonally across the waist.|M191 248L161 447 M278 251L239 447 M184 309L266 323 M174 377L253 389 M102 275L158 414 M307 281L264 411|The right half turns away. Its bands look shorter even though the muscles have not shrunk.||The upper end of the middle line travels with the ribs while the lower end stays near the belt.|Look for more room between the bands and the outside edge on the side turned toward us.
 #Chest on a curved surface|Start where the breast attaches to the ribs. A raised arm changes that attachment and the fold below it.
-At rest|Curve the upper ~attachments~ around the rib cage.|M86 191Q134 132 191 207 M209 207Q266 132 314 191|Round the ~lower folds~ and wrap a short guide across each form.|M86 191Q57 332 151 323Q192 316 191 255 M314 191Q343 332 249 323Q208 316 209 255 M91 249Q137 284 186 251 M214 251Q263 284 309 249|The short guides curve away from the center. They show how the forms follow the rounded chest.|@200,251,135,169|The upper curves show where the soft forms begin on the chest wall.|Compare the direction of each surface guide with the curve below it. Both should wrap around the same side of the ribs.
+At rest|The gray oval is the rib cage. The collarbones run from the throat to the shoulders. Below them, draw two ~attachments~ where the breasts begin on the chest. Leave a gap over the breastbone in the middle.|M86 191Q134 132 191 207 M209 207Q266 132 314 191|Keep the upper curves. Add the ~lower folds~ where the breasts meet the ribs underneath. Then wrap a short guide across each breast.|M86 191Q57 332 151 323Q192 316 191 255 M314 191Q343 332 249 323Q208 316 209 255 M91 249Q137 284 186 251 M214 251Q263 284 309 249|The folds show where the weight settles with both arms down. The short lines show how a stripe on a shirt would bend over that rounded surface.|@200,251,135,169|The ribs give the chest its shape. The chest muscles lie over the ribs, and breast tissue sits on top of the muscles. These curves help place that softer layer before you draw its weight.|Compare each short guide with the fold below it. The guide crosses the surface. The fold marks the bottom edge.
 One arm raised|Lift the right ~attachment~ toward the arm. Keep the left at rest.|M86 191Q134 132 191 207 M209 207Q255 104 301 123 M301 123L344 43|Lift and shorten the right ~fold~. Raise its curved guide too.|M86 191Q57 332 151 323Q192 316 191 255 M301 123Q346 255 271 275Q224 287 212 242 M91 249Q137 284 186 251 M217 222Q265 246 316 184|The skin stretches on the raised side. Leaving both folds level would hide the pull of the arm.|@200,251,135,169|The armpit lifts first. Following it keeps the upper chest attached to the moving shoulder.|Look at the difference between the two lower edges. It should agree with which arm is raised.
 #Back into hips|Use the small triangle at the bottom of the spine to connect the turn of the back to the top of the hips.
 Standing|Sweep the ~back muscles~ from both armpits to the waist. Mark the groove between them.|M64 142Q88 312 155 357 M336 142Q312 312 245 357 M200 121V365|Join the ~hip ridges~ to the two dimples. Drop a triangle between them.|M77 406Q103 337 167 366 M323 406Q297 337 233 366 M167 366L200 429L233 366Z|The triangle points down between the hips. Its top edge gives you a short belt line to check against the shoulders.||The wide back narrows before the hip bones begin. That change tells you where the waist belongs.|Use the groove down the back to find the space between the dimples. This connects the back to the hips.
@@ -2149,8 +2152,8 @@ const strokeRows=`
 214 B|Resting shoulder,Raised shoulder,Level blade ridge,Tilted blade ridge,Resting blade tip,Outward blade tip,Spine
 215 F|Breastbone,Rib arch,Belly center,*belly muscle edge,Upper division,Lower division,*waist
 215 Q|Breastbone,Rib arch,Turning belly center,*belly muscle edge,Upper division,Lower division,*waist
-216 F|*breast attachment,*outer breast curve,*lower fold
-216 F|Resting attachment,Raised attachment,Lifted arm,Resting breast curve,Stretched breast curve,Lower fold,Raised fold
+216 F|*upper breast attachment,*lower breast fold,*curved surface guide
+216 F|Left upper breast attachment at rest,Right upper attachment stretched upward,Raised right arm,Left lower breast fold,Right fold pulled upward,Left surface guide,Right surface guide tilted upward
 217 B|*back muscle,Spine,*hip ridge,Base of spine
 217 B|Stretched back,Compressed back,Curved spine,*hip ridge,Base of spine
 218 F|Upper arm inner edge,Upper arm outer edge,Forearm upper edge,Forearm lower edge,Elbow crease
@@ -2438,6 +2441,521 @@ const skull='M276 115C176 35 45 130 100 292L132 362 M132 362L165 426L277 457Q317
 }
 const sequence=order.flatMap(chapterIds)
 const sets=course.map(makeTasks)
+// Construction lines are identified by their exact paths. Completed strokes from
+// previous steps inherit their names. Extra context never enters drawing or grading.
+const guideLibrary=new Map(`
+M200 168a132 132 0 1 1 0 264a132 132 0 1 1 0 -264|Sphere outline
+M185 45a29 38 0 1 1 0 76a29 38 0 1 1 0 -76|Head oval
+M185 121Q150 202 207 290|Spine and weight shift
+M124 166L250 147|Shoulder tilt
+M172 278L243 300|Hip tilt
+M62 533H342|Ground under feet
+M221 50a32 39 0 1 1 0 78a32 39 0 1 1 0 -78|Head oval
+M221 128L188 279|Lean of spine
+M133 145L284 170|Shoulder tilt
+M151 286L230 268|Hip tilt
+M65 530H335|Ground under feet
+M194 45a30 38 0 1 1 0 76a30 38 0 1 1 0 -76|Head oval
+M145 275L173 531|Straight supporting leg
+M251 304L313 417L267 531|Bent free leg
+M210 49a32 39 0 1 1 0 78a32 39 0 1 1 0 -78|Head oval
+M214 51a27 36 0 1 1 0 72a27 36 0 1 1 0 -72|Head oval
+M208 122Q169 218 200 287|Curve of spine
+M150 156L248 142|Shoulder line
+M162 276L240 293|Hip line
+M202 50a28 36 0 1 1 0 72a28 36 0 1 1 0 -72|Head oval
+M201 123L198 284|Spine above ankle
+M143 150L251 156|Shoulder line
+M169 280L231 287|Hip line
+M34 529H366|Floor
+M57 30h32|Crown height
+M57 100h32|One head down
+M57 170h32|Two heads down
+M57 240h32|Three heads down
+M57 310h32|Four heads down
+M57 380h32|Five heads down
+M57 450h32|Six heads down
+M57 520h32|Seven heads down
+M57 555H89|Soles of feet
+M75 30H325|Top of head
+M75 555H325|Ground at feet
+M127 335L278 355L253 423L144 410Z|Pelvis box
+M162 97L145 157L99 178|Left neck to shoulder
+M238 97L255 157L301 178|Right neck to shoulder
+M94 282L127 463|Left side of torso
+M306 282L273 463|Right side of torso
+M159 84L141 155|Left neck edge
+M241 84L258 151|Right neck edge
+M200 202V387|Center of chest
+M200 116a105 134 0 1 1 0 268a105 134 0 1 1 0 -268|Rib cage oval
+M54 202Q200 102 346 202|Arc across shoulders
+M200 147V390|Center of chest
+M117 113L142 337L322 224|Shoulder through elbow to wrist
+M200 97V457|Face center
+M85 263H315|Eye level
+M107 350H293|Nose level
+M75 264L108 375L209 447L262 437L314 347L325 264|Jaw and chin
+M200 179a110 110 0 1 1 0 220a110 110 0 1 1 0 -220|Eyeball
+M103 277Q144 251 179 275|Left eye guide
+M221 275Q256 251 297 277|Right eye guide
+M199 289L188 340L211 341|Nose
+M214 129a95 29 0 1 1 0 58a95 29 0 1 1 0 -58|Cup rim
+M119 158L134 441Q219 481 294 441L309 158|Cup sides and bottom
+M32 389H375|Floor under foot
+M32 403H376|Sole level
+M200 125a89 129 0 1 1 0 258a89 129 0 1 1 0 -258|Rib cage under shirt
+M154 110Q199 175 246 110L309 140L365 245L302 275L278 220L296 462Q206 492 104 462L122 220L98 275L35 245L91 140Z|Shirt outline
+M86 149L265 292L153 492|Hip through knee to ankle
+M200 43a30 38 0 1 1 0 76a30 38 0 1 1 0 -76|Head oval
+M201 307L174 517|Left leg
+M221 307L263 517|Right leg
+M105 80L121 171L187 225L268 207L302 124|Jaw around chin
+M42 444L133 385L121 171|Left shoulder to jaw
+M277 185L267 371L363 430|Right jaw to shoulder
+M150 77L139 123L63 160L97 310L121 427L95 521|Left neck to hip
+M250 77L261 123L337 160L303 310L279 427L305 521|Right neck to hip
+M200 105V450|Spine
+M200 10a44 53 0 1 1 0 106a44 53 0 1 1 0 -106|Back of head
+M63 160Q32 208 48 320L59 441L84 441L89 319L93 290|Left arm hanging
+M337 160Q368 208 352 320L341 441L316 441L311 319L307 290|Right arm hanging
+M63 160Q19 174 48 225L80 237|Left arm reaching forward
+M337 160Q381 174 352 225L320 237|Right arm reaching forward
+M200 15a62 70 0 1 1 0 140a62 70 0 1 1 0 -140|Back of head
+M200 83a127 167 0 1 1 0 334a127 167 0 1 1 0 -334|Rib cage oval
+M200 111V424|Center line of chest
+M106 85L103 290L275 479|Left edge of bent arm
+M214 85L211 252L345 421|Right edge of bent arm
+M106 85L103 290|Left upper arm edge
+M214 85L211 252|Right upper arm edge
+M165 91L143 300|Upper arm axis
+M99 84L110 314L174 304|Elbow bend
+M211 86L205 241|Inside of upper arm
+M115 86L273 95L301 212L247 501L148 501L97 202Z|Hip to knee outline
+M44 135H356|Hip level
+M107 469H293|Knee level
+M65 151L335 151|Top of pelvis
+M73 234L139 510|Left thigh axis
+M327 234L261 510|Right thigh axis
+M109 331a30 34 0 1 1 0 68a30 34 0 1 1 0 -68|Left kneecap
+M291 331a30 34 0 1 1 0 68a30 34 0 1 1 0 -68|Right kneecap
+M120 93L143 235Q86 319 164 519|Left leg contour
+M272 93L248 235Q305 319 227 519|Right leg contour
+M192 172a43 39 0 1 1 0 78a43 39 0 1 1 0 -78|Kneecap
+M103 521H298|Floor under heel
+M144 398L212 511|Hip to thigh
+M84 235L142 357|Side of waist
+M200 59a28 35 0 1 1 0 70a28 35 0 1 1 0 -70|Head oval
+M123 146L107 316|Left arm
+M277 146L293 316|Right arm
+M61 525H339|Floor
+M24 522H376|Ground under feet
+M59 524H341|Ground under feet
+M186 88a116 117 0 1 1 0 234a116 117 0 1 1 0 -234|Skull in profile
+M117 206a22 37 0 1 1 0 74a22 37 0 1 1 0 -74|Ear
+M284 216L331 299L290 313L303 346|Nose and lips in profile
+M200 158a128 128 0 1 1 0 256a128 128 0 1 1 0 -256|Eyeball
+M57 291Q201 149 343 291Q201 406 57 291|Upper and lower eyelids
+M42 297Q123 225 174 293Q116 339 42 297|Left eyelids
+M226 293Q277 225 358 297Q284 339 226 293|Right eyelids
+M184 120L274 312L207 356|Bridge and tip of nose
+M61 458Q145 276 342 339|Shoulder curve
+M81 181L294 174L262 432H141Z|Back of hand
+M40 441H367|Ground under shoe
+M30 525H370|Floor
+M14 527H386|Floor
+M262 64a27 36 0 1 1 0 72a27 36 0 1 1 0 -72|Head
+M188 286l65 -153|Spine
+M188 286L118 397L45 319L31 353|Far leg
+M242 152L297 208L347 141|Far arm
+M267 94a27 36 0 1 1 0 72a27 36 0 1 1 0 -72|Head
+M193 316l65 -153|Spine
+M193 316L179 433L61 396L52 430|Far leg
+M247 182L277 246L338 200|Far arm
+M260 70a27 36 0 1 1 0 72a27 36 0 1 1 0 -72|Head
+M186 292l65 -153|Spine
+M186 292L303 307L249 415L292 432|Far leg
+M240 158L119 218L167 278|Far arm
+M255 46a27 36 0 1 1 0 72a27 36 0 1 1 0 -72|Head
+M181 268l65 -153|Spine
+M181 268L292 314L307 438L351 454|Far leg
+M235 134L123 186L160 245|Far arm
+M32 525H368|Floor
+M45 519H355|Ground
+M193 320a12 12 0 1 1 0 24a12 12 0 1 1 0 -24|Elbow pivot
+M32 300H365|Motion path
+M200 59a40 50 0 1 1 0 100a40 50 0 1 1 0 -100|Head
+M200 159V430|Body axis
+M87 141L114 360Q200 390 286 360L313 141|Sleeve edges and cuff
+M75 179H325V422H75Z|Shading boundary
+M199 144a137 137 0 1 1 0 274a137 137 0 1 1 0 -274|Sphere outline
+M147 153a95 106 0 1 1 0 212a95 106 0 1 1 0 -212|Ball
+M35 366H367|Surface beneath ball
+M44 378H359|Ground under shoe
+M200 68a75 94 0 1 1 0 188a75 94 0 1 1 0 -188|Head silhouette
+M85 120L112 445Q200 469 288 445L315 120Z|Reflective surface outline
+M140 110L99 447H283L248 110Z|Fabric outline
+M200 46a87 83 0 1 1 0 166a87 83 0 1 1 0 -166|Oversized head
+M200 79a86 106 0 1 1 0 212a86 106 0 1 1 0 -212|Head
+M53 107H353V437H53Z|Panel border
+M31 217H369|Horizon at eye level
+M101 159H299L268 415H132Z|Torso under strap
+M68 34H335|Crown height
+M68 554H335|Ground under feet
+M195 57a35 44 0 1 1 0 88a35 44 0 1 1 0 -88|Head
+M274 424H378|Foot support
+M355 55V240|Wall on right
+M197 57a36 45 0 1 1 0 90a36 45 0 1 1 0 -90|Back of head
+M18 429H138|Foot support
+M41 53V235|Wall on left
+M38 391H247|Chair seat
+M68 391V553|Chair leg
+M200 36a79 97 0 1 1 0 194a79 97 0 1 1 0 -194|Head oval
+M144 166Q99 30 242 43Q316 58 303 125L334 174L288 182L275 212L168 182|Head turned right
+M200 143a121 158 0 1 1 0 316a121 158 0 1 1 0 -316|Rib cage from behind
+M200 82a135 169 0 1 1 0 338a135 169 0 1 1 0 -338|Rib cage oval
+M329 240L374 222L378 257L341 282|Hand at wrist
+M350 395L380 438L356 465L320 433|Turned hand at wrist
+M43 418H367|Seat surface
+M59 552H341|Floor under child
+M39 552H368|Ground
+M200 73a129 142 0 1 1 0 284a129 142 0 1 1 0 -284|Round part of skull
+M187 480V389Q200 354 213 389V480|Near focus target
+M200 62a131 159 0 1 1 0 318a131 159 0 1 1 0 -318|Skull oval
+M74 259L105 371L200 450L295 371L326 259|Jaw to chin
+M112 333Q21 63 199 59Q311 45 294 226L332 302L306 311L294 411L178 359L156 293|Face and skull in profile
+M151 220a22 38 0 1 1 0 76a22 38 0 1 1 0 -76|Ear
+M190 168a123 151 0 1 1 0 302a123 151 0 1 1 0 -302|Skull under hair
+M324 158a29 29 0 1 1 0 58a29 29 0 1 1 0 -58|Object between fingers
+M166 60V155|Handle upper left
+M215 60V155|Handle upper right
+M166 404V535|Handle lower left
+M215 404V535|Handle lower right
+M42 436H371|Ground at contact
+M20 533H380|Floor
+M357 60V533|Wall
+M251 224L381 191|Rope
+M200 140a141 141 0 1 1 0 282a141 141 0 1 1 0 -282|Ball outline
+M147 169a104 112 0 1 1 0 224a104 112 0 1 1 0 -224|Ball touching ground
+M147 110a104 112 0 1 1 0 224a104 112 0 1 1 0 -224|Ball above ground
+M61 181L194 103L316 171|Jacket shoulders
+M99 321L86 471H307L299 265|Jacket sides and hem
+M201 56V532|Panel divider
+M200 39a35 46 0 1 1 0 92a35 46 0 1 1 0 -92|Head oval
+M175 124L175 150|Left neck edge
+M225 124L225 150|Right neck edge
+M200 150L200 476|Torso center
+M200 446L126 552|Left thigh
+M200 446L274 552|Right thigh
+M99 105Q104 222 200 254Q296 222 301 105|Jaw and chin
+M200 254L200 430|Front of throat
+M55 425L200 465L345 425|Collarbones
+M200 80L200 465|Midline of chest
+M62 177L200 216L338 177|Collarbones
+M82 225Q82 407 145 503|Left rib cage edge
+M318 225Q318 407 255 503|Right rib cage edge
+M163 85L124 158Q83 253 130 388L106 502|Back and waist
+M163 85L222 97|Base of neck
+M147 153Q267 119 264 260Q261 366 147 383|Rib cage in profile
+M200 82L200 342|Spine
+M104 112Q156 133 200 128Q244 133 296 112|Waistline
+M200 342L166 530|Left thigh
+M200 342L234 530|Right thigh
+M187 105a42 46 0 1 1 0 92a42 46 0 1 1 0 -92|Shoulder joint
+M187 151L190 347L335 451|Upper arm to wrist
+M190 325a22 22 0 1 1 0 44a22 22 0 1 1 0 -44|Elbow joint
+M200 96L200 504|Body center
+M148 425a26 30 0 1 1 0 60a26 30 0 1 1 0 -60|Left knee
+M252 425a26 30 0 1 1 0 60a26 30 0 1 1 0 -60|Right knee
+M88 265C52 20 348 20 312 265|Top of skull
+M200 90L200 447|Face center
+M89 265L311 265|Eye level
+M178 350L222 350|Nose base
+M164 393Q200 400 236 393|Mouth seam
+M276 115C176 35 45 130 100 292L132 362|Back of skull
+M132 362L165 426L277 457Q317 457 311 415|Jaw and chin
+M311 415L315 388L302 373|Lips
+M206 242L278 249L245 264Z|Eye in profile
+M152 238a23 43 0 1 1 0 86a23 43 0 1 1 0 -86|Ear
+M88 265L115 367L176 446L224 446L285 367L312 265|Jaw and chin
+M98 235L160 229|Left brow
+M240 229L302 235|Right brow
+M175 315Q200 331 225 315|Nose base
+M158 379Q200 366 242 379|Upper lip
+M140 80L147 149L225 156L222 80|Neck and shoulder
+M147 149Q91 251 123 362L106 478|Back to hip
+M106 478L252 478|Belt level
+`.trim().split(/\r?\n/).map(line=>{
+ const [path,name]=line.split('|')
+ return [path,name]
+}))
+function teachingContext(i,s){
+ const context=[]
+ const add=(name,d)=>context.push([name,d])
+ const include=(lesson,indices)=>{
+  const source=course[lesson].steps[0]
+  for(const k of indices)if(source.paths[k])add(source.strokeNames[k],source.paths[k])
+ }
+ const front=s.viewpoint==='Front view'
+ const label=s.view||s.label
+ const body=s.base.join(' ')
+ const paired=(name,left,right)=>{add('Left '+name,left);add('Right '+name,right)}
+ if(i===216||i>=48&&i<=51){
+  const raised=label==='One arm raised'||i===51&&s.original===0
+  const liftLeft=label==='Reaching left arm'
+  const x=label==='Turn left'?158:label==='Turn right'?242:200
+  const y=s.viewpoint==='From above'?143:s.viewpoint==='From below'?109:128
+  const l=liftLeft?69:126,r=raised?70:126
+  paired('neck to shoulder','M'+(x-32)+' 28L'+(x-37)+' 76L55 '+l,'M'+(x+32)+' 28L'+(x+37)+' 76L345 '+r)
+  add('Left collarbone','M'+x+' '+y+'Q'+(x-58)+' '+(l-25)+' 55 '+l)
+  add('Right collarbone','M'+x+' '+y+'Q'+(x+58)+' '+(r-25)+' 345 '+r)
+  add('Breastbone between the ribs','M'+x+' '+y+'L'+x+' 281')
+  add('Bottom arch of the ribs','M99 352Q'+(x-25)+' 331 '+x+' 281Q'+(x+25)+' 331 301 352')
+  paired('side of waist','M99 352Q145 423 103 510','M301 352Q255 423 297 510')
+  if(i===216){
+   paired('chest muscle near armpit','M55 126Q65 169 110 174',raised?'M345 70Q315 88 293 124':'M345 126Q335 169 290 174')
+   add('Center of belly','M200 281V488')
+   paired('belly muscle','M163 329Q152 418 177 490','M237 329Q248 418 223 490')
+   if(!raised)paired('hanging upper arm','M55 126Q21 161 39 327','M345 126Q379 161 361 327')
+   else add('Left arm hanging','M55 126Q21 161 39 327')
+  }
+ }else if(body.includes('M150 77L139 123')){
+  if(front&&i!==39){
+   paired('collarbone','M200 156Q126 132 63 160','M200 156Q274 132 337 160')
+   add('Rib cage oval',oval(200,254,110,124))
+   if([45,46,47,68,69,71].includes(i)&&s.original==null&&front)include(44,[0,1])
+  }else if(s.viewpoint==='Back view'){
+   if(![53,54,55].includes(i))add('Spine','M200 105V450')
+   add('Rib cage behind the shoulder blades',oval(200,259,109,138))
+   if([52,53,54,55,70].includes(i)&&s.original===0){
+    include(40,[0,1]);include(41,[0,1])
+   }
+  }
+ }else if(i===215){
+  const turn=label==='Turning right'
+  add('Rib cage oval',oval(200,220,124,148))
+  paired('collarbone','M'+(turn?238:200)+' 105Q142 66 53 103','M'+(turn?238:200)+' 105Q295 82 347 103')
+ }else if(i===214){
+  add('Back of head',oval(200,66,48,54))
+ }else if(i===217){
+  const leaning=label==='Leaning'
+  add('Back of rib cage',oval(leaning?229:200,222,118,145))
+  if(!leaning)paired('shoulder blade','M74 153L160 186L148 265Z','M326 153L240 186L252 265Z')
+ }else if(i===257){
+  add('Rib cage under chest muscles',oval(200,294,116,166))
+  add('Breastbone','M200 216V337')
+ }
+ if(body.includes('M200 97a128')&&front&&i>=76){
+  add('Center of face','M200 98V451')
+  add('Eye level','M84 269H316')
+  if(i>=116&&![125,126,127].includes(i)){
+   paired('eye opening','M105 268Q143 238 177 268Q143 292 105 268','M223 268Q257 238 295 268Q257 292 223 268')
+   if(i!==185)add('Nose base','M177 324Q200 340 223 324')
+   if(i!==186)add('Mouth seam','M157 383Q199 391 243 383')
+  }
+ }
+ if([230,231,232,248,250].includes(i)&&front&&label!=='Tiny hero'){
+  add('Center of face','M200 84V426')
+  add('Eye level','M85 253H315')
+ }
+ if(i===237&&label==='Palm up'){
+  add('Knuckle arc','M71 171Q201 98 324 164')
+  paired('outside of palm','M71 171L76 269','M324 164L323 278')
+ }
+ if(i===13&&s.original!==undefined){
+  add('Head above the chest',oval(190,67,32,42))
+  add('Spine connecting head to hips','M190 109Q165 202 193 339')
+  add('Shoulder tilt','M78 154L298 183')
+ }
+ if(i===16||i===17){
+  if(i===16)add('Rib cage oval',oval(200,304,106,131))
+  if(i===17)paired('collarbone','M200 167Q131 140 54 202','M200 167Q269 140 346 202')
+ }
+ if([28,29,31].includes(i)&&s.original!==undefined){
+  add('Chest center under fabric','M200 140V342')
+  add('Shoulders beneath shirt','M97 154Q200 131 303 154')
+  if(i!==28)add('Rib cage under shirt',oval(200,254,89,129))
+ }
+ if(i>=36&&i<=38&&body.includes('M105 80L121')){
+  add('Head above jaw','M105 80Q177 7 268 67L302 124')
+  add('Center of throat','M187 225Q197 324 215 412')
+ }
+ if(i>=56&&i<=59&&body.includes('M106 85L103 290')){
+  add('Shoulder joint',oval(160,82,51,41))
+  add('Elbow joint',oval(157,269,40,34))
+  add('Upper arm bone','M160 82L157 269')
+ }
+ if(i>=60&&i<=63&&body.includes('M115 86L273')){
+  add('Hip socket',oval(264,182,20,20))
+  add('Knee joint',oval(203,459,37,31))
+ }
+ if(i===65&&s.original===0)include(64,[0])
+ if(i===67&&s.original===0)include(66,[0,1])
+ if([92,93,94,95,227].includes(i)){
+  add('Bridge between eyes','M178 232Q200 244 222 232')
+  paired('brow ridge','M37 222Q104 174 178 215','M222 215Q296 174 363 222')
+  if(i===95||i===94){
+   paired('iris','M85 268Q73 319 113 317Q150 315 141 264','M261 265Q249 317 290 316Q330 312 316 265')
+   paired('pupil',oval(113,289,12,13),oval(289,289,12,13))
+  }
+ }
+ if(i===226)add('Eyeball behind the lids',oval(200,283,133,133))
+ if(i===114||i===115)add('Mouth under the nose','M135 379Q200 400 265 379')
+ if(i>=132&&i<=135&&body.includes('M120 380L88 220')){
+  add('Finger group above the knuckles','M88 220L55 99L97 83L144 47L210 54L250 82L258 192')
+  add('Thumb beyond the palm','M282 326L344 236L308 225L268 254')
+ }
+ if(i===146){
+  paired('edge of lower leg','M89 106L72 308','M177 106L181 281')
+  add('Ankle joint',oval(125,280,32,27))
+ }
+ if(i>=148&&i<=158&&s.frame===undefined){
+  const axis=s.paths[i===156?1:0]
+  const points=axis?.match(/^M(\d+) (\d+)L(\d+) (\d+)/)
+  if(points){
+   const [,x,y,hx,hy]=points.map(Number)
+   add('Head above the neck',oval(x+6,y-36,27,36))
+   add('Hip joint',oval(hx,hy,16,13))
+   const angle=Math.atan2(y-hy,x-hx)*180/Math.PI+90
+   const centerX=x*.57+hx*.43,centerY=y*.57+hy*.43
+   const height=Math.hypot(x-hx,y-hy)*.35
+   const edgeX=Math.cos(angle*Math.PI/180)*42
+   const edgeY=Math.sin(angle*Math.PI/180)*42
+   add('Rib cage following the lean','M'+(centerX-edgeX)+' '+(centerY-edgeY)+'a42 '+height+' '+angle+' 1 1 '+(2*edgeX)+' '+(2*edgeY)+'a42 '+height+' '+angle+' 1 1 '+(-2*edgeX)+' '+(-2*edgeY))
+  }
+ }
+ return context
+}
+function prepareLineKeys(){
+ for(const [i,list] of sets.entries()){
+  const examples=new Map()
+  for(const [, ,s] of list){
+   const comparison=s.label==='Compare both'
+   if(comparison){
+    s.guides=[['Divider between examples',s.base[0]]]
+    s.context=[]
+    applications[i].forEach((example,j)=>{
+     const source=examples.get(example.label)
+     const scale=([name,d])=>[(j?'Bottom · ':'Top · ')+name,comparisonPath(d,j)]
+     s.guides.push(...source.guides.map(scale))
+     s.context.push(...source.context.map(scale))
+    })
+   }else{
+    const paths=s.base.flatMap(parseLines)
+    s.guides=paths.map(d=>[guideLibrary.get(d),d])
+    if(s.frame!==undefined)s.guides.forEach((pair,k)=>pair[0]=['Ground','Head','Spine','Far leg','Far arm'][k])
+    const known=new Set([...paths,...s.paths].map(d=>d.trim()))
+    s.context=teachingContext(i,s).filter(([,d])=>!known.has(d.trim()))
+    examples.set(s.label,s)
+   }
+   if(s.teach&&!comparison)s.paths.forEach((d,k)=>guideLibrary.set(d.trim(),s.strokeNames[k]))
+  }
+ }
+}
+prepareLineKeys()
+
+function studyUnderlay(s,base){
+ if(!s)return art(base,'#758194',2.8)
+ return '<g class="priorLines">'+art(s.context.map(x=>x[1]),'#8290a6',2.2)+'</g><g class="givenLines">'+art(s.guides.map(x=>x[1]),'#758194',2.8)+'</g>'
+}
+function lineKey(s,back=null,focus=[]){
+ const layers=[...s.strokeNames.map((name,k)=>[name,s.paths[k]]),...s.guides,...s.context]
+ const active=s.paths.length
+ const paths=layers.map(x=>x[1])
+ const symbols=layers.map((_,k)=>k<active?String(k+1):String.fromCharCode(65+(k-active)%26)+(k-active>=26?'2':''))
+ const rows=layers.map(([name],k)=>{
+  const section=k===0?'Draw these':k===active&&s.guides.length?'Already on the canvas':k===active+s.guides.length?'Earlier landmarks':''
+  return (section?'<h3>'+section+'</h3>':'')+'<button type="button" data-line="'+k+'" aria-pressed="false"><span>'+symbols[k]+'</span>'+name+'</button>'
+ }).join('')
+ const drawing='<svg viewBox="0 0 400 600" aria-label="Labeled drawing">'+studyUnderlay(s)+
+  '<g class="currentLines">'+art(s.paths,'#3058e8',4)+'</g>'+badges(paths,false,symbols,active)+'</svg>'
+ popup('Line labels · '+s.viewpoint,'<div class="lineKey"><div class="keyDrawing">'+drawing+'</div><div class="keyRows">'+rows+'</div></div>',
+  [[back?'Back':'Close',back]])
+ const key=modal.querySelector('.lineKey')
+ const buttons=[...key.querySelectorAll('[data-line]')]
+ const marks=[...key.querySelectorAll('.badge')]
+ const strokes=['currentLines','givenLines','priorLines'].flatMap(cls=>[...key.querySelectorAll('.'+cls+' path')])
+ let chosen=[]
+ function selectLines(indices,scroll=false){
+  chosen=indices
+  key.classList.toggle('isolated',!!indices.length)
+  strokes.forEach((p,k)=>{
+   const current=indices.includes(k)
+   p.classList.toggle('picked',current)
+   marks[k].classList.toggle('picked',current)
+   buttons[k].setAttribute('aria-pressed',String(current))
+  })
+  if(scroll&&indices.length)buttons[indices[0]].scrollIntoView({block:'nearest'})
+ }
+ buttons.forEach((b,k)=>{
+  if(k>=active)b.classList.add('earlier')
+  const toggle=scroll=>selectLines(chosen.length===1&&chosen[0]===k?[]:[k],scroll)
+  b.onclick=()=>toggle(false)
+  marks[k].onclick=strokes[k].onclick=()=>toggle(true)
+  if(k>=active)marks[k].classList.add('earlier')
+ })
+ selectLines(focus,true)
+}
+function bindContext(s){
+ const root=by('teach')
+ const layers=[...s.guides,...s.context]
+ const lines=['givenLines','priorLines'].flatMap(cls=>[...root.querySelectorAll('.stage .'+cls+' path')])
+ lines.forEach((p,k)=>{
+  const title=document.createElementNS('http://www.w3.org/2000/svg','title')
+  title.textContent=layers[k][0]
+  p.append(title)
+  p.onclick=()=>lineKey(s,null,[s.paths.length+k])
+ })
+ const phrases={'rib cage':/rib cage/i,'collarbones':/collarbone/i,'breastbone':/breastbone/i,'chest muscles':/chest muscle/i,'upper curves':/upper breast attachment/i,'shoulder blades':/blade/i,'spine':/^Spine$/,'pelvis':/pelvis box/i,'jaw':/jaw and chin/i,'skull':/skull/i,'eyeball':/eyeball/i}
+ for(const [phrase,pattern] of Object.entries(phrases)){
+  const indices=layers.flatMap(([name],k)=>pattern.test(name)?[k+s.paths.length]:[])
+  if(!indices.length)continue
+  for(const el of root.querySelectorAll('.notes p')){
+   const text=[...el.childNodes].find(n=>n.nodeType===3&&new RegExp('\\b'+phrase+'\\b','i').test(n.data))
+   if(!text)continue
+   const match=text.data.match(new RegExp('\\b'+phrase+'\\b','i'))
+   const word=text.splitText(match.index)
+   word.splitText(phrase.length)
+   const button=document.createElement('button')
+   button.className='priorWord'
+   button.textContent=word.data
+   button.onclick=()=>lineKey(s,null,indices)
+   word.replaceWith(button)
+   break
+  }
+ }
+}
+function memoryPrompt(i,s){
+ const count=s.paths.length
+ const total=count+' stroke'+(count===1?'':'s')
+ if(i===216){
+  const up=s.view==='One arm raised'
+  const pose=up?'Right arm raised':'Both arms down'
+  if(s.parts)return pose+'. Draw both upper attachments'+(up?', the lifted arm':'')+', both lower breast folds and both surface guides ('+total+').'
+  if(s.term.startsWith('attach'))return pose+'. Draw the two upper breast curves across the upper half of the rib cage oval'+(up?' and the raised arm on the right':'')+'. Leave the lower folds out.'
+  return pose+'. Keep the upper attachments. Add both lower breast folds and a curved surface guide across each breast ('+total+').'
+ }
+ if(s.label==='Compare both'){
+  const [a,b]=applications[i]
+  return course[i].name+' · Top: '+a.label+' ('+a.paths.length+'). Bottom: '+b.label+' ('+b.paths.length+').'
+ }
+ const names=s.strokeNames.map(n=>n.toLowerCase())
+ let target=names.join(' · ')
+ if(count===2&&names[0].startsWith('left ')&&names[1]==='right '+names[0].slice(5))target='left and right '+names[0].slice(5)
+ if(target.length>102){
+  if(s.parts)target=s.parts.map(p=>p.term).join(' and ')
+  else if(s.term)target=s.text
+  else if(s.original==null&&s.label===course[i].name)target=course[i].steps.map(p=>p.label).join(' · ')
+  else target=s.text||target
+ }
+ return total+' · '+target
+}
+function recallList(s){
+ let rows=''
+ for(const [k,name] of s.strokeNames.entries())rows+='<li>'+name+'</li>'
+ const given=s.guides.map(([name])=>name).join(' · ')
+ popup('From memory · '+s.viewpoint,'<div class="recallList"><h3>'+c.name+' · '+s.label+'</h3><p>'+ (given?'Already drawn: '+given+'.':s.photo?'Use the photo underneath.':'Blank canvas. Draw at any size.')+'</p><h3>Draw these strokes</h3><ol>'+rows+'</ol></div>',[['Close']])
+}
+
 // Keep original scores and map in-progress drawings to matching exercises.
 if(data.version!==2){
  for(const [key,s] of Object.entries(data.lessons)){
@@ -2821,13 +3339,13 @@ function overview(){
 }
 function picture(paths,base=c.base,animate=false){
  const image=(task?task[2].photo:[8,32,35].includes(id))?'<img src="pose.png" style="opacity:.76" alt="Dancer in a lunge">':''
- return `<span class="figure">${image}<svg viewBox="0 0 400 600"><g transform="${task?.[6]?'translate(400 0) scale(-1 1)':''}">${task?.[2].extra?'':toneExample()}${art(base,'#758194',2.8)}${animate?art(paths,'#b6c5f5',4):''}<g class="ink">${art(paths.flatMap(path=>path.split(/(?=M)/)),'#2554f6',5)}</g></g>${badges(paths,task?.[6])}</svg></span>`
+ return `<span class="figure">${image}<svg viewBox="0 0 400 600"><g transform="${task?.[6]?'translate(400 0) scale(-1 1)':''}">${task?.[2].extra?'':toneExample()}${studyUnderlay(task?.[2],base)}${animate?art(paths,'#b6c5f5',4):''}<g class="ink">${art(paths.flatMap(path=>path.split(/(?=M)/)),'#2554f6',5)}</g></g>${badges(paths,task?.[6])}</svg></span>`
 }
 // Number the start of each continuous path. Search nearby space for the label
 // so paths sharing a corner can still be identified separately.
-function badges(paths,mirror=false){
+function badges(paths,mirror=false,symbols=null,active=paths.length){
  const samples=[],placed=[]
- const starts=paths.map(d=>{
+ const starts=paths.map((d,index)=>{
   const p=document.createElementNS('http://www.w3.org/2000/svg','path')
   p.setAttribute('d',d)
   const len=p.getTotalLength()
@@ -2836,7 +3354,7 @@ function badges(paths,mirror=false){
    return {x:mirror?400-x:x,y}
   }
   for(let j=0;j<=24;j++)samples.push(at(j/24))
-  return at(0)
+  return at(index<active?0:.46)
  })
  return starts.map(({x,y},i)=>{
   let best=Infinity,bx,by
@@ -2850,7 +3368,7 @@ function badges(paths,mirror=false){
    if(cost<best){best=cost;bx=u;by=v}
   }
   placed.push({x:bx,y:by})
-  return '<g class="badge" data-number="'+(i+1)+'"><line x1="'+x+'" y1="'+y+'" x2="'+bx+'" y2="'+by+'" stroke="currentColor" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="currentColor"/><circle cx="'+bx+'" cy="'+by+'" r="15" fill="currentColor" stroke="white" stroke-width="2"/><text x="'+bx+'" y="'+(by+6)+'" text-anchor="middle" fill="white" font-size="18" font-weight="700">'+(i+1)+'</text></g>'
+  return '<g class="badge" data-number="'+(i+1)+'"><line x1="'+x+'" y1="'+y+'" x2="'+bx+'" y2="'+by+'" stroke="currentColor" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="currentColor"/><circle cx="'+bx+'" cy="'+by+'" r="15" fill="currentColor" stroke="white" stroke-width="2"/><text x="'+bx+'" y="'+(by+6)+'" text-anchor="middle" fill="white" font-size="18" font-weight="700">'+(symbols?.[i]??i+1)+'</text></g>'
  }).join('')
 }
 // Links are scoped to one demo. A stroke range refers to its existing numbered
@@ -3722,8 +4240,15 @@ function projectPreview(s){
  const strip=document.createElement('button')
  strip.className='projectPreview'
  strip.setAttribute('aria-label','Compare finished drawings')
- strip.innerHTML=c.views.map(v=>`<span class="${v.label===s.view?'present':''}"><svg viewBox="0 0 400 600">${art(v.base,'#96a1b4',9)}${art(v.paths,'currentColor',11)}</svg>${v.label}</span>`).join('')
- strip.onclick=()=>popup(c.name,'<div class="projectGallery">'+c.views.map(v=>`<div><b>${v.label}</b>${v.label===v.viewpoint?"":" · "+v.viewpoint}<svg viewBox="0 0 400 600">${art(v.base,'#96a1b4',3)}${art(v.paths,'#2451d9',5)}</svg><p>${v.why}</p></div>`).join('')+'</div>',[['Close']])
+ const views=tasks.filter(t=>t[2].teach&&t[2].parts).map(t=>t[2])
+ strip.innerHTML=views.map(v=>`<span class="${v.label===s.view?'present':''}"><svg viewBox="0 0 400 600">${studyUnderlay(v)}${art(v.paths,'currentColor',11)}</svg>${v.label}</span>`).join('')
+ strip.onclick=()=>{
+  popup(c.name,'<div class="projectGallery">'+views.map(v=>`<div><b>${v.label}</b>${v.label===v.viewpoint?"":" · "+v.viewpoint}<svg viewBox="0 0 400 600">${studyUnderlay(v)}${art(v.paths,'#2451d9',5)}</svg><button class="referenceLabels">Line labels</button><p>${v.why}</p></div>`).join('')+'</div>',[['Close']])
+  modal.querySelectorAll('.referenceLabels').forEach((button,k)=>button.onclick=()=>{
+   modal.close()
+   lineKey(views[k],strip.onclick)
+  })
+ }
  by('teach').querySelector('h2').after(strip)
 }
 function reasonFor(s){
@@ -3743,7 +4268,7 @@ function render(){
  if(!teaching)return load()
  const examples=tasks.filter(t=>t[2].teach)
  const why=reasonFor(s)
- by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${s.viewpoint}</div>${picture(s.paths,s.base,true)}<button id="replay">${icon('rotate-ccw')}Replay</button></div>
+ by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${s.viewpoint}</div>${picture(s.paths,s.base,true)}<button id="replay">${icon('rotate-ccw')}Replay</button><button id="labels">${icon('tags')}Line labels</button></div>
  <div class="notes"><div class="tag">${lessonLabel(id)} · Example ${examples.indexOf(task)+1} of ${examples.length}</div><h2>${s.label}</h2><p>${s.demoText||s.text}</p><h3>Why it matters</h3><p>${why}</p><div class="row"><button id="outline">${icon('book-open')}Studio notes</button><button id="try" class="primary">Try it ${icon('arrow-right')}</button></div></div>`
  by('try').onclick=()=>{state.phase='draw';restoreDraft();render()}
  if(s.frame!==undefined)$('#teach .notes h2').insertAdjacentHTML('afterend',strideStrip(s.frame))
@@ -3758,6 +4283,8 @@ function render(){
   lead.textContent=introductions[id]
   by('teach').querySelector('.notes p').prepend(lead)
  }
+ by('labels').onclick=()=>lineKey(s)
+ bindContext(s)
  by('replay').onclick=()=>demo()
  icons();demo()
 }
@@ -3771,14 +4298,20 @@ function reference(){
 by('ref').onclick=()=>{
  popup('','<div class="viewLabel">'+task[2].viewpoint+'</div>'+by('ref').firstElementChild.outerHTML,[['Close']])
  strokeControls(modal)
+ const key=document.createElement('button')
+ key.textContent='Line labels'
+ key.className='referenceLabels'
+ key.onclick=()=>{modal.close();lineKey(task[2],()=>by('ref').click())}
+ modal.querySelector('.strokeControls').after(key)
 }
 function load(){
  lines=state.draft?.lines||[];future=[];active=null;activeType=null;graded=false
  const s=task[2]
  by('mode').textContent=s.heading+' · '+s.viewpoint
  by('title').textContent=s.label
- by('instruction').textContent=task[4]==='memory'&&s.label!=='Compare both'?
-   (s.base.length||s.photo?'Add the missing strokes from memory.':'Draw from memory at any size.'):task[1]
+ by('instruction').textContent=task[1]
+ by('recallList').hidden=task[4]!=='memory'
+ by('recallList').onclick=()=>recallList(s)
  reference()
  by('guide').style.transform=''
  by('scaffold').innerHTML=art(s.base,'#63728a',3)

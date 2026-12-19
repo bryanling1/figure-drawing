@@ -16,6 +16,9 @@ try{
   for(id=0;id<course.length;id++){
    c=course[id];tasks=sets[id]
    for(const [label,,s,paths] of tasks){
+    const scaffold=s.base.flatMap(parseLines)
+    if(scaffold.length!==s.guides.length||s.guides.some(([name,d],k)=>!name||d!==scaffold[k]))failed.push([id,label,'starter line labels'])
+    if(s.context.some(([name,d])=>!name||!d.startsWith('M')||/NaN|undefined/.test(d)||scaffold.includes(d)||paths.includes(d)))failed.push([id,label,'context'])
     if(!s.viewpoint||s.strokeNames.length!==paths.length||new Set(s.strokeNames).size!==paths.length||s.strokeNames.some(n=>!n.trim())||paths.some(d=>d.split(/(?=M)/).length!==1))failed.push([id,label,s.strokeNames,paths.length])
    }
    for(const t of tasks.filter(t=>t[2].teach)){
@@ -54,6 +57,21 @@ try{
  console.log(result)
  assert.deepEqual(result.failed,[])
  assert.deepEqual(result.missing,[])
+ await p.evaluate(()=>openLesson(216,true))
+ await p.getByRole('button',{name:'collarbones',exact:true}).tap()
+ assert.deepEqual(await p.locator('.keyRows [aria-pressed=true]').evaluateAll(nodes=>nodes.map(n=>n.lastChild.textContent)),['Left collarbone','Right collarbone'])
+ await p.getByRole('button',{name:'Close',exact:true}).tap()
+ await p.locator('#labels').tap()
+ assert.match(await p.locator('.keyRows').innerText(),/Rib cage oval/)
+ assert.equal(await p.locator('.keyRows button').count(),await p.locator('.keyDrawing path').count())
+ await p.getByRole('button',{name:'Close',exact:true}).tap()
+ await p.evaluate(()=>{state.index=tasks.findIndex(t=>t[2].delayed);state.phase='draw';render()})
+ assert.match(await p.locator('#instruction').innerText(),/two upper breast curves/)
+ assert.equal(await p.locator('#scaffold path').count(),1)
+ await p.locator('#recallList').tap()
+ assert.equal(await p.locator('.recallList li').count(),2)
+ assert.equal(await p.locator('dialog svg').count(),0)
+ await p.getByRole('button',{name:'Close',exact:true}).tap()
  await p.evaluate(()=>openLesson(41,true))
  assert.equal(await p.locator('.stage .viewLabel').innerText(),'Back view')
  await p.locator('.stage .badge[data-number="2"] text').tap()

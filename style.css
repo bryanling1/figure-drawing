@@ -280,3 +280,43 @@ dialog .themeRow{display:flex;justify-content:space-between;align-items:center;f
 .dark .viewLabel{background:#263e72}
 .dark dialog::backdrop{background:#0009}
 @media(hover:hover){.dark button:not(.primary):not(.currentStroke):not(.cue):hover,.dark summary:hover{background-color:#293144}}
+/* The line key is independent of both the drawing canvas and its scoring target. */
+.priorLines{opacity:.52}
+.givenLines{opacity:.78}
+.stage .priorLines path,.stage .givenLines path{pointer-events:stroke;cursor:help}
+.stage #labels{left:auto;right:16px;color:var(--blue)}
+@media(orientation:landscape) and (min-width:811px){.stage #replay{left:50%;transform:translateX(-100%)}}
+.notes .priorWord{display:inline;min-height:0;min-width:0;padding:0 2px;font:inherit;font-weight:600;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;background:#8994ae1f;border-radius:4px}
+#recallList,.referenceLabels{color:var(--blue);font-size:14px}
+#recallList{padding:0;min-height:38px;margin-bottom:-6px}
+#brief:has(#recallList:not([hidden])){max-height:64%;overflow:auto;overscroll-behavior:contain}
+.recallList ol{padding-left:24px;line-height:1.65}
+.recallList p{margin:10px 0 16px}
+dialog:has(.lineKey){width:min(850px,96vw);max-height:94dvh;padding:20px}
+dialog:has(.lineKey) h2{font-size:19px;margin-bottom:12px}
+.lineKey{display:grid;grid-template-columns:1.12fr 1fr;height:min(66dvh,600px);gap:18px}
+.keyDrawing{border:1px solid var(--edge);border-radius:14px;background:#f6f7fa;min-height:0}
+.keyDrawing svg{width:100%;height:100%}
+.keyDrawing path{cursor:pointer;pointer-events:stroke}
+.keyDrawing .badge.earlier{color:#67758e}
+.keyDrawing .badge:not(.earlier){color:#3058e8}
+.keyDrawing .priorLines{opacity:.8}
+.keyRows{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 7px 12px 0}
+.keyRows h3{position:sticky;top:0;margin:0;padding:8px 0;background:white;font-size:14px;color:var(--gray)}
+.keyRows button{justify-content:start;text-align:left;margin:2px 0;padding:6px 8px;line-height:1.3}
+.keyRows span{flex:none;display:grid;place-items:center;min-width:25px;height:25px;border-radius:50%;background:#3058e8;color:white;font-size:13px}
+.keyRows .earlier span{background:#67758e}
+.keyRows button[aria-pressed=true]{background:#e3edff;color:#193e9a}
+.isolated .keyDrawing path:not(.picked){opacity:.28}
+.isolated .keyDrawing .badge:not(.picked){opacity:.25}
+.keyDrawing path.picked{stroke:#df581f;stroke-width:6px}
+.keyDrawing .badge.picked{color:#cf4714}
+.dark .keyRows h3{background:var(--panel)}
+.dark .keyDrawing{background:#07080b}
+.dark .keyRows button[aria-pressed=true]{background:var(--selected);color:var(--blue)}
+dialog:has(.referenceLabels) .figure{max-height:49dvh}
+@media(max-width:620px){
+ .lineKey{grid-template-columns:1fr;grid-template-rows:55% 1fr;height:68dvh;gap:6px}
+ .stage #labels{right:6px;padding:0 9px}
+ .stage #replay{left:6px;padding:0 9px}
+}
