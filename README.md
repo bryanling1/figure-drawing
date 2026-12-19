@@ -1,0 +1,43 @@
+# Figure drawing
+
+[Open Figure Drawing Studio](https://bryanling1.github.io/figure-drawing/)
+
+## iPad installation
+
+1. If moving from the old server, refresh that exact address in your original browser. Tap **Backup & updates → Export backup** and save the JSON file in Files.
+2. Open the link above in Safari while online. Choose **Share → Add to Home Screen**, turn on **Open as Web App** if shown, then tap **Add**.
+3. Launch Draw from the Home Screen while still online. Wait for **Ready offline**. If moving progress, use **Backup & updates → Import backup** here. Import replaces this installation's data.
+4. Close the app, switch on airplane mode with Wi-Fi off, then reopen it. All exercises and diagrams are bundled. Museum and reading links require internet.
+5. Reconnect occasionally. Updates download on launch or return. Use **Apply update** from the menu or reopen after the download. Use **Backup & updates** for a manual check.
+
+Progress stays in this installation's local storage and IndexedDB. There is no account sync. Export backups periodically, especially before removing the app or clearing site data. Only import your own backups.
+
+## Publishing
+
+GitHub Pages publishes the root of main. Run **npm run build** after changing app assets to regenerate sw.js with a new cache version. Run **node offline.test.mjs**, commit the changes including sw.js and push main. The local server isn't required for the hosted app.
+
+## Local development
+
+Run `npm install` once, then `npm start`. Open http://localhost:4173 on the host. On the same private Wi-Fi, use the computer's LAN IPv4 address with port 4173. The server listens on every interface and serves only the files listed in server.mjs.
+
+## Practice
+
+Use the bottom-left arrows to revisit lesson sections. The list between them jumps directly to unlocked demonstrations and exercises. Check a drawing to unlock the next section. Returning to a completed exercise gives you a fresh attempt. Unfinished strokes are saved separately for each section.
+
+The numbers mark stroke starts. Tap any number below a demo or enlarged study to replay just that stroke. Recall drills hide the numbers along with the example.
+
+On iPad the canvas defaults to Pencil only. Change this in brush settings to allow finger drawing. The app saves the switch on that device. Entering immersive mode on iPad uses the available viewport and moves the exit button over the canvas. For a window without Safari toolbars use Share → Add to Home Screen → Open as Web App. The operating system retains control of system gestures.
+
+The 268 lessons are grouped into 51 chapters. Plan roughly 5–10 minutes per lesson, with no time limits. Each example pairs a demonstration with graded drawing. New subjects return after intervening exercises. The two contrasting applications also appear together at a smaller scale, one above the other. The running lesson follows all eight poses of a stride and compares jogging with sprinting.
+
+Only draw the blue strokes. Gray construction and faint reference art sit beneath the ink and survive erasing, clearing and undo. Memory and recall open with the answer hidden. Grading compares geometry, not artistic quality. Trace exercises use the guide position. Only blank exercises align the drawing and rescale it uniformly before comparison.
+
+Select the progress control to view scores. Review targets the three weakest exercises. Daily recall selects up to three due lessons. A score below 85 schedules another attempt in a day. Repeated successful recall extends the interval to 3, 7, 14 and 30 days.
+
+Settings and scores are stored in localStorage. IndexedDB holds drafts and earlier saved projects. Use the same site address and browser to access them. Previously completed lessons retain full credit. Additional exercises are optional and can be accessed through Restart lesson in the progress panel. Earlier self-checks are no longer part of the lesson flow. A saved project can be viewed through the lesson progress control.
+
+## Course design
+
+The curriculum and vector studies in app.js are original. The lesson order draws on [Drawabox](https://drawabox.com/lesson/1), [Michael Hampton](https://figuredrawing.info/pages/figure-drawing-book), [Proko](https://www.proko.com/course/portrait-drawing-fundamentals/), [Animation Mentor](https://www.animationmentor.com/blog/solid-drawing-the-12-basic-principles-of--animation/) and [Burne Hogarth](https://www.penguinrandomhouse.com/books/81469/dynamic-wrinkles-and-drapery-by-burne-hogarth/). The practice sequence uses [worked examples and retrieval](https://ies.ed.gov/ncee/WWC/PracticeGuide/1/Published). The running studies use the movement principles discussed in [Animation Mentor’s run cycle tutorial](https://www.animationmentor.com/blog/animating-dynamic-run-cycles/page/2/?et_blog=).
+
+Run `npm test` with the server running and Chrome installed. Playwright runs in a separate browser profile.

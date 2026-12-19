@@ -1,0 +1,108 @@
+import {chromium} from '@playwright/test'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({channel:'chrome'})
+try{
+ const p=await b.newPage({viewport:{width:1024,height:768},hasTouch:true})
+ p.setDefaultTimeout(5000)
+ const errors=[]
+ p.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)})
+ await p.goto('http://127.0.0.1:4173')
+ await p.waitForSelector('.hero')
+ const result=await p.evaluate(()=>{
+  const root=by('teach')
+  const missing=[],failed=[]
+  let count=0
+  const seen=new Set(),reasons=new Map()
+  for(id=0;id<course.length;id++){
+   c=course[id];tasks=sets[id]
+   for(const [label,,s,paths] of tasks){
+    if(!s.viewpoint||s.strokeNames.length!==paths.length||new Set(s.strokeNames).size!==paths.length||s.strokeNames.some(n=>!n.trim())||paths.some(d=>d.split(/(?=M)/).length!==1))failed.push([id,label,s.strokeNames,paths.length])
+   }
+   for(const t of tasks.filter(t=>t[2].teach)){
+    task=t
+    const s=t[2];step=s.original??0
+    const why=reasonFor(s)
+    if(!why||reasons.has(why))failed.push([id,s.label,reasons.get(why)])
+    reasons.set(why,[id,s.label])
+    root.innerHTML='<div class="stage"><div class="figure"><svg><g class="ink">'+art(s.paths)+'</g>'+s.paths.map(()=>'<g class="badge"></g>').join('')+'</svg></div></div><div class="notes"><h2></h2><p>'+(s.demoText||s.text)+'</p><p>'+why+'</p><div class="row"></div></div>'
+    strokeControls(root);connectText(s);count++
+    for(const [specs] of guideSets(s))for(const spec of specs){
+     if([...root.querySelectorAll('.measure')].some(g=>g.getAttribute('aria-label')===spec[0]))seen.add(spec)
+    }
+    // The hip cue must span both leg origins, independent of stroke numbering.
+    if(id===12 && ['Larger head','Longer legs'].includes(s.label)){
+     const hip=[...root.querySelectorAll('.cue')].find(btn=>/^hip/i.test(btn.lastChild.textContent))
+     const lines=[...root.querySelectorAll('.ink path')]
+     const line=lines[Number(hip?.dataset.start)-1]
+     const ends=[line.getPointAtLength(0),line.getPointAtLength(line.getTotalLength())]
+     lines.slice(-2).forEach((leg,i)=>{
+      const start=leg.getPointAtLength(0)
+      if(start.x!==ends[i].x||start.y!==ends[i].y)failed.push([s.label,'hip alignment'])
+     })
+    }
+    if(!root.querySelector('.cue[data-start]'))failed.push(id)
+    if(cuePlan(s))for(const pair of cuePlan(s).split('|')){
+     if(![...root.querySelectorAll('.cue')].some(btn=>btn.lastChild.textContent.toLowerCase()===pair.split(':')[0].toLowerCase()))missing.push([id,s.label,pair])
+    }
+   }
+  }
+  for(const [key,items] of Object.entries({...measures,...projectMeasures})){
+   for(const spec of items)if(!seen.has(spec))missing.push([key,spec[0]])
+  }
+  return {count,failed,missing,measurements:seen.size}
+ })
+ console.log(result)
+ assert.deepEqual(result.failed,[])
+ assert.deepEqual(result.missing,[])
+ await p.evaluate(()=>openLesson(41,true))
+ assert.equal(await p.locator('.stage .viewLabel').innerText(),'Back view')
+ await p.locator('.stage .badge[data-number="2"] text').tap()
+ assert.match(await p.locator('.strokeText').innerText(),/^2 \/ 2 · Right blade/)
+ await p.locator('.notes').getByText(/flat, roughly triangular bone/).waitFor()
+ await p.locator('.bodyGuide').tap()
+ await p.getByRole('button',{name:'Close',exact:true}).tap()
+ for(const [n,label] of ['rest','reach','compare'].entries()){
+  await p.evaluate(n=>{
+   state.index=tasks.indexOf(tasks.filter(t=>t[2].teach)[n+1])
+   state.phase='teach'
+   render()
+  },n)
+  assert.equal(await p.locator('.measure').count(),n===2?2:1)
+  await p.screenshot({path:'shoulder-'+label+'.png'})
+ }
+ await p.evaluate(()=>openLesson(21,true))
+ await p.locator('.cue').filter({hasText:'one eye width'}).tap()
+ assert.equal(await p.locator('.measure.selected').textContent(),'1 eye')
+ await p.locator('#replay').click()
+ await p.screenshot({path:'measurements.png'})
+ await p.locator('#try').click()
+ assert.equal(await p.locator('#work .measure').count(),0)
+ const pairs=await p.evaluate(()=>[course[13].steps[1],...applications[13],course[3].steps[0]].map(s=>s.paths.slice(-4)))
+ assert.deepEqual(pairs[0],['M127 335L278 355','M144 410L253 423','M127 335L144 410','M278 355L253 423'])
+ for(const edges of pairs){
+  const [top,bottom,left,right]=edges.map(d=>d.match(/\d+/g).map(Number))
+  assert.deepEqual(left,[...top.slice(0,2),...bottom.slice(0,2)])
+  assert.deepEqual(right,[...top.slice(2),...bottom.slice(2)])
+ }
+ await p.evaluate(()=>openLesson(13,true))
+ await p.getByRole('button',{name:'Locate on the body · Rib cage'}).tap()
+ await p.locator('dialog .bodyMap').waitFor()
+ await p.screenshot({path:'body-detail.png'})
+ await p.getByRole('button',{name:'Close',exact:true}).tap()
+ await p.screenshot({path:'body-guide.png'})
+ await p.evaluate(()=>openLesson(151,true))
+ await p.waitForTimeout(950)
+ await p.screenshot({path:'linked.png'})
+ await p.locator('.cue').filter({hasText:'opposite arm'}).tap()
+ await p.locator('.cue').filter({hasText:'near leg'}).tap()
+ assert(await p.evaluate(()=>document.querySelector('.ink path').style.opacity==='1'))
+ await p.locator('#replay').click()
+ assert.equal(await p.locator('.cue[aria-pressed=true]').count(),0)
+ await p.evaluate(()=>openLesson(0,true))
+ await p.waitForTimeout(1600)
+ await p.screenshot({path:'first.png'})
+ await p.evaluate(()=>openLesson(86,true))
+ await p.locator('.cue').filter({hasText:'ridge'}).click()
+ assert.equal(await p.locator('.strokeList .currentStroke').count(),2)
+ assert.deepEqual(errors,[])
+}finally{await b.close()}

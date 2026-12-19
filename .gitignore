@@ -1,0 +1,8 @@
+node_modules
+hls-stage/
+*.png
+!pose.png
+!icon-*.png
+*.tmp
+figure-backup*.json
+.env*

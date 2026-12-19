@@ -1,0 +1,50 @@
+import {chromium} from '@playwright/test'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({channel:'chrome'})
+try{
+const p=await b.newPage({viewport:{width:1024,height:768}})
+const errors=[]
+p.on('pageerror',e=>errors.push(e))
+p.setDefaultTimeout(3500)
+await p.goto('http://127.0.0.1:4173/')
+await p.waitForSelector('.hero')
+await p.evaluate(()=>{
+ localStorage.setItem('drawingCourse',JSON.stringify({last:8,lessons:{
+  8:{index:4,phase:'teach',seconds:120,history:[]},
+  35:{complete:true,index:4,phase:'done',seconds:400,history:[{i:3,sec:400,value:61,date:Date.now()-172800000}]}
+ }}))
+})
+await p.reload()
+await p.locator('.daily').click()
+await p.mouse.move(420,350);await p.mouse.down();await p.mouse.move(533,410,{steps:10});await p.mouse.up()
+await p.locator('#check').click();await p.locator('#check').click()
+await p.reload();await p.waitForSelector('.hero')
+assert.equal(await p.locator('.daily').count(),0)
+assert(await p.evaluate(()=>data.last===8&&data.lessons[8].index===2&&data.lessons[35].history.at(-1).daily))
+await p.locator('.hero button').click()
+await p.locator('#outline').click()
+assert.equal(await p.locator('dialog a').count(),1)
+await p.locator('dialog button').click()
+await p.evaluate(()=>openLesson(169,true))
+await p.waitForTimeout(1300)
+await p.screenshot({path:'shading.png'})
+await p.locator('#try').click()
+await p.locator('#settings').click()
+await p.locator('#tones button').nth(2).click()
+await p.evaluate(()=>{size.value=12;flow.value=65;size.dispatchEvent(new Event('input'));flow.dispatchEvent(new Event('input'))})
+await p.mouse.move(403,303);await p.mouse.down();await p.mouse.move(523,430,{steps:15});await p.mouse.up()
+assert.equal(await p.evaluate(()=>lines[0].color),'#898989')
+await p.reload();await p.waitForSelector('.hero')
+await p.locator('.hero button').click()
+assert.equal(await p.evaluate(()=>lines[0].color),'#898989')
+assert(await p.evaluate(()=>size.value==='12'&&flow.value==='65'&&pencilColor==='#898989'))
+await p.evaluate(()=>openLesson(35))
+assert.equal(await p.locator('#review').innerText(),'Review drills')
+assert(await p.evaluate(()=>isDone(35)&&nextId()!==35))
+await p.locator('#progress').click()
+assert.match(await p.locator('dialog').innerText(),/Lesson complete.*optional/i)
+await p.reload();await p.waitForSelector('.hero')
+assert(await p.evaluate(()=>isDone(35)&&nextId()!==35&&!isDone(8)))
+assert.equal(errors.length,0)
+console.log('Legacy progress, daily recall, studio notes, gray brush and saved gray strokes passed.')
+}finally{await b.close()}

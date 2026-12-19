@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:,"><title>Figure drawing · Studio</title>
+<meta name="theme-color" content="#254eda"><meta name="apple-mobile-web-app-title" content="Draw">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css"><script defer src="icons.js"></script><script defer src="app.js"></script></head>
+<body>
+<div id="home"></div>
+<div id="studio" hidden>
+<header><button id="back"><i data-lucide="arrow-left"></i>Menu</button><button id="progress"></button>
+<nav><button id="full" title="Full screen"><i data-lucide="maximize"></i></button></nav></header>
+<div id="teach"></div>
+<div id="work" hidden>
+<div class="area"><div class="sheet"><img id="underlay" hidden src="pose.png" alt=""><svg id="scaffold" viewBox="0 0 400 600"></svg><svg id="guide" viewBox="0 0 400 600"></svg></div></div>
+<canvas></canvas>
+<div id="brief"><button id="ref" title="Enlarge reference"></button><div class="copy"><div id="mode" class="tag"></div><b id="title"></b><p id="instruction"></p></div></div>
+<div class="bar"><button id="undo" title="Undo"><i data-lucide="undo-2"></i></button><button id="redo" title="Redo"><i data-lucide="redo-2"></i></button><button id="clear" title="Clear"><i data-lucide="trash-2"></i></button></div>
+<aside><button id="pen" class="on" title="Pencil"><i data-lucide="pencil"></i></button><button id="eraser" title="Eraser"><i data-lucide="eraser"></i></button><hr><button id="settings" title="Brush settings"><i data-lucide="sliders-horizontal"></i></button></aside>
+<div id="brush" hidden><div id="tones" aria-label="Pencil value"></div><label>Size <output></output><input type="range" min="1" max="50" value="4"></label><label>Flow <output></output><input type="range" min="10" max="100" value="95"></label><label><input type="checkbox" id="only"> Pencil only</label></div>
+<footer><span id="result" role="status"></span><button id="retry" hidden>Retry</button><button class="primary" id="check"></button></footer>
+</div>
+<nav id="lessonNav" aria-label="Lesson sections" hidden>
+<button id="prevSection" title="Previous section" aria-label="Previous section"><i data-lucide="chevron-left"></i></button>
+<button id="sections" title="Lesson sections" aria-label="Lesson sections"><i data-lucide="list"></i></button>
+<button id="nextSection" title="Next section" aria-label="Next section"><i data-lucide="chevron-right"></i></button>
+</nav>
+</div><dialog></dialog>
+</body></html>
+
+
+
