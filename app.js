@@ -222,7 +222,7 @@ function curve(pts){
 function drawStroke(l,ctx=canvas.getContext("2d")){
  const pts=l.samples??=curve(l.pts)
  ctx.globalCompositeOperation=l.erase?'destination-out':'source-over'
- ctx.fillStyle=ctx.strokeStyle=l.color||'#202535';ctx.globalAlpha=l.flow
+ ctx.fillStyle=ctx.strokeStyle=displayInk(l.color);ctx.globalAlpha=l.flow
  ctx.beginPath()
  if(pts.length>1&&pts.every(p=>p[2]===pts[0][2])){
   ctx.lineWidth=l.size*pts[0][2]
@@ -264,6 +264,20 @@ new ResizeObserver(resizeCanvas).observe(canvas)
 const settings=JSON.parse(localStorage.getItem('pencilSettings')||'{}')
 const [size,flow]=document.querySelectorAll('input[type=range]')
 const tones=['#202535','#555555','#898989','#bdbdbd','#e3e3e3']
+const nightTones=['#ffffff','#c7c7c7','#898989','#505050','#282828']
+const darkMode=()=>document.documentElement.classList.contains('dark')
+function displayInk(color=tones[0]){
+ return darkMode()?nightTones[tones.indexOf(color)]||nightTones[0]:color
+}
+function setDark(enabled){
+ document.documentElement.classList.toggle('dark',enabled)
+ document.querySelector('meta[name="theme-color"]').content=enabled?'#000000':'#254eda'
+ document.querySelectorAll('#tones button').forEach((button,i)=>{
+  button.style.background=displayInk(tones[i])
+  button.title=(enabled?['White ink','Light gray','Mid gray','Dark gray','Charcoal']:['Ink','Dark gray','Mid gray','Light gray','Pale gray'])[i]
+  button.setAttribute('aria-label',button.title)
+ })
+}
 let pencilColor=tones.includes(settings.color)?settings.color:tones[0]
 size.value=settings.size??4
 flow.value=settings.flow??95
@@ -275,9 +289,6 @@ for(const input of [size,flow]){
 }
 for(const [i,color] of tones.entries()){
  const swatch=document.createElement('button')
- swatch.style.background=color
- swatch.title=['Ink','Dark gray','Mid gray','Light gray','Pale gray'][i]
- swatch.setAttribute('aria-label',swatch.title)
  if(pencilColor===color)swatch.className='chosen'
  swatch.onclick=()=>{
   pencilColor=color;saveBrush()
@@ -287,6 +298,7 @@ for(const [i,color] of tones.entries()){
  }
  by('tones').append(swatch)
 }
+setDark(localStorage.getItem('drawingTheme')==='dark')
 const ipad=/iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform+' '+navigator.userAgent))
 const only=by('only')
 only.checked=JSON.parse(localStorage.getItem('pencilOnly')??String(ipad))
@@ -2501,9 +2513,12 @@ function nextId(){
 const thumbs=[['M60 420L195 128','M180 426Q390 313 248 123'],[box],[action,arm,leg],[rib,hips],['M105 144Q242 166 183 334L305 221L332 260Q64 540 105 144Z'],face,[palm,'M88 220L54 121L105 114L134 72L184 43L229 65L258 192'],[shirt],walk]
 // Keep the backup controls in app.js so an already-running LAN server can offer migration.
 const backupKeys=['pencilSettings','pencilOnly']
-function exportProgress(){
+function backupText(){
  const preferences=Object.fromEntries(backupKeys.map(k=>[k,localStorage.getItem(k)]))
- const file=new Blob([JSON.stringify({format:'figure-studio-1',data,preferences})],{type:'application/json'})
+ return JSON.stringify({format:'figure-studio-1',data,preferences})
+}
+function exportProgress(){
+ const file=new Blob([backupText()],{type:'application/json'})
  const link=document.createElement('a')
  link.href=URL.createObjectURL(file)
  link.download='figure-backup-'+new Date().toISOString().slice(0,10)+'.json'
@@ -2515,7 +2530,7 @@ function exportProgress(){
 async function importProgress(file){
  if(!file)return
  try{
-  const backup=JSON.parse(await file.text(),(key,value)=>{
+  const backup=JSON.parse(typeof file==='string'?file.trim():await file.text(),(key,value)=>{
    if(['__proto__','prototype','constructor'].includes(key)||typeof value==='string'&&/[<>]/.test(value))throw Error()
    return value
   })
@@ -2530,7 +2545,8 @@ async function importProgress(file){
    }
   }
   for(const key of backupKeys)if(preferences[key]!=null&&JSON.parse(preferences[key])==null)throw Error()
-  if(!confirm('Replace this device’s progress and pen settings with this backup? It contains '+Object.keys(incoming.lessons).length+' lessons started.'))return
+  const completed=Object.values(incoming.lessons).filter(s=>s.complete).length
+  if(!confirm('Load '+completed+' completed lessons from '+Object.keys(incoming.lessons).length+' started? This replaces progress, drawings and pen settings on this device.'))return
   const progress=JSON.stringify(incoming,db?progressOnly:null)
   const previous=localStorage.getItem('drawingCourse')
   const prefs=backupKeys.map(key=>localStorage.getItem(key))
@@ -2552,7 +2568,7 @@ async function importProgress(file){
    throw error
   }
   location.reload()
- }catch{alert('Could not import. Check the backup file, app version and available storage.')}
+ }catch{alert('Could not import. Check the pasted code or backup file, app version and available storage.')}
 }
 let registration,applying=false
 let offlineStatus=location.protocol==='https:'?'Preparing offline copy…':'Local server'
@@ -2563,7 +2579,8 @@ function showOffline(status){
  by('applyRelease').hidden=!registration?.waiting
 }
 function deviceMenu(){
- $('.hero').insertAdjacentHTML('afterend','<div class="deviceMenu"><small id="offlineStatus" role="status"></small><button id="applyRelease" class="primary" hidden>Apply update</button><button id="manageDevice">Backup &amp; updates</button></div>')
+ $('.hero').insertAdjacentHTML('afterend','<div class="deviceMenu"><small id="offlineStatus" role="status"></small><button id="applyRelease" class="primary" hidden>Apply update</button></div>')
+ by('home').insertAdjacentHTML('beforeend','<button id="manageDevice" aria-label="Settings" title="Settings">'+icon('settings')+'</button>')
  showOffline(offlineStatus)
  by('applyRelease').onclick=()=>{
   if(registration?.waiting){
@@ -2572,7 +2589,55 @@ function deviceMenu(){
   }else location.reload()
  }
  by('manageDevice').onclick=()=>{
-  popup('Backup & updates','<p>Progress, drawings and pen settings stay on this device. Export a copy to Files before changing devices or clearing website data.</p><div class="deviceActions"><button id="exportProgress">Export backup</button><button id="importProgress">Import backup</button><input type="file" hidden id="backupFile" accept=".json,application/json"></div>'+(registration?'<p>The course works offline once downloaded. External reading and museum links need internet.</p><button id="updateCheck">Check for updates</button>':'<p>Open the GitHub Pages site in Safari for offline use.</p>'),[['Close']])
+  popup('Settings',`<label class="themeRow">Dark mode<input type="checkbox" role="switch" id="night" ${darkMode()?'checked':''}></label>
+   <section class="transfer"><h3>Transfer progress</h3>
+   <p>Copy your lessons, drawings and pen settings. Paste the code in Settings on the other device or site.</p>
+   <div class="deviceActions"><button id="copyProgress">Copy progress</button><button id="pasteProgress">Paste code</button></div>
+   <textarea hidden id="progressCode" aria-label="Progress code" placeholder="Paste your progress code here" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+   <small id="transferStatus" role="status"></small><button hidden id="loadProgress">Load progress</button></section>
+   <div class="deviceActions"><button id="exportProgress">Export backup</button><button id="importProgress">Import backup</button><input type="file" hidden id="backupFile" accept=".json,application/json"></div>`+(registration?'<button id="updateCheck">Check for updates</button>':'<p>Open the GitHub Pages site in Safari for offline use.</p>'),[['Close']])
+  by('night').onchange=e=>{
+   setDark(e.target.checked)
+   localStorage.setItem('drawingTheme',darkMode()?'dark':'light')
+  }
+  const field=by('progressCode'),message=by('transferStatus'),load=by('loadProgress')
+  by('copyProgress').onclick=async()=>{
+   const code=backupText()
+   field.hidden=load.hidden=true
+   try{
+    await navigator.clipboard.writeText(code)
+   }catch{
+    field.hidden=false
+    field.value=code
+    field.focus()
+    field.select()
+    field.setSelectionRange(0,code.length)
+    let copied=false
+    try{copied=document.execCommand('copy')}catch{}
+    if(!copied){message.textContent='Select all the text above and tap Copy.';return}
+    field.hidden=true
+   }
+   message.textContent='Progress copied. Paste it on the other site.'
+  }
+  by('pasteProgress').onclick=async()=>{
+   field.hidden=load.hidden=false
+   field.value=''
+   load.disabled=true
+   message.textContent='Paste your code above, then tap Load progress.'
+   field.focus()
+   try{
+    const text=await navigator.clipboard.readText()
+    if(!field.value&&text.trim().startsWith('{"format":"figure-studio-1"')){
+     field.value=text
+     field.oninput()
+    }
+   }catch{/* Safari and HTTP pages can still use the native Paste menu. */}
+  }
+  field.oninput=()=>{
+   load.disabled=!field.value.trim()
+   message.textContent=load.disabled?'':'Only load a code you copied yourself.'
+  }
+  load.onclick=()=>importProgress(field.value)
   by('exportProgress').onclick=exportProgress
   by('importProgress').onclick=()=>by('backupFile').click()
   by('backupFile').onchange=e=>importProgress(e.target.files[0])

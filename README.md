@@ -4,11 +4,11 @@
 
 ## iPad installation
 
-1. If moving from the old server, refresh that exact address in your original browser. Tap **Backup & updates → Export backup** and save the JSON file in Files.
+1. If moving from the old server, refresh that exact address in your original browser. Tap the bottom-left gear and **Copy progress**. If prompted, select the code and tap **Copy**. You can also **Export backup** to Files.
 2. Open the link above in Safari while online. Choose **Share → Add to Home Screen**, turn on **Open as Web App** if shown, then tap **Add**.
-3. Launch Draw from the Home Screen while still online. Wait for **Ready offline**. If moving progress, use **Backup & updates → Import backup** here. Import replaces this installation's data.
+3. Launch Draw from the Home Screen while still online. Wait for **Ready offline**. Open the gear and choose **Paste code**. Paste manually if needed, then choose **Load progress** and confirm. For a file, use **Import backup**. Either method replaces this installation's progress, drawings and pen settings. Dark mode stays local to this installation.
 4. Close the app, switch on airplane mode with Wi-Fi off, then reopen it. All exercises and diagrams are bundled. Museum and reading links require internet.
-5. Reconnect occasionally. Updates download on launch or return. Use **Apply update** from the menu or reopen after the download. Use **Backup & updates** for a manual check.
+5. Reconnect occasionally. Updates download on launch or return. Use **Apply update** from the menu or reopen after the download. Choose **Settings → Check for updates** for a manual check.
 
 Progress stays in this installation's local storage and IndexedDB. There is no account sync. Export backups periodically, especially before removing the app or clearing site data. Only import your own backups.
 

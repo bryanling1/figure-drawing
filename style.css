@@ -241,3 +241,42 @@ dialog:has(.projectGallery){width:min(780px,94vw)}
 .deviceMenu small{margin-right:auto;color:var(--gray)}
 .deviceActions{margin:12px 0}
 .deviceActions button,#updateCheck{background:#edf2ff;color:#2448b8;padding:0 14px}
+
+#manageDevice{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:calc(18px + env(safe-area-inset-left));width:52px;height:52px;z-index:6;border:1px solid var(--edge);background:white;color:var(--blue);border-radius:50%;box-shadow:0 3px 18px #10234c29}
+#manageDevice svg{width:24px;height:24px}
+.deviceMenu{min-height:36px}
+dialog:has(#night){max-height:90dvh;overscroll-behavior:contain}
+dialog .themeRow{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;padding:0 0 18px}
+#night{appearance:none;width:48px;height:28px;border-radius:20px;background:#919aac;padding:3px;margin:0;cursor:pointer}
+#night:before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:white}
+#night:checked{background:#416bf5}
+#night:checked:before{transform:translateX(20px)}
+.transfer h3{margin:5px 0 8px;font-size:16px}
+.transfer p,.transfer small{font-size:14px;line-height:1.45;color:var(--gray)}
+.deviceActions{display:grid;grid-template-columns:1fr 1fr}
+.deviceActions button{padding:4px 7px;margin:0;min-height:46px}
+#progressCode{display:block;width:100%;height:82px;resize:vertical;border:1px solid var(--edge);border-radius:10px;padding:10px;margin:8px 0;font:16px monospace;user-select:text;-webkit-user-select:text}
+#loadProgress{background:var(--blue);color:white}
+#manageDevice:hover{border-color:var(--blue)}
+
+:root.dark{color-scheme:dark;background:#090a0d;color:#f4f6ff;--gray:#b5bece;--blue:#92b1ff;--edge:#343844;--panel:#17191f;--selected:#202f50}
+.dark :is(details,header,dialog,aside,#brush,.bar,#brief,#lessonNav,#manageDevice,.stage button,.daily,.filters input,.filters select,.bodyGuide,.strokeList button:not(.currentStroke),.strokeCount,footer:not(:has(#result:empty))),.dark.immersive #studio header{background:var(--panel)}
+.dark .hero{background:#181a21;border-color:var(--edge)}
+.dark :is(.stage,#ref,#progressCode){background:#050608;color:inherit}
+.dark #work{background:radial-gradient(#20232b .85px,transparent 1px) center/24px 24px,#000}
+.dark .item{border-color:var(--edge)}
+.dark .meter{background:#363b48}
+.dark :is(.item span,.definition,.projectPreview,.bodyDetail small,.strideStrip div,#ref>.lucide){color:var(--gray)}
+.dark :is(.on,.item.current,.deviceActions button,#updateCheck,.sectionList [aria-current],.projectPreview .present,.strideStrip .keyPose,summary>svg:first-child,.strokeCount,.bodyGuide),.dark.immersive #full,.dark dialog button.primary:not(:last-child){background:var(--selected);color:var(--blue)}
+.dark :is(.primary,#loadProgress,.strokeList button.currentStroke){background:#3058e8;color:white}
+.dark .notes .strokeList button.currentStroke{background:var(--stroke,#3058e8)}
+.dark .notes .cue:not([aria-pressed=true]){color:color-mix(in srgb,var(--cue) 45%,white);background:color-mix(in srgb,var(--cue) 24%,#101218)}
+.dark .strokeList button:not(.currentStroke){color:color-mix(in srgb,var(--stroke,#658eff) 45%,white)}
+.dark .hero .picture,.dark .figure img,.dark #underlay{mix-blend-mode:screen}
+.dark :is(.figure img,#underlay,.bodyMap,.hero .picture img){filter:invert(1) hue-rotate(180deg)}
+.dark :is(.figure svg,#guide,#scaffold,.hero .picture svg,.projectGallery svg,.projectPreview svg,.strideStrip svg,summary>svg:first-child){filter:brightness(1.45)}
+.dark #scaffold{opacity:.55}
+.dark #guide path[stroke-dasharray]{opacity:.82}
+.dark .viewLabel{background:#263e72}
+.dark dialog::backdrop{background:#0009}
+@media(hover:hover){.dark button:not(.primary):not(.currentStroke):not(.cue):hover,.dark summary:hover{background-color:#293144}}
