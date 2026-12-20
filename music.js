@@ -52,7 +52,10 @@ function persist(){
 function save(){
  if(study!==null)(db.studies??={})[study]={project,pattern,channel,song}
  else if(free)db.saved={project,pattern,channel,song}
- else if(item){run.project=project;db.runs[item.id]=run}
+ else if(item){
+  Object.assign(run,{project,result,length,velocity,tab,panel})
+  db.runs[item.id]=run
+ }
  persist()
 }
 function dialog(title,content){
@@ -102,6 +105,8 @@ function enter(id,restart=false){
  }else{
   db.last=id
   run=(!restart&&db.runs[id])||{stage:item.review?2:0,index:0,scores:[],used:false}
+  run.stops??={}
+  run.reached??=position()
  }
  setup()
 }
@@ -115,8 +120,32 @@ function setup(){
   if(exercise.kind==='fx'){tab='Mixer';panel=S.panel(exercise.param)}
   if(exercise.kind==='notes'&&channel<3)tab='Rack'
  }
- length=channel<3?1:2;velocity=90
+ length=run?.length??(channel<3?1:2);velocity=run?.velocity??90
+ if(run){
+  result=run.result??null
+  tab=run.tab??tab;panel=run.panel??panel
+ }
  save();render()
+}
+function position(){return item.review?run.index:run.stage}
+function stops(){return item.review?review(item.j).map(l=>l.name):['Listen','Rebuild','Recall']}
+function available(){
+ return Math.min(stops().length-1,Math.max(run.reached,position()+Number(isDemo()||!!result?.pass)))
+}
+function navigate(to){
+ if(free||to===position()||to<0||to>available())return
+ const from=position()
+ run.reached=Math.max(run.reached,to)
+ run.stops[from]={project,result,length,velocity,tab,panel,first:run.first,used:run.used}
+ if(item.review){
+  if(result?.pass)run.scores[from]={score:run.first,help:run.used}
+  run.index=to
+ }else run.stage=to
+ const saved=run.stops[to]||{}
+ delete run.stops[to]
+ for(const key of ['project','result','length','velocity','tab','panel','first','used'])run[key]=saved[key]??null
+ run.used=!!run.used
+ setup()
 }
 const isDemo=()=>!free&&run.stage===0
 const showing=()=>isDemo()||hint
@@ -148,13 +177,17 @@ function coach(){
  $('coach').hidden=free
  if(free)return
  const ch=chapters[lesson.j],demo=isDemo(),recall=run.stage===2
- const stage=item.review?'Review '+(run.index+1)+' / '+(item.j+1):['1 / 3 · Listen','2 / 3 · Rebuild','3 / 3 · Recall'][run.stage]
- const help=exercise.kind==='notes'?(channel<3?'Tap a step to toggle it. For length or velocity, switch to Piano roll.':'Choose length, then tap a row under the step number. Stack notes vertically to make a chord. Scroll up for higher notes.'):exercise.kind==='song'?'Tap + beside each pattern to append a bar.':'Press Play to hear your version. Change one control, then replay.'
- $('coach').innerHTML=`<div class="eyebrow">${stage}</div><progress max="${item.review?item.j+1:3}" value="${item.review?run.index+1:run.stage+1}"></progress>
+ const pos=position(),labels=stops(),limit=available()
+ const help=exercise.kind==='notes'?(tab==='Rack'?'Tap a step to toggle it. For length or velocity, switch to Piano roll.':'Tap to add a note. Drag either edge to resize it. The next note uses that length. Tap an existing note to copy its length.'):exercise.kind==='song'?'Tap + beside each pattern to append a bar.':'Press Play to hear your version. Change one control, then replay.'
+ $('coach').innerHTML=`<div class="steps">
+ ${btn('earlier','‹','','aria-label="Previous section" '+(pos?'':'disabled'))}
+ <select id="sections" aria-label="Lesson sections">${labels.map((label,k)=>'<option value="'+k+'" '+(pos===k?'selected ':'')+(k>limit?'disabled':'')+'>'+(k+1)+' / '+labels.length+' · '+label+'</option>').join('')}</select>
+ ${btn('later','›','','aria-label="Next section" '+(pos<limit?'':'disabled'))}
+ </div><progress max="${labels.length}" value="${pos+1}"></progress>
  <small>${lesson.j+1} · ${ch.title}</small><h2>${lesson.name}</h2>
  ${result?'<div class="target"><strong>'+result.score+'%</strong> · '+result.message+'</div>':''}
  ${demo?btn('stage','Try it →','primary'):result?.pass?btn('stage',recall?(item.review&&run.index<item.j?'Next drill →':'Finish →'):'From memory →','primary'):btn('check','Check work','primary')}
- <div class="actions">${demo?(['fx','tempo'].includes(exercise.kind)?btn('before','Hear original'):''):btn('hint',hint?'Hide hint':recall?'Hint':'Hear target',active(hint))+btn('retry','Reset')}${!item.review&&!demo?btn('earlier','‹ Back'):''}</div>
+ <div class="actions">${demo?(['fx','tempo'].includes(exercise.kind)?btn('before','Hear original'):''):btn('hint',hint?'Hide hint':recall?'Hint':'Hear target',active(hint))+btn('retry','Reset')}</div>
  ${demo||hint||!recall?'<div class="target">'+instructions()+'</div>':'<div class="target">Recreate from memory<br><strong>'+summary(exercise)+'</strong><br>'+recallCue()+'</div>'}
  <p>${demo?({notes:'Tap Play. Follow the amber line and count the steps where each sound starts.',fx:'Tap Play to hear the highlighted setting. Compare with the original sound.',song:'Tap Play to follow the bars. Listen to each pattern separately with its own play button.',tempo:'Play the target and compare the original speed. Tap a steady beat along with each.'})[exercise.kind]:hint?'The target is showing. Hide it to keep working.':help}</p>
  <h3>Why it matters</h3><p>${lesson.why}</p>
@@ -239,6 +272,44 @@ function surface(center=false){
  }
 }
 const hi=84,lo=24
+function resizeNotes(lanes){
+ let drag=null
+ lanes.onpointerdown=e=>{
+  const grip=e.target.closest('.grip')
+  if(!grip||drag||e.button!==0||!editable())return
+  const node=grip.parentElement,n=notes()[Number(grip.dataset.index)]
+  const others=notes().filter(t=>t!==n&&t.p===n.p)
+  drag={id:e.pointerId,x:e.clientX,node,n,start:n.s,end:n.s+n.d,left:grip.classList.contains('left'),
+   step:lanes.getBoundingClientRect().width/16,low:Math.max(0,...others.filter(t=>t.s<n.s).map(t=>t.s+t.d)),
+   high:Math.min(16,...others.filter(t=>t.s>n.s).map(t=>t.s)),s:n.s,d:n.d}
+  halt()
+  grip.setPointerCapture(e.pointerId)
+  node.classList.add('resizing')
+ }
+ lanes.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const a=drag,delta=Math.round((e.clientX-a.x)/a.step)
+  const start=a.left?Math.max(a.low,Math.min(a.end-1,a.start+delta)):a.start
+  const end=a.left?a.end:Math.min(a.high,Math.max(a.start+1,a.end+delta))
+  a.s=start;a.d=end-start
+  a.node.style.left='calc('+start*6.25+'% + 1px)'
+  a.node.style.width='calc('+a.d*6.25+'% - 2px)'
+  $('duration').value=a.d
+  $('feedback').textContent='Step '+(start+1)+' · '+a.d+(a.d===1?' step':' steps')
+ }
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return
+  const {n,s,d,node}=drag;drag=null
+  node.classList.remove('resizing')
+  if(e.type!=='pointerup'){
+   surface();$('feedback').textContent='Resize canceled';return
+  }
+  if(s!==n.s||d!==n.d){snapshot();n.s=s;n.d=d}
+  length=d;changed(false)
+  $('feedback').textContent='Next note · '+d+(d===1?' step':' steps')
+ }
+ lanes.onpointerup=lanes.onpointercancel=lanes.onlostpointercapture=finish
+}
 function roll(p,center){
  const pat=p.patterns[pattern],line=pat[channel],drum=channel<3
  const rows=drum?[60]:Array.from({length:hi-lo+1},(_,j)=>hi-j)
@@ -246,7 +317,8 @@ function roll(p,center){
  const blocks=(arr,cls)=>arr.map((n,k)=>{
   const x=rows.indexOf(n.p)
   if(x<0)return ''
-  return '<span class="note '+cls+(!cls&&selected.has(k)?' selected':'')+'" style="left:calc('+n.s*6.25+'% + 1px);width:calc('+n.d*6.25+'% - 2px);top:calc(var(--row) * '+x+' + 1px);'+(cls?'':'background:'+S.hues[channel]+';opacity:'+(0.52+n.v/210))+'">'+(cls==='ghost'?'':drum?n.v:S.pitch(n.p))+'</span>'
+  const grips=!cls&&editable()&&tool==='Draw'?'<i class="grip left" data-index="'+k+'"></i><i class="grip right" data-index="'+k+'"></i>':''
+  return '<span class="note '+cls+(!cls&&selected.has(k)?' selected':'')+'" style="left:calc('+n.s*6.25+'% + 1px);width:calc('+n.d*6.25+'% - 2px);top:calc(var(--row) * '+x+' + 1px);'+(cls?'':'background:'+S.hues[channel]+';opacity:'+(0.52+n.v/210))+'">'+(cls==='ghost'?'':drum?n.v:S.pitch(n.p))+grips+'</span>'
  }).join('')
  const ghost=drum?'':pat.map((arr,i)=>i===channel||i<3?'':blocks(arr,'ghost')).join('')
  const goal=!free&&run.stage===1&&exercise.kind==='notes'&&!hint?blocks(exercise.target,'goal'):''
@@ -259,8 +331,9 @@ function roll(p,center){
   const mid=pitches.length?(Math.min(...pitches)+Math.max(...pitches))/2:channel===3?39:64
   $('surface').scrollTop=Math.max(0,(hi-mid)*29-$('surface').clientHeight/2+54)
  }
+ resizeNotes($('lanes'))
  $('lanes').onclick=e=>{
-  if(!editable())return
+  if(!editable()||e.target.closest('.grip'))return
   const r=e.currentTarget.getBoundingClientRect()
   const s=Math.floor((e.clientX-r.left)*16/r.width),pitch=rows[Math.floor((e.clientY-r.top)*rows.length/r.height)]
   if(s<0||s>=16||pitch===undefined)return
@@ -272,6 +345,12 @@ function roll(p,center){
    surface();return
   }
   if(k<0&&tool==='Erase')return
+  if(k>=0&&tool==='Draw'){
+   length=a[k].d;$('duration').value=length
+   S.preview(project,channel,a[k]);save()
+   $('feedback').textContent='Next note · '+length+(length===1?' step':' steps')
+   return
+  }
   snapshot();selected.clear()
   if(k>=0)a.splice(k,1)
   else{
@@ -378,13 +457,8 @@ function grade(){
 function next(){
  if(free||(!isDemo()&&!result?.pass))return
  halt()
- if(run.stage<2){
-  run.stage++;run.used=false;run.project=null;run.first=null;setup();return
- }
- run.scores.push({score:run.first,help:run.used})
- if(item.review&&run.index<item.j){
-  run.index++;run.used=false;run.first=null;run.project=null;setup();return
- }
+ if(position()<stops().length-1)return navigate(position()+1)
+ run.scores[run.index]={score:run.first,help:run.used}
  const score=Math.round(run.scores.reduce((a,b)=>a+b.score,0)/run.scores.length)
  db.done[item.id]={score,help:run.scores.filter(x=>x.help).length}
  delete db.runs[item.id]
@@ -483,8 +557,8 @@ function onAction(cmd){
   if(hint){run.used=true;save()}
   render();if(hint)play();return
  }
- if(action==='retry'){run.project=null;setup();return}
- if(action==='earlier'){run.stage--;run.project=null;setup();return}
+ if(action==='retry'){run.project=null;run.result=null;setup();return}
+ if(action==='earlier'||action==='later')return navigate(position()+(action==='earlier'?-1:1))
  if(action==='mode'){halt();song=!song;save();render();return}
  if(action==='full'){
   if(document.fullscreenElement)document.exitFullscreen()
@@ -548,6 +622,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('change',e=>{
  const el=e.target,v=Number(el.value)
+ if(el.id==='sections')return navigate(v)
  if(el.id==='pattern'){halt();pattern=v;selected.clear();song=false;save();render()}
  if(el.id==='channel')switchChannel(v)
  if(el.id==='duration'){

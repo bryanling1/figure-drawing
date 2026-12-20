@@ -73,6 +73,13 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .note{position:absolute;height:calc(var(--row) - 3px);overflow:hidden;border-radius:4px;color:#163429;display:flex;align-items:center;padding-left:4px;font-size:11px;font-weight:700;pointer-events:none}
 .note.ghost{background:#abbcc431}.note.goal{border:2px dashed var(--hot);color:var(--hot);background:#ffb05d1c}
 .note.selected{box-shadow:inset 0 0 0 3px white}
+.note.resizing{box-shadow:inset 0 0 0 2px var(--hot);opacity:1!important;z-index:2}
+.grip{position:absolute;inset-block:0;width:min(45%,17px);cursor:ew-resize;touch-action:none;pointer-events:auto;display:grid;align-items:center}
+.grip.left{left:0}.grip.right{right:0;justify-items:end}
+.grip:after{content:"";height:55%;width:2px;margin-inline:2px;background:#133d3955;border-radius:3px}
+.steps{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:4px}
+.steps button{font-size:23px;padding:0}
+.steps select{min-width:0;width:100%;font-size:13px;padding:0 4px;color:var(--mint)}
 #cursor{position:absolute;top:0;bottom:0;width:2px;background:var(--hot);z-index:3;pointer-events:none;box-shadow:0 0 7px #ffb85e90}
 .velocity{display:flex;gap:12px;align-items:center;padding:6px 12px;background:#25313a;font-size:13px;position:sticky;bottom:0;z-index:7;grid-column:1/-1}
 input[type=range]{accent-color:var(--mint);min-height:36px;min-width:70px;flex:1;margin:0;touch-action:none}
