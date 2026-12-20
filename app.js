@@ -3761,6 +3761,7 @@ function home(){
   const status=isDone(i)?'Complete':s?new Set(s.history.map(a=>a.i)).size+' / '+sets[i].length:l.cumulative?sets[i].length+' drawings':i===n?'Up next':''
   return `<button class="item ${i===n?'current':''}" data-id="${i}"><span>${l.views&&l.chapter==null?"★":numberOf(i)}</span>${l.views&&l.chapter==null?"Chapter project · ":""}${l.name}<small>${status}</small>${icon(isDone(i)?'circle-check':'chevron-right')}</button>`
  }).join('')+'</details>').join('')
+ by('home').insertAdjacentHTML('afterbegin','<a href="./" style="display:inline-block;padding:12px 0 20px;color:inherit;text-decoration:none;font-weight:600">‹ &nbsp; Learn Everything</a>')
  deviceMenu()
  by('library').onclick=studyLibrary
  const due=dueStudies()

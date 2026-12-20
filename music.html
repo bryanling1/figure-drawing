@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172338"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Learn Everything">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script defer src="shell.js"></script><title>Music production · Learn Everything</title><link rel="stylesheet" href="music.css">
+<script defer src="audio.js"></script><script defer src="lessons.js"></script><script defer src="music.js"></script></head>
+<body><div id="course"></div>
+<div id="editor" hidden>
+<div class="transport"><button data-c="exit" aria-label="Music course">‹</button><strong id="activity"></strong>
+<button id="study" data-c="guide" hidden>Study</button><button id="play" data-c="play">▶ Play</button><button data-c="loop" id="loop">Loop</button>
+<label id="speed">BPM <input type="number" inputmode="numeric" min="50" max="200" id="tempo"></label>
+<button id="mode" data-c="mode"></button><button data-c="export" id="export">Export</button><button data-c="full" title="Full screen" aria-label="Full screen">⛶</button></div>
+<div class="workspace"><div id="coach"></div>
+<main>
+<div class="tabs"><button data-tab="Roll">Piano roll</button><button data-tab="Rack">Channel Rack</button><button data-tab="Mixer">Mixer</button><button data-tab="Playlist">Playlist</button><select id="pattern" aria-label="Pattern"></select></div>
+<div id="tools"></div><div id="surface"></div>
+<div id="feedback" role="status"></div></main></div>
+</div>
+<dialog id="popup"></dialog><div id="net"><span id="offline">Preparing offline copy…</span><button hidden id="install">Apply update</button></div>
+</body></html>

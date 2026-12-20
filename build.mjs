@@ -1,6 +1,7 @@
 import { readFileSync,writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const assets=['index.html','style.css','app.js','icons.js','pose.png','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png']
+assets.push('draw.html','music.html','music.css','music.js','lessons.js','audio.js','shell.js')
 const worker=readFileSync('worker.template.js','utf8')
 const hash=createHash('sha256').update(worker)
 for(const file of assets)hash.update(file).update(readFileSync(file))

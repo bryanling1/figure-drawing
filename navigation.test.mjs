@@ -11,7 +11,7 @@ try{
   await p.mouse.move(x,240);await p.mouse.down()
   await p.mouse.move(x+70,380,{steps:6});await p.mouse.up()
  }
- await p.goto('http://127.0.0.1:4173/')
+ await p.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
  await p.locator('.hero button').click()
  assert(await p.locator('#prevSection').isDisabled())
  await tap('try')
@@ -58,7 +58,7 @@ try{
  // A separate desktop session avoids handing the wheel to a still-active touch fling.
  const desktop=await b.newPage({viewport:{width:1280,height:800}})
  desktop.setDefaultTimeout(5000)
- await desktop.goto('http://127.0.0.1:4173/')
+ await desktop.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
  await desktop.locator('.hero button').click()
  await desktop.locator('#try').click()
  await desktop.locator('#back').click()

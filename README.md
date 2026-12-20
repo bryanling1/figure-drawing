@@ -1,16 +1,22 @@
-# Figure drawing
+# Learn Everything
 
-[Open Figure Drawing Studio](https://bryanling1.github.io/figure-drawing/)
+[Open Learn Everything](https://bryanling1.github.io/figure-drawing/)
+
+Choose **Figure drawing** for the original course or **Music production** for the FL Studio trainer. Both use the same offline installation. Drawing keeps its original storage keys. Music saves progress, unfinished exercises and one Free studio project separately on the device.
+
+Music has 51 chapters with six lessons and a cumulative review in each. Play the demonstration, rebuild it and recall it. The first recall check determines the saved grade. Complete each correction before continuing. The independent songwriting briefs are open-ended.
+
+In Free studio choose a track and note length before tapping the grid. One pattern is one bar of 4/4. Middle C is labeled C5. Use Playlist to chain up to 64 bars from 26 patterns. Choose Pattern or Song before exporting. WAV includes effects and a four-second tail. MIDI preserves notes and tempo, with approximate instrument assignments. Recreate the mixer settings in FL Studio. The sampler plays a generated phrase and the Voice channel is a vowel synth. Use FL Studio for real recording, audio editing and final mastering.
 
 ## iPad installation
 
 1. If moving from the old server, refresh that exact address in your original browser. Tap the bottom-left gear and **Copy progress**. If prompted, select the code and tap **Copy**. You can also **Export backup** to Files.
 2. Open the link above in Safari while online. Choose **Share → Add to Home Screen**, turn on **Open as Web App** if shown, then tap **Add**.
-3. Launch Draw from the Home Screen while still online. Wait for **Ready offline**. Open the gear and choose **Paste code**. Paste manually if needed, then choose **Load progress** and confirm. For a file, use **Import backup**. Either method replaces this installation's progress, drawings and pen settings. Dark mode stays local to this installation.
+3. Launch Learn Everything from the Home Screen while still online. Wait for **Ready offline**. To transfer drawing progress, open **Figure drawing**, open the gear and choose **Paste code**. Paste manually if needed, then choose **Load progress** and confirm. For a file, use **Import backup**. Either method replaces this installation's drawing progress, drawings and pen settings. Dark mode stays local to this installation.
 4. Close the app, switch on airplane mode with Wi-Fi off, then reopen it. All exercises and diagrams are bundled. Museum and reading links require internet.
 5. Reconnect occasionally. Updates download on launch or return. Use **Apply update** from the menu or reopen after the download. Choose **Settings → Check for updates** for a manual check.
 
-Progress stays in this installation's local storage and IndexedDB. There is no account sync. Export backups periodically, especially before removing the app or clearing site data. Only import your own backups.
+Progress stays in this installation's local storage and IndexedDB. There is no account sync. Drawing backups do not include music. Export music as WAV and MIDI to keep copies outside the app. Export drawing backups periodically, especially before removing the app or clearing site data. Only import your own backups.
 
 ## Publishing
 
@@ -22,7 +28,7 @@ node offline.test.mjs
 git status --short
 git add -u
 git diff --cached --stat
-git commit -m "Update drawing lessons"
+git commit -m "Update Learn Everything"
 git push
 ```
 
@@ -40,7 +46,7 @@ The numbers mark stroke starts. Tap any number below a demo or enlarged study to
 
 On iPad the canvas defaults to Pencil only. Change this in brush settings to allow finger drawing. The app saves the switch on that device. Entering immersive mode on iPad uses the available viewport and moves the exit button over the canvas. For a window without Safari toolbars use Share → Add to Home Screen → Open as Web App. The operating system retains control of system gestures.
 
-The 268 lessons are grouped into 51 chapters. Plan roughly 5–10 minutes per lesson, with no time limits. Each example pairs a demonstration with graded drawing. New subjects return after intervening exercises. The two contrasting applications also appear together at a smaller scale, one above the other. The running lesson follows all eight poses of a stride and compares jogging with sprinting.
+The drawing course has 268 lessons plus 51 cumulative chapter reviews. Plan roughly 5–10 minutes per lesson, with no time limits. Each example pairs a demonstration with graded drawing. New subjects return after intervening exercises. The two contrasting applications also appear together at a smaller scale, one above the other. The running lesson follows all eight poses of a stride and compares jogging with sprinting.
 
 Only draw the blue strokes. Gray construction and faint reference art sit beneath the ink and survive erasing, clearing and undo. Memory and recall open with the answer hidden. Grading compares geometry, not artistic quality. Trace exercises use the guide position. Only blank exercises align the drawing and rescale it uniformly before comparison.
 

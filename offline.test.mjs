@@ -14,7 +14,7 @@ const server=createServer((req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const browser=await chromium.launch({channel:'chrome'})
 try{
- const url='http://localhost:'+server.address().port+'/figure-drawing/'
+ const url='http://localhost:'+server.address().port+'/figure-drawing/draw.html'
  const context=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true})
  // Keep test transfers off the user's system clipboard.
  let copied=''
@@ -77,7 +77,16 @@ try{
  await page.close()
  await context.setOffline(true)
  page=await context.newPage()
- await page.goto(url)
+ await page.goto(new URL('./',url).href)
+ await ready()
+ await page.locator('a[href="music.html"]').tap()
+ await ready()
+ await page.locator('[data-c="lesson:0-0"]').first().tap()
+ await page.locator('#play').tap()
+ await page.waitForSelector('#cursor')
+ await page.locator('[data-c="exit"]').tap()
+ await page.locator('a[href="./"]').tap()
+ await page.locator('a[href="draw.html"]').tap()
  await ready()
  assert.equal(await page.locator('.item').count(),319)
  assert(await page.evaluate(()=>by('underlay').naturalWidth>0))

@@ -6,7 +6,7 @@ try{
  const errors=[]
  p.on('pageerror',e=>errors.push(e))
  p.setDefaultTimeout(3000)
- await p.goto('http://127.0.0.1:4173')
+ await p.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
  await p.waitForSelector('.hero')
  await p.evaluate(()=>openLesson(165,true))
  await p.locator('#teach .strokeList button').nth(2).click()

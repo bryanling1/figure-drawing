@@ -9,7 +9,7 @@ try{
   if(mode==='denied')Element.prototype.requestFullscreen=()=>Promise.reject(new Error('denied'))
   if(mode==='standalone')Object.defineProperty(navigator,'standalone',{value:true})
  },mode)
- await p.goto('http://127.0.0.1:4173')
+ await p.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
  await p.locator('.hero button').click()
  await p.locator('#full').tap()
  assert.equal(await p.locator('dialog[open]').count(),0)

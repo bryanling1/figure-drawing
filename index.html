@@ -1,31 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:,"><title>Figure drawing · Studio</title>
-<meta name="theme-color" content="#254eda"><meta name="apple-mobile-web-app-title" content="Draw">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css"><script defer src="icons.js"></script><script defer src="app.js"></script></head>
-<body>
-<div id="home"></div>
-<div id="studio" hidden>
-<header><button id="back"><i data-lucide="arrow-left"></i>Menu</button><button id="progress"></button>
-<nav><button id="full" title="Full screen"><i data-lucide="maximize"></i></button></nav></header>
-<div id="teach"></div>
-<div id="work" hidden>
-<div class="area"><div class="sheet"><img id="underlay" hidden src="pose.png" alt=""><svg id="scaffold" viewBox="0 0 400 600"></svg><svg id="guide" viewBox="0 0 400 600"></svg></div></div>
-<canvas></canvas>
-<div id="brief"><button id="ref" title="Enlarge reference"></button><div class="copy"><div id="mode" class="tag"></div><b id="title"></b><p id="instruction"></p><button hidden id="memoryHint">Hint</button><button hidden id="recallList">Stroke list</button></div></div>
-<div class="bar"><button id="undo" title="Undo"><i data-lucide="undo-2"></i></button><button id="redo" title="Redo"><i data-lucide="redo-2"></i></button><button id="clear" title="Clear"><i data-lucide="trash-2"></i></button></div>
-<aside><button id="pen" class="on" title="Pencil"><i data-lucide="pencil"></i></button><button id="eraser" title="Eraser"><i data-lucide="eraser"></i></button><hr><button id="settings" title="Brush settings"><i data-lucide="sliders-horizontal"></i></button></aside>
-<div id="brush" hidden><div id="tones" aria-label="Pencil value"></div><label>Size <output></output><input type="range" min="1" max="50" value="4"></label><label>Flow <output></output><input type="range" min="10" max="100" value="95"></label><label><input type="checkbox" id="only"> Pencil only</label></div>
-<footer><span id="result" role="status"></span><button id="retry" hidden>Retry</button><button class="primary" id="check"></button></footer>
-</div>
-<nav id="lessonNav" aria-label="Lesson sections" hidden>
-<button id="prevSection" title="Previous section" aria-label="Previous section"><i data-lucide="chevron-left"></i></button>
-<button id="sections" title="Lesson sections" aria-label="Lesson sections"><i data-lucide="list"></i></button>
-<button id="nextSection" title="Next section" aria-label="Next section"><i data-lucide="chevron-right"></i></button>
-</nav>
-</div><dialog></dialog>
-</body></html>
-
-
-
+<meta name="theme-color" content="#172338"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Learn Everything">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script defer src="shell.js"></script><title>Learn Everything</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#192439;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1040px;margin:auto;padding:clamp(20px,5vw,64px)}header,section,footer{display:flex;align-items:center;gap:12px}header{font-weight:730;font-size:20px;letter-spacing:-.7px}img{border-radius:13px}small{font-size:13px;color:#576272;font-weight:500}header small{margin-left:auto}button{cursor:pointer;padding:10px;border-radius:10px;background:#192439;color:white;border:none}h1{margin:clamp(46px,9vh,104px) 0 30px;font-size:clamp(36px,6vw,62px);letter-spacing:-.055em;line-height:1.04}section{gap:24px}a{display:block;color:inherit;text-decoration:none;flex:1;min-width:0;background:white;border:1px solid #19243916;box-shadow:0 6px 18px #14234406;border-radius:24px;overflow:hidden;transition:transform .2s}a:hover{transform:translateY(-3px)}svg{display:block;width:100%}article{padding:24px}h2{letter-spacing:-1px;font-size:26px;margin:6px 0 20px}footer{justify-content:space-between}b{font-size:24px}progress{display:block;accent-color:#315bdc;height:8px;width:100%;margin-bottom:10px}a+a progress{accent-color:#088574}@media(max-width:690px){section{display:grid}header{flex-wrap:wrap}h1{margin:32px 0 20px}article{padding:18px}svg{max-height:200px}}@media(prefers-color-scheme:dark){body{background:#101827;color:#f6f7ff}a{background:#202d41}small{color:#bbc7d9}}
+</style></head><body><main>
+<header><img src="icon-192.png" width="46" height="46" alt="">Learn Everything<small id="offline">Preparing offline copy…</small><button hidden id="install">Apply update</button></header>
+<h1>Choose a studio</h1><section>
+<a href="draw.html"><svg viewBox="0 0 440 248" style="background:#dce5ff">
+<defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#90a6eb"/></pattern></defs><path fill="url(#dots)" d="M0 0H440V248H0Z"/>
+<g transform="translate(221 129) rotate(13)" fill="none" stroke="#264cae" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><g opacity=".45" stroke-width="1.5"><ellipse rx="66" ry="79" cy="-21"/><path d="M-100 7H100M-104 -24H104M0 -116Q-32 6 -21 97M-97 53H90M43 -96V103"/></g><path d="M-63 1Q-75 -93 -12 -98Q70 -108 66 -22L54 18Q39 64 -14 88Q-29 93 -42 68L-61 26Z M-63 2Q-53 -12 -29 -5M-9 -5Q12 -15 35 -5M-51 7Q-37 -1 -28 9Q-38 15 -51 7M-5 8Q15 -6 29 6Q14 18 -5 8M-20 5L-33 37L-15 40M-32 56Q-12 59 2 51M51 15Q84 -28 69 17L48 36M-45 -60Q-2 -52 57 -72M-37 74L-32 109L-77 139M41 46L58 92L142 111"/><path stroke-width="5" d="M-38 6v3M11 5v4"/></g><path fill="#ff654c" d="M306 201l53-110 12 6-53 110-14 12z"/></svg>
+<article><small>51 chapters · Apple Pencil & mouse</small><h2>Figure drawing</h2><progress></progress><footer><small></small><b>↗</b></footer></article></a>
+<a href="music.html"><svg viewBox="0 0 440 248" style="background:#162f35"><defs><pattern id="grid" width="32" height="18" patternUnits="userSpaceOnUse"><path d="M32 0H0V18" stroke="#335054" fill="none"/></pattern></defs><path fill="url(#grid)" d="M0 0H440V248H0Z"/><g fill="none" stroke-linecap="round" stroke-width="11"><path stroke="#8cf1cf" d="M39 153h47m18 -36h47m17 -36h80m18 18h15m17 18h14m17 -54h80"/><path stroke="#489585" d="M39 207h112m17 -18h112m18 -18h111M39 171h112m17 -18h112m18 -18h111"/></g><path d="M231 0V248" stroke="#feb75a" stroke-width="2"/><path fill="#feb75a" d="M218 0h26l-13 17Z"/></svg>
+<article><small>FL Studio · Interactive piano roll</small><h2>Music production</h2><progress></progress><footer><small></small><b>↗</b></footer></article></a>
+</section></main><script>
+addEventListener('pageshow',()=>{const d=JSON.parse(localStorage.drawingCourse||'{}'),m=JSON.parse(localStorage.productionV1||'{}')
+document.querySelectorAll('article').forEach((card,i)=>{const count=i?Object.keys(m.done||{}).length:Object.values(d.lessons||{}).filter(x=>x.complete).length
+const bar=card.querySelector('progress');bar.max=i?357:319;bar.value=count;card.querySelector('footer small').textContent=count+' of '+bar.max+' completed'})})
+</script></body></html>

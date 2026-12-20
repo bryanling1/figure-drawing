@@ -6,7 +6,7 @@ const p=await b.newPage({viewport:{width:1024,height:768}})
 const errors=[]
 p.on('pageerror',e=>errors.push(e))
 p.setDefaultTimeout(3500)
-await p.goto('http://127.0.0.1:4173/')
+await p.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
 await p.waitForSelector('.hero')
 await p.evaluate(()=>{
  localStorage.setItem('drawingCourse',JSON.stringify({last:8,lessons:{

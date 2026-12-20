@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({hasTouch:true,viewport:{width:1024,height:768}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e))
- await page.goto('http://127.0.0.1:4173/')
+ await page.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
  await page.locator('.hero button').click()
  await page.locator('#try').click()
  // A quick tap may finish before the browser delivers a capture change.

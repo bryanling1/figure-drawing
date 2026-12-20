@@ -6,7 +6,7 @@ try{
  p.setDefaultTimeout(5000)
  const errors=[]
  p.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)})
- await p.goto('http://127.0.0.1:4173')
+ await p.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
  await p.waitForSelector('.hero')
  const result=await p.evaluate(()=>{
   const root=by('teach')

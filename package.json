@@ -1,10 +1,10 @@
 {
-  "name": "draw",
+  "name": "learn-everything",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node cues.test.mjs && node navigation.test.mjs && node fullscreen.test.mjs && node pointer.test.mjs && node ipad.test.mjs && node test.mjs && node review.test.mjs",
+    "test": "node music.test.mjs && node cues.test.mjs && node navigation.test.mjs && node fullscreen.test.mjs && node pointer.test.mjs && node ipad.test.mjs && node test.mjs && node review.test.mjs",
     "start": "node server.mjs"
   },
   "keywords": [],

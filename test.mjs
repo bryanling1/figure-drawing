@@ -7,7 +7,7 @@ p.setDefaultTimeout(6000)
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,160))})
-await p.goto('http://127.0.0.1:4173')
+await p.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
 const click=id=>p.locator('#'+id).click()
 await p.waitForSelector('.hero')
 assert.equal(await p.locator('.item').count(),319)
