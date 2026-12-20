@@ -1229,6 +1229,7 @@ function comparison(pair){
 // Each example answers a different drawing question, even when the shapes repeat.
 course[13].steps[0].why='When you draw someone standing still, the egg shows how much room the chest takes up. Later, when they lean to one side, you can tilt that same egg without making their ribs smaller.'
 course[13].steps[1].why='Try standing with your weight on one foot. Feel how one hip rises? The top of the box shows that tilt, like a belt. Now you can show which side holds the weight before you draw the legs.'
+applications[131][1].base=[head] // The front-facing jaw does not fit the talking profile.
 applications[13][0].why='Look at the space between the ribs and hips. On the left, the skin folds as the gap closes. On the right, it stretches. That’s where you’ll put the bunches and smooth areas of a shirt later.'
 applications[13][1].why='From the front, you see both hips side by side. From the side, the closer hip hides the other one. That’s why the box looks narrower. The chest sticks out farther to the right than the belt.'
 // Each row describes the two variations and then the specific comparison.
@@ -2301,7 +2302,7 @@ function adultStudy(chapter,name,why,...views){
  const neck='M99 105Q104 222 200 254Q296 222 301 105 M200 254L200 430 M55 425L200 465L345 425'
  const ribs='M200 80L200 465 M62 177L200 216L338 177 M82 225Q82 407 145 503 M318 225Q318 407 255 503'
  const profile='M163 85L124 158Q83 253 130 388L106 502 M163 85L222 97 M147 153Q267 119 264 260Q261 366 147 383'
- const rear='M200 82L200 342 M104 112Q156 133 200 128Q244 133 296 112 M200 342L166 530 M200 342L234 530'
+ const rear='M200 89L200 359'
  const face='M88 265C52 20 348 20 312 265 M200 90L200 447 M89 265L311 265 M178 350L222 350 M164 393Q200 400 236 393'
  adultStudy(3,'Shoulders and hips','Compare shoulder span with hip width on adults of equal height.',
   adultView('Male · wide shoulders',front,torso,
@@ -2345,12 +2346,12 @@ function adultStudy(chapter,name,why,...views){
    'The ribs stayed the same depth in both drawings. Only the outline in front of them changed.'))
  adultStudy(13,'Lower back and pelvis','Compare the two sides of the pelvis, the ring of bones that carries the spine.',
   adultView('Female · wider pelvis',back,rear,
-   studyPart('hip ridges','Bow the ~ outward from the two small dips beside the spine.','The ridges are the top edges of the pelvis. Here they spread out widely under the waist.',pair('back dimple to hip ridge','M163 221Q103 141 65 207')),
-   studyPart('outer hips','Carry the ~ down and out before turning toward the thigh.','The bony rim ends high. Muscle and soft tissue make the widest spot lower on this figure.',pair('hip ridge to thigh','M65 207C70 270 19 307 79 481')),
+   studyPart('hip ridges','Start at the two back dimples above the small triangle. Curve the ~ up and out to the sides of the waist.','You’re looking at the back. The large oval marks the rib cage. Below it, the small triangle marks the sacrum, the bone at the base of the spine. Each new arc follows the top of a hip bone.',pair('back dimple to hip ridge','M170 365Q119 306 85 348')),
+   studyPart('outer hips','Start where each arc meets the waist. Bow the ~ out past the hip joints, then turn in toward the thighs.','The arcs show bone. These longer curves show the skin over the buttocks and thighs. On this figure the widest point falls below the bony rim.',pair('hip ridge to thigh','M85 348C89 395 48 429 97 552')),
    'Check that the spine stays centered between the wide curves. A wide pelvis can still sit level.'),
   adultView('Male · narrower pelvis',back,rear,
-   studyPart('hip ridges','Draw shorter ~ and bring their ends closer to the spine.','This man’s pelvis takes up less space across the page at the same spine length.',pair('back dimple to high hip','M169 221Q126 153 98 190')),
-   studyPart('outer hips','Keep the ~ nearly vertical before bending in toward the legs.','A straighter transition lets you show a narrow build without making the legs too thin.',pair('hip rim to upper thigh','M98 190C97 256 68 307 100 481')),
+   studyPart('hip ridges','From the back dimples at the top of the triangle, arch the ~ out to the waist. Stop sooner this time.','Compare the ends of the arcs with the rib cage above. On this narrower build they sit just inside its edges. The spine stays the same length.',pair('back dimple to high hip','M175 365Q136 308 113 338')),
+   studyPart('outer hips','From each arc’s outer tip, take the ~ almost straight down. Curve in gently below the buttocks.','The hip joints sit closer together here. Keeping space between the leg bones and the new edges gives the thighs thickness even with a narrow pelvis.',pair('hip rim to upper thigh','M113 338C112 409 78 441 116 552')),
    'Compare both drawings from the back. The lower outline follows the rim loosely because muscle adds thickness.'))
  adultStudy(14,'Upper arm volume','Build the arm around the same shoulder and elbow centers on three adults.',
   ...[
@@ -2658,7 +2659,7 @@ M318 225Q318 407 255 503|Right rib cage edge
 M163 85L124 158Q83 253 130 388L106 502|Back and waist
 M163 85L222 97|Base of neck
 M147 153Q267 119 264 260Q261 366 147 383|Rib cage in profile
-M200 82L200 342|Spine
+M200 89L200 359|Spine
 M104 112Q156 133 200 128Q244 133 296 112|Waistline
 M200 342L166 530|Left thigh
 M200 342L234 530|Right thigh
@@ -2751,7 +2752,7 @@ function teachingContext(i,s){
   if(front&&i!==39){
    paired('collarbone','M200 156Q126 132 63 160','M200 156Q274 132 337 160')
    add('Rib cage oval',oval(200,254,110,124))
-   if(s.original!==undefined||[45,46,68,69,71].includes(i))chestMuscles(200,167,262,137)
+   if(s.original!==undefined||[44,45,46,68,69,71].includes(i))chestMuscles(200,167,262,137)
    if(i===45&&variant>=0){
     const bottom=variant===0?240:308
     add('Breastbone','M200 156V'+bottom)
@@ -2802,9 +2803,21 @@ function teachingContext(i,s){
   const leaning=label==='Leaning'
   add('Back of rib cage',oval(leaning?229:200,222,118,145))
   if(leaning){
+   paired('side of neck','M226 32L220 79','M282 55L268 120')
+   paired('shoulder ridge','M105 85L192 159','M356 189L268 193')
+   paired('side of waist','M94 197Q85 336 71 438','M314 263Q278 321 310 370')
+   paired('edge of spine groove','M248 165Q252 288 183 362','M275 171Q282 288 214 348')
+   paired('back dimple',oval(166,370,4,4),oval(231,340,4,4))
+   paired('outer hip','M71 438Q67 495 111 552','M310 370Q346 425 337 496')
    paired('shoulder blade','M108 98L192 159L158 235Z','M345 196L268 193L269 269Z')
    add('Upper back muscle','M240 70L116 102L222 306L345 189L259 77')
   }else{
+   paired('side of neck','M168 39L168 96','M232 39L232 96')
+   paired('shoulder ridge','M64 142L160 186','M336 142L240 186')
+   paired('side of waist','M84 230Q124 332 77 406','M316 230Q276 332 323 406')
+   paired('edge of spine groove','M187 155Q190 310 184 363','M213 155Q210 310 216 363')
+   paired('back dimple',oval(167,366,4,4),oval(233,366,4,4))
+   paired('outer hip','M77 406Q60 466 82 542','M323 406Q340 466 318 542')
    paired('shoulder blade','M74 153L160 186L148 265Z','M326 153L240 186L252 265Z')
    add('Upper back muscle','M192 81L74 153L200 300L326 153L208 81')
   }
@@ -2940,7 +2953,7 @@ function teachingContext(i,s){
   if(i===16)add('Rib cage oval',oval(200,304,106,131))
   if(i===17)paired('collarbone','M200 167Q131 140 54 202','M200 167Q269 140 346 202')
  }
- if([28,29,31].includes(i)&&s.original!==undefined){
+ if([28,29,31].includes(i)){
   chestMuscles(200,162,251,102)
   add('Chest center under fabric','M200 140V342')
   add('Shoulders beneath shirt','M97 154Q200 131 303 154')
@@ -2994,11 +3007,275 @@ function teachingContext(i,s){
    add('Rib cage following the lean','M'+(centerX-edgeX)+' '+(centerY-edgeY)+'a42 '+height+' '+angle+' 1 1 '+(2*edgeX)+' '+(2*edgeY)+'a42 '+height+' '+angle+' 1 1 '+(-2*edgeX)+' '+(-2*edgeY))
   }
  }
+ // Fit the construction to the actual build in each comparison.
+ const mirror=(name,d)=>context.push(...pair(name,d))
+ if(variant>=0&&i<projectStart){
+  const second=variant===1
+  switch(i){
+   case 10:
+    add('Spine','M210 127Q172 233 197 299')
+    add('Rib cage',oval(198,208,58,72))
+    break
+   case 12:
+    for(let k=1;k<=(second?8:5);k++)add('Head unit '+k,'M57 '+(30+k*(second?62:98))+'h32')
+    add('Crown tick','M57 30H75')
+    add('Floor tick','M57 555H75')
+    break
+   case 13:
+    add('Head above chest',oval(second?207:125,55,29,38))
+    add('Spine',second?'M191 90Q124 214 163 360':'M125 93Q212 228 185 360')
+    add('Shoulder tilt',second?'M167 137L241 151':'M48 161L252 117')
+    break
+   case 16:add('Jaw above neck','M132 37Q200 156 268 37');break
+   case 18:
+    add('Arm bones',second?'M100 110L152 390L267 135':'M98 113L144 313L332 453')
+    add('Elbow joint',second?oval(152,390,30,27):oval(144,313,30,27))
+    break
+   case 22:add('Eye level','M75 263H325');break
+   case 30:add('Leg beneath fabric',second?'M59 196L266 285L74 403':'M200 97L197 494');break
+   case 33:
+    add('Spine','M200 119L207 307')
+    add('Rib cage',oval(200,183,second?44:31,63))
+    add('Pelvis',oval(207,274,second?53:35,32))
+    paired('arm',second?'M161 129L112 291':'M181 132L169 293',second?'M239 129L291 291':'M219 132L235 293')
+    break
+   case 131:
+    if(second){
+     add('Jaw in profile','M121 274L146 374L259 428L286 410')
+     add('Eye level','M75 251H305')
+     add('Ear',oval(121,265,20,33))
+     add('Eye','M225 249L270 241L258 264Z')
+     add('Brow ridge','M215 222L281 217')
+     add('Nose in profile','M282 229L321 306L291 312')
+     add('Side of neck','M130 363L113 486')
+    }
+    break
+   case 151:add('Shoulder joint',second?oval(280,158,15,15):oval(209,160,15,15));break
+   case 173:add('Shoe',second?'M97 234L181 243Q227 340 331 349L337 377L249 376L59 289Z':'M76 377L73 277L155 281Q205 331 328 342L337 377Z');break
+   case 174:
+    add('Wall corner','M18 76V512H384')
+    add('Light direction','M66 64L132 123L113 120')
+    break
+   case 175:add('Center of chest','M200 256V460');break
+   case 39:
+    add('Jaw above neck',second?'M145 42Q241 139 270 55':'M142 44Q200 128 258 44')
+    add('Rib cage',oval(200,264,108,132))
+    break
+   case 42:
+    mirror('back outline',second?'M64 125Q122 369 98 485':'M64 195Q122 369 98 485')
+    break
+   case 43:
+    add('Rotating shoulder joint',second?oval(304,119,20,20):oval(334,165,20,20))
+    add('Resting shoulder joint',oval(63,160,20,20))
+    break
+   case 46:
+    if(second){
+     paired('collarbone','M63 160Q136 126 220 156','M337 160Q276 124 220 156')
+     add('Rib cage in the turn',oval(200,254,110,124))
+     chestMuscles(220,167,262,137)
+    }
+    break
+   case 47:{
+    const x=second?243:157
+    paired('collarbone','M63 160Q117 130 '+x+' 156','M337 160Q287 130 '+x+' 156')
+    break
+   }
+   case 48:add('Center line of chest',second?'M242 107Q296 265 233 423':'M158 107Q104 265 167 423');break
+   case 57:
+    add('Shoulder joint',oval(165,91,45,38))
+    paired('forearm edge',second?'M104 326Q304 333 326 205':'M99 303Q87 349 132 498',second?'M170 275L308 183':'M180 294L168 498')
+    break
+   case 58:
+    add('Shoulder joint',oval(156,86,54,45))
+    add('Upper arm bone','M156 86L156 277')
+    break
+   case 60:
+    paired('hip socket',oval(second?139:85,151,17,17),oval(second?261:315,151,17,17))
+    paired('knee',oval(146,468,29,24),oval(254,468,29,24))
+    break
+   case 62:
+    paired('thigh edge',second?'M115 112Q137 306 238 420':'M241 81Q176 135 55 414',second?'M212 109Q290 285 304 420':'M339 167Q259 333 121 415')
+    break
+   case 63:paired('hip socket',oval(81,105,19,18),oval(319,105,19,18));break
+   case 64:
+    paired('leg contour',second?'M106 74L129 235L144 492':'M72 92L89 239L122 460',second?'M289 74L271 235L250 492':'M320 92L303 239L264 460')
+    break
+   case 65:
+    paired('shin contour',second?'M137 208Q111 322 257 515':'M137 208Q101 367 151 515',second?'M242 208Q337 368 317 515':'M242 208Q290 367 215 515')
+    break
+   case 66:
+    mirror('back of knee','M68 153Q114 171 157 153')
+    mirror('heel',second?'M82 313L97 436Q110 462 123 436L126 357':'M82 349L97 485Q110 511 123 485L126 393')
+    break
+   case 67:
+    paired('calf muscle','M139 132Q65 250 169 348','M245 132Q331 223 218 348')
+    add('Knee crease','M139 132Q190 148 245 132')
+    break
+   case 69:
+    if(!second){
+     add('Rib cage in profile',oval(199,216,96,101))
+     add('Shoulder joint',oval(170,145,30,29))
+     add('Shoulder blade','M112 142L173 157L129 228Z')
+     add('Spine','M150 77Q86 194 135 289L121 427')
+     add('Breastbone','M282 157Q303 200 295 252')
+     add('Hip joint',oval(189,415,27,27))
+     add('Pelvis','M119 369L268 391L235 462L106 448Z')
+    }
+    break
+   case 71:
+    add('Pelvis in profile','M103 351L246 381L219 446L114 413Z')
+    add('Hip socket',oval(144,398,18,18))
+    add('Rib cage in profile',oval(176,222,91,107))
+    add('Spine','M129 75Q84 213 142 357')
+    add('Shoulder joint',oval(153,141,27,28))
+    add('Shoulder blade','M102 145L155 159L111 222Z')
+    add('Front of belly','M247 289Q270 349 246 381')
+    break
+   case 79:
+    add('Jaw hinge',oval(139,247,11,11))
+    add('Eye level','M85 238H300')
+    add('Ear fold','M106 241Q121 213 128 243L116 259')
+    break
+   case 90:case 91:add('Eye center line','M200 174V406');break
+   case 103:
+    mirror('groove below nose',second?'M178 146L166 217':'M178 178L166 251')
+    add('Nose base',second?'M138 134Q200 158 262 134':'M138 167Q200 191 262 167')
+    add('Shadow above chin',second?'M138 419Q195 449 262 419':'M138 382Q195 408 262 382')
+    break
+   case 112:
+    mirror('eye','M103 265Q135 240 170 265Q135 286 103 265')
+    add('Bottom of nose','M183 335Q200 343 217 335')
+    add('Mouth seam','M155 384Q200 390 245 384')
+    break
+   case 125:case 126:
+    add('Hair tie',oval(i===125?141:second?196:242,i===125?111:second?164:118,21,10))
+    add('Hair gathered above tie',i===125?'M65 32L141 111L220 32':second?'M61 53L196 164L322 53':'M99 47L242 118L332 47')
+    break
+   case 139:
+    for(const x of [112,152,203,261])add('Knuckle '+([112,152,203,261].indexOf(x)+1),oval(x,183,14,12))
+    break
+   case 185:
+    add('Ear',oval(second?100:118,292,16,33))
+    add('Near eye',second?'M151 265Q184 236 215 265':'M214 264L264 252L238 277Z')
+    add('Brow ridge',second?'M143 234L210 228':'M210 230L275 225')
+    add('Mouth seam',second?'M194 384Q240 393 269 377':'M246 364L291 361')
+    add('Cheekbone',second?'M137 280L191 310':'M174 278L242 300')
+    break
+   case 187:
+    add('Center of face','M200 46V212')
+    add('Eye level','M114 139H286')
+    mirror('eye', 'M141 140Q160 124 179 140Q160 158 141 140')
+    paired('pupil',oval(160,140,5,8),oval(240,140,5,8))
+    mirror('eyebrow','M139 116L177 112')
+    add('Nose','M200 155L196 161L204 161')
+    add('Mouth','M182 177Q200 185 218 177')
+    break
+  }
+ }
+ if(i===235&&label==='Back braid')add('Back of skull',oval(200,161,119,113))
+ if(i===237&&label==='Cupped'){
+  add('Knuckle arc','M121 204Q204 163 298 235')
+  paired('outside of palm','M121 204Q61 289 148 416','M298 235Q317 300 252 415')
+ }
+ if(i===243&&label!=='Pull')add('Ground under feet','M27 533H382')
+ if(i===243&&label!=='Push')add('Rib cage',label==='Carry'?oval(174,219,52,69):label==='Punch'?oval(187,225,57,71):oval(131,245,50,67))
+ if(i===250&&label==='Tiny hero'){
+  add('Center of face','M201 37V289')
+  add('Eye level','M72 150H330')
+  add('Nose level','M167 205H235')
+  add('Chin level','M159 289H243')
+ }
+ if(i===251&&label==='Arm lifted'){
+  add('Jacket shoulders','M89 295L196 216L328 287')
+  add('Jacket sides and hem','M125 317L110 471H314L304 275')
+ }
+ if(i===259){
+  const wide=label.startsWith('Female')
+  const x=wide?170:175
+  add('Back of head',oval(200,55,34,42))
+  mirror('neck and shoulder', 'M176 84L175 103Q136 119 72 122Q53 128 54 179')
+  add('Back of rib cage',oval(200,199,92,114))
+  mirror('shoulder blade ridge','M72 122L160 155')
+  mirror('shoulder blade tip','M160 155L156 234L92 142')
+  add('Upper back muscle','M175 94L72 122L200 271L328 122L225 94')
+  mirror('broad back muscle','M95 164Q101 271 161 337')
+  mirror('edge of spine groove','M189 185Q192 305 182 353')
+  mirror('waist',wide?'M95 164Q135 280 85 348':'M95 164Q141 280 113 338')
+  paired('back dimple',oval(x,365,4,4),oval(400-x,365,4,4))
+  add('Sacrum · triangle at base of spine',`M${x} 365L200 422L${400-x} 365Z`)
+  const joint=wide?131:149
+  paired('hip joint',oval(joint,421,13,13),oval(400-joint,421,13,13))
+  mirror('thigh bone',`M${joint} 421L${joint+14} 552`)
+  mirror('fold under buttock',wide?'M104 470Q156 496 200 464':'M121 470Q157 490 200 464')
+  mirror('inner thigh','M200 464L193 552')
+ }
+ if(i===255||i===262){
+  add('Rib cage',oval(200,255,80,93))
+  mirror('collarbone','M104 189L200 202')
+  add('Breastbone','M200 202L200 278')
+  add('Pelvic bowl','M120 372Q200 394 280 372L250 434L200 454L150 434Z')
+  if(i===262)mirror('shoulder','M175 150Q145 174 101 176Q72 183 72 222')
+ }
+ if(i===256){
+  mirror('ear','M100 123Q66 96 87 169L112 178')
+  add('Mouth','M155 190Q200 201 245 190')
+  add('Bottom of nose','M177 145Q200 155 223 145')
+  mirror('neck muscle','M113 176Q160 310 188 452')
+  add('Top of breastbone','M179 460L190 506L210 506L221 460')
+ }
+ if(i===258||i===267){
+  const shirt=i===267
+  if(shirt)add('Rib cage in profile',oval(184,272,66,104))
+  add('Spine',shirt?'M152 102Q159 166 132 236T144 365L122 459':'M164 95Q107 181 133 297T127 488')
+  add('Shoulder joint',shirt?oval(169,199,29,31):oval(175,160,33,35))
+  add('Shoulder blade',shirt?'M126 187L172 211L126 276Z':'M123 145L175 167L120 248Z')
+  add('Pelvis in profile',shirt?'M113 408L224 432L246 487L133 516Z':'M126 420L229 445L242 501L122 532Z')
+ }
+ if(i===260){
+  add('Collarbone','M45 116L177 128')
+  add('Side of rib cage','M80 147Q143 230 89 361')
+  add('Armpit fold','M62 182Q115 192 150 239')
+  add('Wrist',oval(335,451,14,18))
+  paired('forearm edge','M169 346Q177 406 324 466','M211 348Q262 366 344 436')
+ }
+ if(i===261){
+  const x=label.startsWith('Female')?91:125
+  add('Pelvic bowl',`M${x-22} 102Q200 140 ${422-x} 102L${400-x} 167L200 207L${x} 167Z`)
+  paired('hip joint',oval(x,141,16,16),oval(400-x,141,16,16))
+  mirror('inner thigh','M200 207Q202 302 174 455')
+  mirror('shin direction','M148 485L140 556')
+ }
+ if([263,265,266].includes(i)){
+  mirror('ear','M88 265Q58 242 75 308Q82 346 97 345')
+  mirror('upper eyelid','M111 266Q139 244 167 266')
+  mirror('lower eyelid','M111 266Q139 282 167 266')
+  mirror('side of nose','M183 278L178 339')
+  if(i===263)mirror('brow','M98 235L160 229')
+ }
+ if(i===264){
+  add('Eye level','M96 247L302 247')
+  add('Cheekbone','M175 282Q215 259 274 286')
+  add('Nose level','M132 349L302 349')
+  add('Ear fold','M139 263Q155 230 166 264L150 298')
+  paired('neck edge','M132 362Q139 473 85 532','M236 448L246 532')
+ }
  return context
 }
 function prepareLineKeys(){
  for(const [i,list] of sets.entries()){
   const examples=new Map()
+  // Parts and the full redraw share one pose. Keep its background on
+  // recall too, reserving all assessed strokes for the learner.
+  const poses=new Map()
+  const pose=s=>s.view??(s.original!==undefined||s.label===course[i].name?course[i].name:s.label)
+  for(const [,,s] of list){
+   if(s.label==='Compare both')continue
+   const key=pose(s)
+   if(!poses.has(key))poses.set(key,{targets:new Set(),lines:new Map()})
+   const {targets,lines}=poses.get(key)
+   for(const d of s.paths)targets.add(d.trim())
+   if(s.teach)for(const entry of teachingContext(i,s))lines.set(entry[1].trim(),entry)
+  }
   for(const [, ,s] of list){
    const comparison=s.label==='Compare both'
    if(comparison){
@@ -3015,9 +3292,10 @@ function prepareLineKeys(){
     s.guides=paths.map(d=>[guideLibrary.get(d),d])
     if(s.frame!==undefined)s.guides.forEach((pair,k)=>pair[0]=['Ground','Head','Spine','Far leg','Far arm'][k])
     const known=new Set([...paths,...s.paths].map(d=>d.trim()))
-    s.context=teachingContext(i,s).filter(([,d])=>{
+    const {targets,lines}=poses.get(pose(s))
+    s.context=[...lines.values()].filter(([,d])=>{
      const path=d.trim()
-     if(known.has(path))return false
+     if(known.has(path)||targets.has(path))return false
      known.add(path)
      return true
     })
@@ -3101,6 +3379,11 @@ function bindContext(s){
  }
 }
 function memoryPrompt(i,s){
+ if(i===259){
+  const start=s.view+' · Back view. '
+  if(s.parts)return start+'Draw both hip ridges from the dimples to the waist, then both outer hips down to thigh level.'
+  return start+(s.term==='hip ridges'?'Draw just the two bony arcs from the corners of the small triangle up and out to the waist.':'Keep the two arcs. Draw only the outer edges from their tips down to thigh level.')
+ }
  const count=s.paths.length
  const total=count+' stroke'+(count===1?'':'s')
  if(i===216){

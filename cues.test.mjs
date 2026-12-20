@@ -17,11 +17,39 @@ try{
   const checkedPaths=new Set()
   for(id=0;id<course.length;id++){
    c=course[id];tasks=sets[id]
+   const previous=new Map()
+   let floor=0
+   const svg=document.createElementNS(path.namespaceURI,'svg')
    for(const [label,,s,paths] of tasks){
     const scaffold=s.base.flatMap(parseLines)
     if(scaffold.length!==s.guides.length||s.guides.some(([name,d],k)=>!name||d!==scaffold[k]))failed.push([id,label,'starter line labels'])
     if(s.context.some(([name,d])=>!name||!d.startsWith('M')||/NaN|undefined/.test(d)||scaffold.includes(d)||paths.includes(d)))failed.push([id,label,'context'])
     const template=[...s.guides,...s.context].map(([,d])=>d.trim())
+    // Compare independent examples, excluding intermediate steps and
+    // combined sheets. In the raised-arm study one given arm becomes ink.
+    if(s.teach&&(s.parts||s.original===0||s.frame!==undefined||applications[id].some(a=>a.label===label))){
+     const count=template.length+Number(id===216&&s.view==='One arm raised')
+     if(count<floor)failed.push([id,label,'fewer construction lines',floor,count])
+     floor=count
+    }
+    svg.innerHTML=studyUnderlay(s)
+    const rendered=new Set([...svg.querySelectorAll('path')].map(p=>p.getAttribute('d').trim()))
+    if(template.some(d=>!rendered.has(d)))failed.push([id,label,'missing rendered guide'])
+    if(id===259||id===217){
+     const names=s.context.map(([name])=>name.toLowerCase())
+     const required=['rib cage','shoulder blade','upper back muscle','waist','spine groove','back dimple']
+     if(id===259)required.push('hip joint','sacrum','thigh bone','broad back muscle')
+     for(const key of required)if(!names.some(n=>n.includes(key)))failed.push([id,label,key])
+     if(template.length<15)failed.push([id,label,'incomplete back'])
+    }
+    if(s.view||s.original!==undefined||label===c.name){
+     const key=s.view||c.name
+     const visible=new Set([...template,...paths.map(d=>d.trim())])
+     if(!s.delayed){
+      for(const d of previous.get(key)||[])if(!visible.has(d))failed.push([id,label,'lost earlier line',d])
+      previous.set(key,visible)
+     }
+    }
     // Every layered chapter keeps a scaffold even when an alternate pose
     // replaces the original paths or changes their scale.
     if([39,41,42,43,45,47,51,53,54,55,57,58,61,62,63,77,78,79,90,91,98,101,103,118,119,139,170,171].includes(id)
