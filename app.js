@@ -987,7 +987,7 @@ const applications=`
 51|Relaxed neckline|With both hands down, draw a low neckline. Keep both ends level before trying the raised shoulder pose.|M102 148Q192 289 298 148 M84 205L109 379 M316 205L291 379|Reaching left arm|Reach up with the left arm. Pull that end of the neckline toward the raised shoulder.|M86 103Q166 257 298 148 M70 119L109 379 M316 205L291 379|@200,250,127,167
 52|Wide grip|Imagine holding a wide bar. Sweep each side of the back from the armpit toward the waist.|M46 151Q127 244 157 432 M354 151Q273 244 243 432|One-arm pull|Pull with one arm. Give one armpit a longer path to the waist and shorten the opposite side.|M40 93Q167 234 187 446 M327 215Q243 282 233 415|
 53|Light from left|Imagine light coming from the left. Follow the edge of the groove, the shallow dip down the back.|M183 231L165 245 M185 254L166 272 M187 281L168 298 M191 308L171 327|Light from right|Move the light to the right. Draw the shadow on the opposite edge of the groove.|M217 231L235 245 M215 254L234 272 M213 281L232 298 M209 308L229 327|torso
-54|Low belt|Find the crest, the hard top edge of the hip. Draw its curve above the low belt.|M101 452Q202 512 298 452 M101 482Q202 542 298 482|Hip lifted|Lift one hip. Put its crest higher than the other, then check the angle against the belt.|M102 478Q191 518 293 423 M106 505Q198 543 299 449|torso
+54|Low belt|Each faint arch is a crest, the top edge of a hip bone. Draw the top of the belt dipping below both arches. Then draw its lower edge, keeping the gap even.|M101 452Q202 512 298 452 M101 482Q202 542 298 482|Hip lifted|The right hip is higher. Find its crest, then draw both edges of the belt rising to the right. Keep the same space between the edges.|M102 478Q191 518 293 423 M106 505Q198 543 299 449|torso
 55|Pelvis turned|Imagine turning your belt buckle sideways. On the back, move the lower middle point sideways under the top edge.|M133 446L168 505L207 453 M168 505L170 538|Pelvis tilted|Stand on one leg. Tilt the top edge between the two dimples and hang the middle point below it.|M169 429L206 503L245 462 M206 503L194 536|torso
 56|Hold close|Bend the elbow as if holding a book near your face. Round the muscle belly, the thick part of the upper arm.|M146 107Q245 188 173 242Q83 214 146 107Z|Lower the book|Lower the book and open the elbow. Stretch the muscle belly into a longer, flatter curve.|M145 108Q192 184 173 291Q112 230 145 108Z|M106 85L103 290 M214 85L211 252
 57|Arm extended|Straighten the arm. Follow the back of the upper arm down to the flat strip just above the elbow.|M115 112Q70 184 99 303L142 304Q112 225 145 151|Bent elbow|Bend the elbow and round out the upper part. Keep a short flat edge where the muscle attaches to bone.|M114 110Q62 230 104 326L164 303Q106 225 151 150|M165 91L143 300
@@ -1454,6 +1454,8 @@ course[41].base.push(...backGuides.slice(1),...armsAtRest)
 const [resting,pushing]=applications[41]
 resting.base=[...backGuides,...armsAtRest]
 pushing.base=[...backGuides,...armsForward]
+applications[54][0].cues='crest:140,435|top of the belt:1|lower edge:2'
+applications[54][1].cues='crest:259,401|both edges of the belt:1-2'
 function makeTasks(c,i){
  const result=[]
  const add=(s,mode,teach=false,delayed=false)=>{
@@ -2691,12 +2693,13 @@ M106 478L252 478|Belt level
 function teachingContext(i,s){
  const context=[]
  const add=(name,d)=>context.push([name,d])
- const include=(lesson,indices)=>{
+ const include=(lesson,indices=course[lesson].steps[0].paths.keys())=>{
   const source=course[lesson].steps[0]
   for(const k of indices)if(source.paths[k])add(source.strokeNames[k],source.paths[k])
  }
  const front=s.viewpoint==='Front view'
  const label=s.view||s.label
+ const variant=applications[i].findIndex(example=>example.label===s.label)
  const body=s.base.join(' ')
  const paired=(name,left,right)=>{add('Left '+name,left);add('Right '+name,right)}
  // Draw through the foreground. Reuse the complete muscle from Chest & back,
@@ -2749,12 +2752,43 @@ function teachingContext(i,s){
    paired('collarbone','M200 156Q126 132 63 160','M200 156Q274 132 337 160')
    add('Rib cage oval',oval(200,254,110,124))
    if(s.original!==undefined||[45,46,68,69,71].includes(i))chestMuscles(200,167,262,137)
-   if([45,46,47,68,69,71].includes(i)&&s.original==null&&front)include(44,[0,1])
-  }else if(s.viewpoint==='Back view'){
-   if(![53,54,55].includes(i))add('Spine','M200 105V450')
+   if(i===45&&variant>=0){
+    const bottom=variant===0?240:308
+    add('Breastbone','M200 156V'+bottom)
+    add('Rib arch',variant===0?'M97 314Q168 286 200 240Q232 286 303 314':'M108 357Q175 344 200 308Q225 344 292 357')
+   }
+   if([68,69,71].includes(i))include(44)
+  }else if(s.viewpoint==='Back view'||s.viewpoint==='Rear three-quarter view'){
+   add('Spine','M200 105V450')
    add('Rib cage behind the shoulder blades',oval(200,259,109,138))
-   if([52,53,54,55,70].includes(i)&&s.original===0){
-    include(40,[0,1]);include(41,[0,1])
+   if([52,53,54,55,70].includes(i)){
+    if(i===52&&variant>=0){
+     const raised=variant===1
+     paired('shoulder blade ridge',raised?'M40 93L143 169':'M46 151L136 205',raised?'M327 215L246 238':'M354 151L264 205')
+     paired('blade to lower tip',raised?'M143 169L87 244L58 126':'M136 205L123 292L69 192',raised?'M246 238L259 320L311 245':'M264 205L277 292L331 192')
+     add('Upper back muscle',raised?'M192 102L65 111L209 348L314 219L208 102':'M192 102L61 152L200 347L339 152L208 102')
+    }else{
+     include(40);include(41);include(42)
+    }
+    if(i>=53)include(52)
+    if(i>=54||i===53&&variant>=0)include(53)
+    if(i===54&&variant===1){
+     paired('hip crest · right hip raised','M102 478Q138 419 185 442','M215 432Q257 378 293 423')
+    }else if(i===55&&variant===0){
+     paired('hip crest · turned pelvis','M102 468Q111 431 133 446','M207 453Q253 412 296 468')
+    }else if(i===55&&variant===1){
+     paired('hip crest · tilted pelvis','M101 439Q133 399 169 429','M245 462Q274 431 299 490')
+    }else if(i===54&&variant===0||i===55||i===70)include(54)
+   }
+  }else if(i===47){
+   const x=variant===0?157:243
+   add('Rib cage in the turn',oval(200,254,110,124))
+   add('Breastbone','M'+x+' 156L'+x+' 276')
+   add('Rib arch','M101 344Q'+x+' 303 '+x+' 276Q'+x+' 303 299 344')
+   chestMuscles(x,167,262,137)
+   for(const lesson of [45,46]){
+    course[lesson].steps[0].paths.forEach((d,k)=>add(course[lesson].steps[0].strokeNames[k],
+     d.replace('V498','L200 498').replace(/(\d+) (\d+)/g,(_,u,v)=>(Number(u)+Math.round((x-200)*(500-v)/224))+' '+v)))
    }
   }
  }else if(i===215){
@@ -2767,7 +2801,13 @@ function teachingContext(i,s){
  }else if(i===217){
   const leaning=label==='Leaning'
   add('Back of rib cage',oval(leaning?229:200,222,118,145))
-  if(!leaning)paired('shoulder blade','M74 153L160 186L148 265Z','M326 153L240 186L252 265Z')
+  if(leaning){
+   paired('shoulder blade','M108 98L192 159L158 235Z','M345 196L268 193L269 269Z')
+   add('Upper back muscle','M240 70L116 102L222 306L345 189L259 77')
+  }else{
+   paired('shoulder blade','M74 153L160 186L148 265Z','M326 153L240 186L252 265Z')
+   add('Upper back muscle','M192 81L74 153L200 300L326 153L208 81')
+  }
  }else if(i===257){
   add('Rib cage under chest muscles',oval(200,294,116,166))
   add('Breastbone','M200 216V337')
@@ -2781,6 +2821,98 @@ function teachingContext(i,s){
   add('Lower edge of chest muscle',muscle.paths[1])
  }else if(i===267&&label==='Female · loose fit'){
   add('Chest muscle under breast and shirt',course[i].views[0].paths[0])
+ }
+ // A variant can replace the chapter's scaffold. Restore the earlier strokes
+ // that still fit, and redraw the landmarks that move with the new pose.
+ if(variant>=0&&i<projectStart){
+  const second=variant===1
+  switch(i){
+   case 39:{
+    const x=second?248:200
+    paired('neck muscle to throat','M150 81Q155 147 '+x+' 209','M250 81Q252 150 '+x+' 209')
+    add('Throat below chin','M'+(x-19)+' 124q19 16 38 0')
+    paired('collarbone','M'+x+' 209Q137 156 63 160','M'+x+' 209Q302 156 337 160')
+    break
+   }
+   case 41:
+    paired('shoulder blade ridge',second?'M63 160L129 229':'M63 160L157 255',second?'M337 160L271 229':'M337 160L243 255')
+    break
+   case 42:{
+    const y=second?125:195
+    add('Spine','M200 154V451')
+    add('Rib cage from behind',oval(200,300,118,146))
+    paired('shoulder blade ridge','M64 '+y+'L154 '+(y+38),'M336 '+y+'L246 '+(y+38))
+    paired('shoulder blade to lower tip','M154 '+(y+38)+'l-8 94 -55 -90','M246 '+(y+38)+'l8 94 55 -90')
+    break
+   }
+   case 43:
+    include(40,[0]);include(41,[0]);include(42)
+    break
+   case 51:
+    add('Center of chest','M200 111V424')
+    paired('surface guide beneath shirt',second?'M84 184Q135 246 183 222':'M91 249Q137 284 186 251','M214 251Q263 284 309 249')
+    break
+   case 57:
+    add('Biceps above the elbow',second?'M157 100Q239 166 180 260Q108 221 157 100Z':'M165 91Q211 195 156 291Q125 163 165 91Z')
+    add('Elbow joint',oval(143,300,32,26))
+    break
+   case 58:
+    include(56);include(57)
+    add('Elbow joint',oval(156,277,40,33))
+    break
+   case 61:
+    paired('hip joint',oval(73,234,19,18),oval(327,234,19,18))
+    add('Pelvis between hips','M65 151L73 234Q200 281 327 234L335 151')
+    break
+   case 62:
+    add('Hip socket',second?oval(161,110,18,17):oval(304,113,18,17))
+    add('Knee',second?oval(271,420,33,27):oval(88,415,33,27))
+    add('Thigh bone',second?'M161 110L271 420':'M304 113L88 415')
+    add('Fan of muscle above outer hip',second?'M161 110Q201 52 281 77L258 157Z':'M304 113Q256 52 174 72L204 157Z')
+    break
+   case 63:
+    paired('thigh axis to knee','M81 105L109 365',second?'M229 105L291 365':'M319 105L291 365')
+    paired('diagonal thigh muscle','M35 122Q71 221 162 318',second?'M291 122Q244 217 266 318':'M365 122Q329 221 238 318')
+    break
+   case 77:
+    include(76)
+    if(second)include(77)
+    break
+   case 78:include(76);include(77);break
+   case 79:
+    add('Brow ridge in profile','M226 204Q264 193 284 216')
+    add('Eye socket in profile',oval(251,238,29,23))
+    add('Cheekbone below socket','M195 258Q242 282 282 260')
+    break
+   case 90:
+   case 91:
+    add('Eyeball',oval(200,286,128,128))
+    add('Lower eyelid thickness',i===90?'M74 318Q200 412 326 318':'M99 319Q200 388 301 316')
+    if(i===91)include(90)
+    break
+   case 98:
+    add('Rounded tip of nose',second?'M234 305Q291 286 274 312Q262 350 207 356':'M162 303Q210 264 262 311Q255 355 207 356Q164 336 162 303')
+    break
+   case 101:
+    add('Seam between lips',second?'M67 302Q124 293 152 313Q216 290 336 307':'M64 307Q184 290 248 313Q276 293 333 302')
+    break
+   case 103:
+    add('Top lip outline',second?'M64 265Q141 193 200 223Q259 193 336 265':'M77 300Q141 235 200 259Q259 235 323 300')
+    add('Lower lip outline',second?'M64 265Q199 565 336 265':'M77 300Q200 429 323 300')
+    break
+   case 118:include(116);include(117);break
+   case 119:include(116);include(117);include(118);break
+   case 139:{
+    const x=second?262:192
+    add('Extended finger','M'+(x-20)+' 178v-103q20 -34 40 0v103')
+    add('Fingernail',oval(x,87,12,18))
+    add('Upper knuckle crease','M'+(x-15)+' 119h30')
+    add('Lower knuckle crease','M'+(x-16)+' 155h32')
+    break
+   }
+   case 170:include(168);include(169);break
+   case 171:include(168);include(169);include(170);break
+  }
  }
  if(body.includes('M200 97a128')&&front&&i>=76){
   add('Center of face','M200 98V451')
@@ -2883,7 +3015,12 @@ function prepareLineKeys(){
     s.guides=paths.map(d=>[guideLibrary.get(d),d])
     if(s.frame!==undefined)s.guides.forEach((pair,k)=>pair[0]=['Ground','Head','Spine','Far leg','Far arm'][k])
     const known=new Set([...paths,...s.paths].map(d=>d.trim()))
-    s.context=teachingContext(i,s).filter(([,d])=>!known.has(d.trim()))
+    s.context=teachingContext(i,s).filter(([,d])=>{
+     const path=d.trim()
+     if(known.has(path))return false
+     known.add(path)
+     return true
+    })
     examples.set(s.label,s)
    }
    if(s.teach&&!comparison)s.paths.forEach((d,k)=>guideLibrary.set(d.trim(),s.strokeNames[k]))
@@ -3250,6 +3387,7 @@ prepareOffline()
 
 function home(){
  task=null;active=null;activeType=null;daily=null;by('teach').innerHTML=''
+ by('work').hidden=true
  by('studio').hidden=true;by('home').hidden=false
  const n=nextId(),count=course.filter((_,i)=>isDone(i)).length
  by('home').innerHTML=`<div class="row"><h1>Figure drawing</h1><div><small>${count} of ${course.length} lessons complete</small>${meter(count,course.length)}</div></div>
@@ -3724,7 +3862,7 @@ const comparisonPoints=`
 51 raised shoulder:102,148/86,103|neckline:195,215/174,190
 52 armpit:46,151/40,93|waist:157,432/187,446
 53 groove:200,282
-54 crest:140,435|belt:199,482/197,478
+54 crest:140,435/259,401|belt:199,482/197,478
 55 middle point:168,505/206,503|top edge:170,450/207,446
 56 belly:147,188/148,219
 57 elbow:99,303/104,326

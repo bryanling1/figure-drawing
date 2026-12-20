@@ -13,12 +13,38 @@ try{
   const missing=[],failed=[]
   let count=0
   const seen=new Set(),reasons=new Map()
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+  const checkedPaths=new Set()
   for(id=0;id<course.length;id++){
    c=course[id];tasks=sets[id]
    for(const [label,,s,paths] of tasks){
     const scaffold=s.base.flatMap(parseLines)
     if(scaffold.length!==s.guides.length||s.guides.some(([name,d],k)=>!name||d!==scaffold[k]))failed.push([id,label,'starter line labels'])
     if(s.context.some(([name,d])=>!name||!d.startsWith('M')||/NaN|undefined/.test(d)||scaffold.includes(d)||paths.includes(d)))failed.push([id,label,'context'])
+    const template=[...s.guides,...s.context].map(([,d])=>d.trim())
+    // Every layered chapter keeps a scaffold even when an alternate pose
+    // replaces the original paths or changes their scale.
+    if([39,41,42,43,45,47,51,53,54,55,57,58,61,62,63,77,78,79,90,91,98,101,103,118,119,139,170,171].includes(id)
+      &&applications[id].some(a=>a.label===label)&&!s.context.length)failed.push([id,label,'missing variant context'])
+    for(const d of template){
+     if(checkedPaths.has(d))continue
+     checkedPaths.add(d)
+     path.setAttribute('d',d)
+     if(!(path.getTotalLength()>0))failed.push([id,label,'empty guide',d])
+    }
+    if(s.label==='Compare both'){
+     const expected=applications[id].flatMap((a,j)=>{
+      const original=tasks.find(t=>t[0]===a.label)[2]
+      return [...original.guides,...original.context].map(([,d])=>comparisonPath(d,j).trim())
+     })
+     if(expected.some(d=>!template.includes(d)))failed.push([id,label,'comparison lost a guide'])
+    }
+    if(id===54&&label!=='Compare both'){
+     for(const prior of [40,41,42,52,53])for(const d of pathsOf(course[prior])){
+      if(!template.includes(d.trim()))failed.push([id,label,'lost back layer',prior])
+     }
+     if(label==='Low belt'&&!pathsOf(course[54]).every(d=>template.includes(d.trim())))failed.push([id,label,'missing hip crests'])
+    }
     if(!s.viewpoint||s.strokeNames.length!==paths.length||new Set(s.strokeNames).size!==paths.length||s.strokeNames.some(n=>!n.trim())||paths.some(d=>d.split(/(?=M)/).length!==1))failed.push([id,label,s.strokeNames,paths.length])
    }
    for(const t of tasks.filter(t=>t[2].teach)){
@@ -57,6 +83,13 @@ try{
  console.log(result)
  assert.deepEqual(result.failed,[])
  assert.deepEqual(result.missing,[])
+ await p.evaluate(()=>{openLesson(54,true);state.index=3;state.phase='teach';render()})
+ assert.equal(await p.locator('.notes h2').innerText(),'Low belt')
+ const lowBelt=await p.locator('.stage .priorLines path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')))
+ assert(lowBelt.length>=13)
+ await p.locator('#try').tap()
+ assert.deepEqual(await p.locator('#scaffold .priorLines path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d'))),lowBelt)
+ assert(await p.evaluate(()=>score()===null))
  await p.evaluate(()=>openLesson(216,true))
  const demoGuides=await p.locator('.stage .priorLines path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')))
  const chest=await p.evaluate(()=>sets[216].filter(t=>t[2].teach).map(t=>t[2].context.filter(([name])=>name.includes('chest muscle')).map(([,d])=>d)))

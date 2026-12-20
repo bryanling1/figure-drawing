@@ -45,6 +45,28 @@ try{
  await tap('sections')
  await p.locator('[data-stop="0"]').click()
  assert(await p.locator('#try').isVisible())
+ await tap('try')
+ assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'hidden')
+ await tap('back')
+ assert(await p.locator('#home').isVisible())
+ assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).overflowY),'visible')
+ const touch=await p.context().newCDPSession(p)
+ for(const [type,y] of [['touchStart',790],['touchMove',670],['touchMove',450],['touchEnd',0]]){
+  await touch.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:407,y}]:[]})
+ }
+ await p.waitForFunction(()=>window.scrollY>50)
+ // A separate desktop session avoids handing the wheel to a still-active touch fling.
+ const desktop=await b.newPage({viewport:{width:1280,height:800}})
+ desktop.setDefaultTimeout(5000)
+ await desktop.goto('http://127.0.0.1:4173/')
+ await desktop.locator('.hero button').click()
+ await desktop.locator('#try').click()
+ await desktop.locator('#back').click()
+ await desktop.locator('#home').waitFor()
+ await desktop.locator('#home summary').first().hover()
+ await desktop.mouse.wheel(0,500)
+ await desktop.waitForFunction(()=>window.scrollY>50)
+ await desktop.close()
  assert.deepEqual(errors,[])
  console.log('Section locks, demo return, draft isolation, reload, redo and portrait list passed')
 }finally{await b.close()}
