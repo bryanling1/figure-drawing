@@ -514,6 +514,8 @@ function save(){
  const tx=db.transaction('drawings','readwrite')
  tx.objectStore('drawings').put({draft:state.draft,project:state.project,parked:state.parked},id)
  tx.onabort=()=>{by('result').textContent='Drawing could not be saved. Check device storage.'}
+ // Begin committing now so an immediate reload after pen-up can keep the stroke.
+ tx.commit?.()
  localStorage.setItem('drawingCourse',JSON.stringify(data,progressOnly))
 }
 function progressOnly(key,value){
@@ -588,11 +590,11 @@ Latissimus sweep|M78 202Q179 327 168 443 M322 202Q221 327 232 443|Sweep from the
 Spinal groove|M185 164Q178 279 192 389 M215 164Q222 279 208 389|Leave a slim channel between the long muscle columns beside the spine.|Light grazing across the back catches these columns. A single dark stripe down the middle loses their rounded form.|Shade one edge of the channel with short strokes.|A thin strip of light remains
 Iliac crest|M104 468Q140 408 185 451 M215 451Q260 408 296 468|Find the curved top edges of the pelvis above the hips.|Your waistband can slide, but these bony shelves turn with the legs. They anchor the waist under loose clothing.|Place a low belt below tilted hip crests.|Belt follows the pelvic tilt
 Sacral triangle|M166 444L200 505L234 444Z|Connect the two back dimples to a low middle point. Treat it as a construction guide.|This small stable plane marks the back of the pelvis. It helps you aim the hips when the chest twists away.|Draw a rear three-quarter pelvis without outlining the triangle in ink.|Middle point aims down the pelvis`)
-plate('Arms under tension',['M106 85L103 290L275 479 M214 85L211 252L345 421'],`
-Biceps belly|M157 100Q239 166 180 260Q108 221 157 100Z|Draw a rounded belly high on the front of the arm. Narrow it toward the elbow.|A muscle thickens as it shortens. The bulge shifts toward the shoulder when the elbow bends and the palm turns up.|Draw an arm holding a book and then lowering it.|Flexed belly looks shorter
-Triceps tendon|M116 105Q71 209 111 277L143 256Q107 207 145 155|Flatten the back near the elbow. Let the bulk sit farther up.|The triceps straightens the elbow through a tendon. The flat strip above the point separates muscle from bone.|Sketch a straight pushing arm in profile.|Elbow end has a flat plane
-Brachioradialis bridge|M197 208Q251 260 259 343L192 295|Bridge the outside of the upper arm into the thumb side of the forearm.|This muscle crosses the elbow. Its long diagonal stops the two arm tubes from looking hinged like a toy.|Draw a hammer grip with thumb upward.|Bridge crosses the elbow
-Pronation twist|M126 297Q243 303 326 438 M205 275Q210 386 282 467|Cross two guide lines inside the forearm as the palm turns down.|The radius on the thumb side crosses over the ulna. Surface rhythms turn while the elbow can stay still.|Draw palm-up and palm-down forearms with a fixed elbow.|Thumb shifts sides`)
+plate('Arms under tension',['M130 85Q125 175 136 284Q193 361 281 426 M190 85Q195 168 179 253Q246 314 305 404'],`
+Biceps belly|M160 100Q207 166 171 260Q137 211 160 100Z|Draw a rounded belly high on the front of the arm. Narrow it toward the elbow.|A muscle thickens as it shortens. The bulge shifts toward the shoulder when the elbow bends and the palm turns up.|Draw an arm holding a book and then lowering it.|Flexed belly looks shorter
+Triceps tendon|M138 105Q113 205 137 277L153 256Q138 207 155 155|Flatten the back near the elbow. Let the bulk sit farther up.|The triceps straightens the elbow through a tendon. The flat strip above the point separates muscle from bone.|Sketch a straight pushing arm in profile.|Elbow end has a flat plane
+Brachioradialis bridge|M182 208Q214 262 247 331L181 290|Bridge the outside of the upper arm into the thumb side of the forearm.|This muscle crosses the elbow. Its long diagonal stops the two arm tubes from looking hinged like a toy.|Draw a hammer grip with thumb upward.|Bridge crosses the elbow
+Pronation twist|M151 291Q220 307 301 405 M184 268Q216 356 283 422|Cross two guide lines inside the forearm as the palm turns down.|The radius on the thumb side crosses over the ulna. Surface rhythms turn while the elbow can stay still.|Draw palm-up and palm-down forearms with a fixed elbow.|Thumb shifts sides`)
 plate('Hip & thigh mechanics',['M115 86L273 95L301 212L247 501L148 501L97 202Z'],`
 Hip socket to knee|M190 144L264 182L203 459|Start inside the pelvis. Jog outward toward the bony bump, then slant inward to the knee.|The top of the thigh bone bends into the socket. Its inward shaft angle brings the knee closer to the center of support.|Draw both thigh axes under a broad pelvis.|Knees sit closer than hip bumps
 Gluteus medius|M124 101Q205 60 265 112L264 182Q185 194 124 101|Fan from the rim of the pelvis to the outside hip bump.|These side muscles steady the pelvis on one leg. Their short top plane helps show a weight shift.|Sketch a runner balancing mid-stride from the front.|Support side has a firm upper hip
@@ -989,10 +991,10 @@ const applications=`
 53|Light from left|Imagine light coming from the left. Follow the edge of the groove, the shallow dip down the back.|M183 231L165 245 M185 254L166 272 M187 281L168 298 M191 308L171 327|Light from right|Move the light to the right. Draw the shadow on the opposite edge of the groove.|M217 231L235 245 M215 254L234 272 M213 281L232 298 M209 308L229 327|torso
 54|Low belt|Each faint arch is a crest, the top edge of a hip bone. Draw the top of the belt dipping below both arches. Then draw its lower edge, keeping the gap even.|M101 452Q202 512 298 452 M101 482Q202 542 298 482|Hip lifted|The right hip is higher. Find its crest, then draw both edges of the belt rising to the right. Keep the same space between the edges.|M102 478Q191 518 293 423 M106 505Q198 543 299 449|torso
 55|Pelvis turned|Imagine turning your belt buckle sideways. On the back, move the lower middle point sideways under the top edge.|M133 446L168 505L207 453 M168 505L170 538|Pelvis tilted|Stand on one leg. Tilt the top edge between the two dimples and hang the middle point below it.|M169 429L206 503L245 462 M206 503L194 536|torso
-56|Hold close|Bend the elbow as if holding a book near your face. Round the muscle belly, the thick part of the upper arm.|M146 107Q245 188 173 242Q83 214 146 107Z|Lower the book|Lower the book and open the elbow. Stretch the muscle belly into a longer, flatter curve.|M145 108Q192 184 173 291Q112 230 145 108Z|M106 85L103 290 M214 85L211 252
-57|Arm extended|Straighten the arm. Follow the back of the upper arm down to the flat strip just above the elbow.|M115 112Q70 184 99 303L142 304Q112 225 145 151|Bent elbow|Bend the elbow and round out the upper part. Keep a short flat edge where the muscle attaches to bone.|M114 110Q62 230 104 326L164 303Q106 225 151 150|M165 91L143 300
-58|Hammer grip|Hold an imaginary hammer upright. Trace the thumb side of the forearm up to the wrist.|M205 241Q273 211 272 114L229 106Q224 242 148 287|Reaching down|Point the hand down. Sweep the thick part near the elbow down to a much narrower wrist.|M205 221Q265 294 279 421L242 436Q229 319 148 287|M99 84L110 314L174 304 M211 86L205 241
-59|Palm up|Imagine holding a bowl palm up. Run two lines beside each other from elbow to wrist. Find the thumb side.|M129 296L274 464 M202 263L338 416|Mid-turn|Turn the thumb inward as if tipping the bowl. Cross the line on its side over the other line.|M129 296Q216 345 313 451 M202 263Q250 347 288 467|
+56|Hold close|Bend the elbow as if holding a book near your face. Round the muscle belly, the thick part of the upper arm.|M157 107Q211 188 171 242Q129 214 157 107Z|Lower the book|Lower the book and open the elbow. Stretch the muscle belly into a longer, flatter curve.|M157 108Q191 184 168 281Q138 230 157 108Z|M130 85Q125 175 136 284 M190 85Q195 168 179 253
+57|Arm extended|Straighten the arm. Follow the back of the upper arm down to the flat strip just above the elbow.|M145 112Q112 184 125 303L143 304Q130 225 155 151|Bent elbow|Bend the elbow and round out the upper part. Keep a short flat edge where the muscle attaches to bone.|M144 110Q106 230 125 318L155 302Q125 225 155 150|M165 91L143 300
+58|Hammer grip|Hold an imaginary hammer upright. Trace the thumb side of the forearm up to the wrist.|M178 241Q245 211 265 114L239 106Q212 217 150 287|Reaching down|Point the hand down. Sweep the thick part near the elbow down to a much narrower wrist.|M181 221Q225 273 271 421L247 436Q210 328 150 287|M128 84L135 295L166 296 M185 86L180 241
+59|Palm up|Imagine holding a bowl palm up. Run two lines beside each other from elbow to wrist. Find the thumb side.|M148 291L282 424 M184 264L303 405|Mid-turn|Turn the thumb inward as if tipping the bowl. Cross the line on its side over the other line.|M148 291Q219 339 303 405 M184 264Q229 357 282 424|
 60|Broad pelvis|Mark the hip sockets, where the thigh bones meet the hips, far apart. Angle both thighs inward toward the knees.|M85 151L45 199L146 468 M315 151L355 199L254 468|Narrow pelvis|Keep the knees where they were. Bring the hip sockets closer together and reduce the inward slant.|M139 151L105 199L146 468 M261 151L295 199L254 468|M44 135H356 M107 469H293
 61|Support on left|Put your weight on the left foot. Above the planted leg, draw a fan from the belt line to the hip bump.|M64 146Q108 113 172 142L73 234Z|Support on right|Shift onto the right foot. Move the fan over that planted leg and narrow it toward the right hip bump.|M228 142Q292 113 336 146L327 234Z|M65 151L335 151 M73 234L139 510 M327 234L261 510
 62|Crossed thigh|Cross the knee in front of the other leg. Sweep a narrow band from the outside hip to the inner knee.|M297 104Q221 254 78 409 M311 123Q233 276 97 421|Open thigh|Open the thigh to the side. Start at the outside hip again and curve the band toward the new inner knee position.|M154 109Q189 274 263 423 M169 107Q205 273 282 417|-
@@ -1622,8 +1624,8 @@ One arm raised|Lift the right ~attachment~ toward the arm. Keep the left at rest
 Standing|Sweep the ~back muscles~ from both armpits to the waist. Mark the groove between them.|M64 142Q88 312 155 357 M336 142Q312 312 245 357 M200 121V365|Join the ~hip ridges~ to the two dimples. Drop a triangle between them.|M77 406Q103 337 167 366 M323 406Q297 337 233 366 M167 366L200 429L233 366Z|The triangle points down between the hips. Its top edge gives you a short belt line to check against the shoulders.||The wide back narrows before the hip bones begin. That change tells you where the waist belongs.|Use the groove down the back to find the space between the dimples. This connects the back to the hips.
 Leaning|Stretch the left ~side~. Bend the groove toward the higher hip.|M105 85Q69 249 135 380 M356 189Q301 301 249 331 M255 115Q283 280 199 354|Tilt the ~hip ridges~ up on the right. Rotate the triangle with them.|M71 438Q94 374 166 370 M310 370Q286 303 231 340 M166 370L221 413L231 340Z|The shorter distance from armpit to hip tells you where the skin will bunch.||One side of the back gets shorter as the shoulder comes closer to the hip.|The groove bends toward the tilted triangle. They should look like two parts of one continuous spine.
 #Curl and turn|The inside of a bent elbow bunches up while the back stretches. Follow that bend into the wrist.
-Palm up|Bulge the ~upper arm~ toward the bend. Bring the straighter back edge to the elbow.|M86 114Q223 163 190 322 M86 114Q45 246 123 382L190 322|Bridge the ~forearm~ to the thumb side. Narrow it near the wrist.|M190 322Q220 271 329 240 M123 382Q211 405 341 282 M162 298Q190 375 329 240|The thick mound sits near the elbow. The wrist stays narrow enough for the hand to turn.|M329 240L374 222L378 257L341 282|A bent elbow leaves less space for the muscle on the front of the arm. Its outline rounds outward.|Trace the thumb side back from the hand. It should meet the thicker part of the forearm just below the bend.
-Palm down|Open the ~elbow~ and lengthen the front curve.|M76 104Q175 162 184 286 M76 104Q39 239 128 331L184 286|Cross the ~forearm guide~ toward the turned thumb. Taper both edges to the wrist.|M184 286Q279 302 350 395 M128 331Q185 408 320 433 M175 276Q268 332 320 433|One forearm bone turns across the other. The diagonal changes even though the elbow stays in place.|M350 395L380 438L356 465L320 433|Opening the elbow straightens the front edge and makes the point at the back less prominent.|Use the diagonal reaching the wrist to check the hand turn separately from the elbow bend.
+Palm up|Curve the ~upper arm~ gently toward the bend. Bring the straighter back edge to the elbow.|M86 114C129 111 159 231 177 316 M86 114C45 134 91 252 139 354L177 316|Bridge the ~forearm~ to the thumb side. Narrow it near the wrist.|M177 316Q227 273 330 246 M139 354Q188 371 340 276 M163 285Q183 350 330 246|The thick mound sits near the elbow. The wrist stays narrow enough for the hand to turn.|M330 246L374 222L386 249L340 276|A bent elbow leaves less space for the muscle on the front of the arm. Its outline rounds outward.|Trace the thumb side back from the hand. It should meet the thicker part of the forearm just below the bend.
+Palm down|Open the ~elbow~ and lengthen the front curve.|M76 104C110 92 153 201 176 293 M76 104C41 134 82 243 139 324L176 293|Cross the ~forearm guide~ toward the turned thumb. Taper both edges to the wrist.|M176 293Q242 299 345 401 M139 324Q196 392 325 427 M166 271Q239 348 325 427|One forearm bone turns across the other. The diagonal changes even though the elbow stays in place.|M345 401L383 439L362 461L325 427|Opening the elbow straightens the front edge and makes the point at the back less prominent.|Use the diagonal reaching the wrist to check the hand turn separately from the elbow bend.
 #Plant a leg|Follow the long diagonal from the outer hip to the inner knee. Use it to place the muscles around the thigh.
 Bearing weight|Mark the ~hip socket~ and angle the thigh bone inward. Cap the outer hip.|M97 113L245 96 M136 149L224 445 M97 113Q58 196 118 218L155 123|Sweep the ~diagonal muscle~ across the thigh. Add the teardrop above the inner knee.|M105 152Q181 250 254 424 M247 305Q293 413 254 424L226 401 M118 218Q112 341 203 449|The side muscle steadies the pelvis. The small bulge near the knee sits on the opposite edge.||The thigh bone starts inside the hip outline. Leave room outside it for the muscles holding the leg steady.|The diagonal ends on the inner side of the knee. Follow it to check which leg you are drawing.
 Stepping out|Spread the ~thigh~ away from the body. Keep the hip cap above the leg.|M144 111L294 132 M180 157L89 439 M144 111Q88 145 111 222L180 157|Wrap the ~diagonal~ toward the inside of the bent knee. Add the small bulge there.|M122 151Q168 270 127 427 M176 326Q180 420 127 427L110 396 M111 222Q54 348 65 434|Moving the knee changes the slant of the whole thigh. The inner bulge still belongs beside the knee.||Moving the knee outward changes the direction of the whole thigh, starting at the hip.|Compare the kneecap with the hip socket. The outer edge and inner muscle must travel with the same leg.
@@ -2304,18 +2306,19 @@ function adultStudy(chapter,name,why,...views){
  const profile='M163 85L124 158Q83 253 130 388L106 502 M163 85L222 97 M147 153Q267 119 264 260Q261 366 147 383'
  const rear='M200 89L200 359'
  const face='M88 265C52 20 348 20 312 265 M200 90L200 447 M89 265L311 265 M178 350L222 350 M164 393Q200 400 236 393'
+ const frame='@200,85,35,46 M175 124L175 150 M225 124L225 150 M200 150L200 418 M161 389L164 532 M239 389L236 532'
  adultStudy(3,'Shoulders and hips','Compare shoulder span with hip width on adults of equal height.',
-  adultView('Male · wide shoulders',front,torso,
-   studyPart('shoulder slopes','Take the ~ far out from the neck. Round each end into an upper arm.','This man has broad shoulders. Locating their ends sets the width of his whole upper body.',pair('neck to upper arm','M175 150Q147 170 77 179Q43 183 44 231')),
-   studyPart('waist and hips','Draw the ~ inside the shoulder ends. Let the sides widen a little below the waist.','A small change of direction shows where the ribs end and the hips begin.',pair('side from armpit to hip','M83 228Q92 277 125 353Q105 398 113 456')),
+  adultView('Male · relaxed shoulders',front,frame,
+   studyPart('shoulder slopes','Ease the ~ outward from the neck. Round each end into an upper arm.','Aim for a little under three head widths across both shoulders. Use the head oval as your ruler.',pair('neck to upper arm','M175 150Q153 166 126 170Q101 175 102 223')),
+   studyPart('waist and hips','Draw the ~ inside the shoulder ends. Let the sides widen a little below the waist.','A small change of direction shows where the ribs end and the hips begin.',pair('side from armpit to hip','M132 220Q135 282 151 328Q131 368 136 410')),
    'Look straight down from either shoulder. The widest part of this man’s hip sits well inside it.'),
-  adultView('Female · balanced widths',front,torso,
-   studyPart('shoulder slopes','Keep the ~ closer to the head than in the first drawing.','Using the same head size lets you compare widths without shrinking the whole figure.',pair('neck to rounded shoulder','M175 150Q144 173 110 178Q83 181 84 231')),
-   studyPart('waist and hips','Bring the ~ in under the ribs and back out almost to shoulder width.','The widest point is low on this woman’s hips. Putting it at the waist would shorten her middle.',pair('side from ribs over hip','M112 228Q115 288 139 337C144 369 76 399 89 456')),
+  adultView('Female · balanced widths',front,frame,
+   studyPart('shoulder slopes','Keep the ~ closer to the head than in the first drawing.','Using the same head size lets you compare widths without shrinking the whole figure.',pair('neck to rounded shoulder','M175 150Q156 167 136 170Q115 174 116 223')),
+   studyPart('waist and hips','Bring the ~ in under the ribs and back out almost to shoulder width.','The widest point is low on this woman’s hips. Putting it at the waist would shorten her middle.',pair('side from ribs over hip','M143 220Q144 270 158 319C160 347 114 375 123 410')),
    'Compare the two outlines at the same height. These are two builds you can mix and vary.'),
-  adultView('Female · swimmer',front,torso,
-   studyPart('shoulder caps','Stretch the ~ outward and curve down sharply at the ends.','A trained swimmer can have a broad upper body. Check the actual arm span before reusing a narrower outline.',pair('neck to muscular shoulder','M175 150Q135 178 80 174Q42 173 50 238')),
-   studyPart('side curves','Sweep the ~ from the armpits toward the waist, then turn out over the hips.','The muscles along the sides of her back make the upper half taper strongly.',pair('back muscle to hip','M78 228Q84 276 132 349C131 390 85 405 103 456')),
+  adultView('Female · swimmer',front,frame,
+   studyPart('shoulder caps','Stretch the ~ outward and curve down sharply at the ends.','A trained swimmer can have a broad upper body. Check the actual arm span before reusing a narrower outline.',pair('neck to muscular shoulder','M175 150Q149 169 120 167Q90 169 93 225')),
+   studyPart('side curves','Sweep the ~ from the armpits toward the waist, then turn out over the hips.','The muscles along the sides of her back make the upper half taper strongly.',pair('back muscle to hip','M129 220Q139 282 152 320C153 358 126 376 133 410')),
    'Compare her shoulders with the first man’s and her hips with the second figure’s. Each width is a separate choice.'))
  adultStudy(9,'Neck and throat','Compare the width of the neck and the small bump at the front of the throat.',
   adultView('Male · broad neck',front,neck,
@@ -2346,38 +2349,38 @@ function adultStudy(chapter,name,why,...views){
    'The ribs stayed the same depth in both drawings. Only the outline in front of them changed.'))
  adultStudy(13,'Lower back and pelvis','Compare the two sides of the pelvis, the ring of bones that carries the spine.',
   adultView('Female · wider pelvis',back,rear,
-   studyPart('hip ridges','Start at the two back dimples above the small triangle. Curve the ~ up and out to the sides of the waist.','You’re looking at the back. The large oval marks the rib cage. Below it, the small triangle marks the sacrum, the bone at the base of the spine. Each new arc follows the top of a hip bone.',pair('back dimple to hip ridge','M170 365Q119 306 85 348')),
-   studyPart('outer hips','Start where each arc meets the waist. Bow the ~ out past the hip joints, then turn in toward the thighs.','The arcs show bone. These longer curves show the skin over the buttocks and thighs. On this figure the widest point falls below the bony rim.',pair('hip ridge to thigh','M85 348C89 395 48 429 97 552')),
+   studyPart('hip ridges','Start at the two back dimples above the small triangle. Curve the ~ up and out to the sides of the waist.','You’re looking at the back. The large oval marks the rib cage. Below it, the small triangle marks the sacrum, the bone at the base of the spine. Each new arc follows the top of a hip bone.',pair('back dimple to hip ridge','M180 365Q150 318 132 348')),
+   studyPart('outer hips','Start where each arc meets the waist. Bow the ~ out past the hip joints, then turn in toward the thighs.','The arcs show bone. These longer curves show the skin over the buttocks and thighs. On this figure the widest point falls below the bony rim.',pair('hip ridge to thigh','M132 348C131 395 105 431 133 552')),
    'Check that the spine stays centered between the wide curves. A wide pelvis can still sit level.'),
   adultView('Male · narrower pelvis',back,rear,
-   studyPart('hip ridges','From the back dimples at the top of the triangle, arch the ~ out to the waist. Stop sooner this time.','Compare the ends of the arcs with the rib cage above. On this narrower build they sit just inside its edges. The spine stays the same length.',pair('back dimple to high hip','M175 365Q136 308 113 338')),
-   studyPart('outer hips','From each arc’s outer tip, take the ~ almost straight down. Curve in gently below the buttocks.','The hip joints sit closer together here. Keeping space between the leg bones and the new edges gives the thighs thickness even with a narrow pelvis.',pair('hip rim to upper thigh','M113 338C112 409 78 441 116 552')),
+   studyPart('hip ridges','From the back dimples at the top of the triangle, arch the ~ out to the waist. Stop sooner this time.','Compare the ends of the arcs with the rib cage above. On this narrower build they sit just inside its edges. The spine stays the same length.',pair('back dimple to high hip','M183 365Q160 322 144 344')),
+   studyPart('outer hips','From each arc’s outer tip, take the ~ almost straight down. Curve in gently below the buttocks.','The hip joints sit closer together here. Keeping space between the leg bones and the new edges gives the thighs thickness even with a narrow pelvis.',pair('hip rim to upper thigh','M144 344C142 409 121 441 141 552')),
    'Compare both drawings from the back. The lower outline follows the rim loosely because muscle adds thickness.'))
  adultStudy(14,'Upper arm volume','Build the arm around the same shoulder and elbow centers on three adults.',
   ...[
-   ['Female · lean arm','M187 101Q124 101 131 204','M131 204Q119 261 170 338','M187 101Q252 110 238 210Q266 282 210 357',
-    'Round the ~ just outside the shoulder joint.','A small cap leaves more of the upper arm visible below it.',
-    'Let the ~ narrow gradually as they reach the elbow.','The elbow has little soft padding. A gentle taper lets the bony end show.',
+   ['Female · lean arm','M187 123C161 124 157 159 165 197','M165 197Q162 265 175 352','M187 123Q218 126 209 200Q217 262 205 339',
+    'Start above the small shoulder oval. Curve the ~ around its left side, then tuck in a little.','A small cap leaves more of the upper arm visible below it.',
+    'Draw the ~ about a quarter as wide as the distance from shoulder to elbow. Taper to the two forearm edges.','The elbow has little soft padding. A gentle taper lets the bony end show.',
     'Compare the width at the shoulder with the width just above the elbow. This arm narrows steadily.'],
-   ['Male · developed arm','M187 101Q83 82 94 211','M94 211Q89 292 170 338','M187 101Q281 99 258 191Q315 252 210 357',
-    'Wrap the ~ farther around the joint and down the arm.','A large shoulder muscle covers more of the muscle below it.',
-    'Bulge the ~ out on both sides, then pull in sharply at the elbow.','The muscle at the front bends the elbow. The one behind straightens it. Both add width here.',
+   ['Male · lean arm','M187 123C156 123 150 162 161 202','M161 202Q155 266 175 352','M187 123Q223 126 213 201Q225 263 205 339',
+    'Round the ~ around the left of the oval. Leave a little more space than in the first arm.','A small change in the shoulder curve is enough to give this character a slightly wider build.',
+    'Keep the ~ nearly straight. Let the front edge bow slightly to the right, then taper both edges to the forearm.','A relaxed arm has a soft bend above the elbow. A big bump here would make the character look like he was flexing.',
     'The elbow stays in the same place. Adding muscle changes the outside edge without lengthening the bones.'],
-   ['Female · strong arm','M187 101Q104 78 103 197','M103 197Q95 268 170 338','M187 101Q270 100 251 205Q295 274 210 357',
+   ['Female · strong arm','M187 123C153 122 145 163 159 205','M159 205Q149 264 175 352','M187 123Q226 129 215 197Q232 257 205 339',
     'Turn the ~ sharply inward at its lower end.','This athlete has a distinct shoulder muscle. Its lower corner gives you a place to start the next curve.',
-    'Make the ~ widest just below the shoulder cap.','The front muscle swells above the joint. Leaving the joint narrow keeps the bend clear.',
+    'Give the ~ a little more fullness below the shoulder cap, then narrow them toward the elbow.','The front muscle swells above the joint. Leaving the joint narrow keeps the bend clear.',
     'Compare this athlete with both earlier arms. Muscle size can vary greatly within the same sex.']
-  ].map(([label,cap,outer,inner,start,a,finish,b,why])=>adultView(label,side,'@187,151,42,46 M187 151L190 347L335 451 @190,347,22,22',
+  ].map(([label,cap,outer,inner,start,a,finish,b,why])=>adultView(label,side,'@187,151,20,22 M187 151L190 347L335 451 @190,347,15,15',
     studyPart('shoulder cap',start,a,[['Shoulder muscle outline',cap]]),
     studyPart('upper arm edges',finish,b,[['Back of upper arm',outer],['Front of arm to elbow',inner]]),why)))
  adultStudy(15,'Hips to knees','Compare how the thighs angle inward from differently spaced hips.',
   adultView('Female · wider stance at hips',front,'M200 96L200 504 @148,455,26,30 @252,455,26,30',
-   studyPart('thigh axes','Draw the ~ from widely spaced hip joints toward the knee centers. An axis is a line through the middle.','With knees close together, a wider start makes these guides slant inward more.',pair('hip joint to knee center','M91 141L148 455')),
-   studyPart('outer thighs','Bow the ~ outside the guides and ease into the kneecaps.','The thigh has thickness on both sides of the bone. Its outer edge starts beyond the hip joint.',pair('outer thigh to knee','M51 128Q27 229 122 455')),
+   studyPart('thigh axes','Draw the ~ from widely spaced hip joints toward the knee centers. An axis is a line through the middle.','With knees close together, a wider start makes these guides slant inward more.',pair('hip joint to knee center','M121 141L148 455')),
+   studyPart('outer thighs','Bow the ~ outside the guides and ease into the kneecaps.','The thigh has thickness on both sides of the bone. Its outer edge starts beyond the hip joint.',pair('outer thigh to knee','M82 128Q70 237 122 455')),
    'Compare the gap between the upper ends of the guides with the gap between the knees. A wider stance would change this angle.'),
   adultView('Male · closer hip joints',front,'M200 96L200 504 @148,455,26,30 @252,455,26,30',
-   studyPart('thigh axes','Start the ~ closer together and aim for the same knee centers.','Moving the hips closer to the knees’ vertical lines makes the thighs look more upright.',pair('hip center to knee','M125 141L148 455')),
-   studyPart('outer thighs','Round the ~ out at the muscle and turn in quickly above the knees.','This man has thick thigh muscles. The guides can be close together even when the legs look powerful.',pair('outer thigh muscle to knee','M83 128Q41 274 122 455')),
+   studyPart('thigh axes','Start the ~ closer together and aim for the same knee centers.','Moving the hips closer to the knees’ vertical lines makes the thighs look more upright.',pair('hip center to knee','M138 141L148 455')),
+   studyPart('outer thighs','Round the ~ out at the muscle and turn in quickly above the knees.','The bone runs nearly straight down. A gentle curve gives the thigh enough room to narrow into the knee.',pair('outer thigh muscle to knee','M96 128Q75 249 122 455')),
    'Compare the straight bone guides with the curved outlines. Judge the joint spacing separately from muscle size.'))
  adultStudy(17,'Waist and weight distribution','See how extra volume changes an adult silhouette at the belly or hips.',
   adultView('Male · fuller middle',front,torso,
@@ -2525,13 +2528,13 @@ M337 160Q381 174 352 225L320 237|Right arm reaching forward
 M200 15a62 70 0 1 1 0 140a62 70 0 1 1 0 -140|Back of head
 M200 83a127 167 0 1 1 0 334a127 167 0 1 1 0 -334|Rib cage oval
 M200 111V424|Center line of chest
-M106 85L103 290L275 479|Left edge of bent arm
-M214 85L211 252L345 421|Right edge of bent arm
-M106 85L103 290|Left upper arm edge
-M214 85L211 252|Right upper arm edge
+M130 85Q125 175 136 284Q193 361 281 426|Left edge of bent arm
+M190 85Q195 168 179 253Q246 314 305 404|Right edge of bent arm
+M130 85Q125 175 136 284|Left upper arm edge
+M190 85Q195 168 179 253|Right upper arm edge
 M165 91L143 300|Upper arm axis
-M99 84L110 314L174 304|Elbow bend
-M211 86L205 241|Inside of upper arm
+M128 84L135 295L166 296|Elbow bend
+M185 86L180 241|Inside of upper arm
 M115 86L273 95L301 212L247 501L148 501L97 202Z|Hip to knee outline
 M44 135H356|Hip level
 M107 469H293|Knee level
@@ -2615,8 +2618,8 @@ M200 36a79 97 0 1 1 0 194a79 97 0 1 1 0 -194|Head oval
 M144 166Q99 30 242 43Q316 58 303 125L334 174L288 182L275 212L168 182|Head turned right
 M200 143a121 158 0 1 1 0 316a121 158 0 1 1 0 -316|Rib cage from behind
 M200 82a135 169 0 1 1 0 338a135 169 0 1 1 0 -338|Rib cage oval
-M329 240L374 222L378 257L341 282|Hand at wrist
-M350 395L380 438L356 465L320 433|Turned hand at wrist
+M330 246L374 222L386 249L340 276|Hand at wrist
+M345 401L383 439L362 461L325 427|Turned hand at wrist
 M43 418H367|Seat surface
 M59 552H341|Floor under child
 M39 552H368|Ground
@@ -2645,6 +2648,9 @@ M201 56V532|Panel divider
 M200 39a35 46 0 1 1 0 92a35 46 0 1 1 0 -92|Head oval
 M175 124L175 150|Left neck edge
 M225 124L225 150|Right neck edge
+M200 150L200 418|Torso center
+M161 389L164 532|Left thigh
+M239 389L236 532|Right thigh
 M200 150L200 476|Torso center
 M200 446L126 552|Left thigh
 M200 446L274 552|Right thigh
@@ -2662,9 +2668,9 @@ M200 89L200 359|Spine
 M104 112Q156 133 200 128Q244 133 296 112|Waistline
 M200 342L166 530|Left thigh
 M200 342L234 530|Right thigh
-M187 105a42 46 0 1 1 0 92a42 46 0 1 1 0 -92|Shoulder joint
+M187 129a20 22 0 1 1 0 44a20 22 0 1 1 0 -44|Shoulder joint
 M187 151L190 347L335 451|Upper arm to wrist
-M190 325a22 22 0 1 1 0 44a22 22 0 1 1 0 -44|Elbow joint
+M190 332a15 15 0 1 1 0 30a15 15 0 1 1 0 -30|Elbow joint
 M200 96L200 504|Body center
 M148 425a26 30 0 1 1 0 60a26 30 0 1 1 0 -60|Left knee
 M252 425a26 30 0 1 1 0 60a26 30 0 1 1 0 -60|Right knee
@@ -2865,12 +2871,12 @@ function teachingContext(i,s){
     paired('surface guide beneath shirt',second?'M84 184Q135 246 183 222':'M91 249Q137 284 186 251','M214 251Q263 284 309 249')
     break
    case 57:
-    add('Biceps above the elbow',second?'M157 100Q239 166 180 260Q108 221 157 100Z':'M165 91Q211 195 156 291Q125 163 165 91Z')
-    add('Elbow joint',oval(143,300,32,26))
+    add('Biceps above the elbow',second?'M160 100Q207 166 171 260Q137 211 160 100Z':'M165 91Q189 195 156 291Q143 163 165 91Z')
+    add('Elbow joint',oval(143,300,19,18))
     break
    case 58:
     include(56);include(57)
-    add('Elbow joint',oval(156,277,40,33))
+    add('Elbow joint',oval(156,277,20,19))
     break
    case 61:
     paired('hip joint',oval(73,234,19,18),oval(327,234,19,18))
@@ -2962,9 +2968,9 @@ function teachingContext(i,s){
   add('Head above jaw','M105 80Q177 7 268 67L302 124')
   add('Center of throat','M187 225Q197 324 215 412')
  }
- if(i>=56&&i<=59&&body.includes('M106 85L103 290')){
-  add('Shoulder joint',oval(160,82,51,41))
-  add('Elbow joint',oval(157,269,40,34))
+ if(i>=56&&i<=59&&body.includes('M130 85Q125 175 136 284')){
+  add('Shoulder joint',oval(160,82,28,26))
+  add('Elbow joint',oval(157,269,18,17))
   add('Upper arm bone','M160 82L157 269')
  }
  if(i>=60&&i<=63&&body.includes('M115 86L273')){
@@ -3081,11 +3087,11 @@ function teachingContext(i,s){
    }
    case 48:add('Center line of chest',second?'M242 107Q296 265 233 423':'M158 107Q104 265 167 423');break
    case 57:
-    add('Shoulder joint',oval(165,91,45,38))
-    paired('forearm edge',second?'M104 326Q304 333 326 205':'M99 303Q87 349 132 498',second?'M170 275L308 183':'M180 294L168 498')
+    add('Shoulder joint',oval(165,91,27,26))
+    paired('forearm edge',second?'M125 318Q228 344 326 205':'M125 303Q112 349 136 488',second?'M162 290Q229 283 308 183':'M162 297Q180 352 159 488')
     break
    case 58:
-    add('Shoulder joint',oval(156,86,54,45))
+    add('Shoulder joint',oval(156,86,27,26))
     add('Upper arm bone','M156 86L156 277')
     break
    case 60:
@@ -3190,25 +3196,31 @@ function teachingContext(i,s){
  }
  if(i===259){
   const wide=label.startsWith('Female')
-  const x=wide?170:175
+  const x=wide?180:183
   add('Back of head',oval(200,55,34,42))
-  mirror('neck and shoulder', 'M176 84L175 103Q136 119 72 122Q53 128 54 179')
-  add('Back of rib cage',oval(200,199,92,114))
-  mirror('shoulder blade ridge','M72 122L160 155')
-  mirror('shoulder blade tip','M160 155L156 234L92 142')
-  add('Upper back muscle','M175 94L72 122L200 271L328 122L225 94')
-  mirror('broad back muscle','M95 164Q101 271 161 337')
+  mirror('neck and shoulder', 'M180 89L180 108Q152 120 128 124Q105 131 107 184')
+  add('Back of rib cage',oval(200,206,60,100))
+  mirror('shoulder blade ridge','M128 124L175 156')
+  mirror('shoulder blade tip','M175 156L170 216L137 138')
+  add('Upper back muscle','M180 100L128 124L200 259L272 124L220 100')
+  mirror('broad back muscle','M137 164Q140 271 174 337')
   mirror('edge of spine groove','M189 185Q192 305 182 353')
-  mirror('waist',wide?'M95 164Q135 280 85 348':'M95 164Q141 280 113 338')
+  mirror('waist',wide?'M137 164Q163 280 132 348':'M137 164Q164 280 144 344')
   paired('back dimple',oval(x,365,4,4),oval(400-x,365,4,4))
   add('Sacrum · triangle at base of spine',`M${x} 365L200 422L${400-x} 365Z`)
-  const joint=wide?131:149
+  const joint=wide?156:165
   paired('hip joint',oval(joint,421,13,13),oval(400-joint,421,13,13))
   mirror('thigh bone',`M${joint} 421L${joint+14} 552`)
-  mirror('fold under buttock',wide?'M104 470Q156 496 200 464':'M121 470Q157 490 200 464')
-  mirror('inner thigh','M200 464L193 552')
+  mirror('fold under buttock',wide?'M134 458Q169 477 200 454':'M149 458Q173 472 200 454')
+  mirror('inner thigh','M200 454L195 552')
  }
- if(i===255||i===262){
+ if(i===255){
+  add('Rib cage',oval(200,242,56,75))
+  mirror('collarbone','M139 182L200 194')
+  add('Breastbone','M200 194L200 260')
+  add('Pelvic bowl','M145 348Q200 363 255 348L246 393L200 414L154 393Z')
+ }
+ if(i===262){
   add('Rib cage',oval(200,255,80,93))
   mirror('collarbone','M104 189L200 202')
   add('Breastbone','M200 202L200 278')
@@ -3231,14 +3243,14 @@ function teachingContext(i,s){
   add('Pelvis in profile',shirt?'M113 408L224 432L246 487L133 516Z':'M126 420L229 445L242 501L122 532Z')
  }
  if(i===260){
-  add('Collarbone','M45 116L177 128')
-  add('Side of rib cage','M80 147Q143 230 89 361')
-  add('Armpit fold','M62 182Q115 192 150 239')
-  add('Wrist',oval(335,451,14,18))
-  paired('forearm edge','M169 346Q177 406 324 466','M211 348Q262 366 344 436')
+  add('Collarbone','M45 116L170 132')
+  add('Side of rib cage','M79 147Q164 214 103 361')
+  add('Armpit fold','M67 172Q136 183 165 214')
+  add('Wrist',oval(335,451,11,11))
+  paired('forearm edge','M175 352Q202 396 328 460','M205 339Q245 357 342 442')
  }
  if(i===261){
-  const x=label.startsWith('Female')?91:125
+  const x=label.startsWith('Female')?121:138
   add('Pelvic bowl',`M${x-22} 102Q200 140 ${422-x} 102L${400-x} 167L200 207L${x} 167Z`)
   paired('hip joint',oval(x,141,16,16),oval(400-x,141,16,16))
   mirror('inner thigh','M200 207Q202 302 174 455')
@@ -3994,9 +4006,9 @@ const studyLinks=`
 53 slim channel:201,271|muscle columns:1-2
 54 curved top edges:1-2
 55 two back dimples:1|low middle point:200,505
-56 rounded belly:1|elbow:180,260
-57 back:1|elbow:111,277
-58 thumb side:259,343|bridge:1
+56 rounded belly:1|elbow:157,269
+57 back:1|elbow:137,277
+58 thumb side:247,331|bridge:1
 59 two guide lines:1-2
 60 pelvis:190,144|bony bump:264,182|knee:203,459
 61 fan:1|outside hip bump:264,182
@@ -4213,10 +4225,10 @@ const comparisonPoints=`
 53 groove:200,282
 54 crest:140,435/259,401|belt:199,482/197,478
 55 middle point:168,505/206,503|top edge:170,450/207,446
-56 belly:147,188/148,219
-57 elbow:99,303/104,326
+56 belly:168,188/163,219
+57 elbow:125,303/125,318
 58 wrist:251,110/259,428
-59 thumb:338,416/288,467
+59 thumb:303,405/282,424
 60 knees:146,468|hip sockets:85,151/139,151
 61 planted leg:100,353/300,353|hip bump:73,234/327,234
 62 outside hip:297,104/154,109|inner knee:78,409/263,423

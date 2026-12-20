@@ -15,6 +15,33 @@ try{
   const seen=new Set(),reasons=new Map()
   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
   const checkedPaths=new Set()
+  // Style targets for the comparison studies, measured on the actual curves.
+  const sample=d=>{
+   path.setAttribute('d',d)
+   const length=path.getTotalLength()
+   return Array.from({length:201},(_,k)=>path.getPointAtLength(length*k/200))
+  }
+  for(const view of course[260].views){
+   const [,back,front]=view.paths
+   const elbow=sample(view.base[1]).find(p=>p.y>=347)
+   const length=elbow.y-sample(view.base[1])[0].y
+   for(const y of [210,240,270]){
+    const width=(sample(front).find(p=>p.y>=y).x-sample(back).find(p=>p.y>=y).x)/length
+    if(width<.18||width>.34)failed.push([view.label,'arm width',y,width])
+   }
+   const whole=sets[260].find(t=>t[2].label===view.label)[2]
+   for(const [k,d] of [back,front].entries()){
+    const edge=whole.context.find(([name])=>name===(k?'Right':'Left')+' forearm edge')[1]
+    const end=sample(d).at(-1),start=sample(edge)[0]
+    if(Math.hypot(end.x-start.x,end.y-start.y)>1)failed.push([view.label,'elbow gap'])
+   }
+  }
+  for(const view of course[255].views){
+   const width=d=>sample(d).map(p=>p.x)
+   const head=width(view.base[0])
+   const span=(Math.max(...width(view.paths[1]))-Math.min(...width(view.paths[0])))/(Math.max(...head)-Math.min(...head))
+   if(span<2.2||span>3.15)failed.push([view.label,'shoulder span',span])
+  }
   for(id=0;id<course.length;id++){
    c=course[id];tasks=sets[id]
    const previous=new Map()
