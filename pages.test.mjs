@@ -11,6 +11,7 @@ try{
   await page.goto('https://bryanling1.github.io/figure-drawing/')
   await page.getByText('Ready offline',{exact:true}).waitFor()
   await page.locator('a[href="music.html"]').tap()
+  await page.waitForSelector('#search')
   assert.equal(await page.locator('details .item').count(),357)
   await page.locator('[data-c="lesson:0-0"]').first().tap()
   await page.locator('#play').tap()
