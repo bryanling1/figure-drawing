@@ -79,7 +79,7 @@ try{
  page=await context.newPage()
  await page.goto(url)
  await ready()
- assert.equal(await page.locator('.item').count(),268)
+ assert.equal(await page.locator('.item').count(),319)
  assert(await page.evaluate(()=>by('underlay').naturalWidth>0))
  await page.locator('.hero button').first().click()
  assert.equal(await page.evaluate(()=>lines.length),1)

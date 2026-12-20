@@ -291,6 +291,8 @@ dialog .themeRow{display:flex;justify-content:space-between;align-items:center;f
 .notes .priorWord{display:inline;min-height:0;min-width:0;padding:0 2px;font:inherit;font-weight:600;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;background:#8994ae1f;border-radius:4px}
 #recallList,.referenceLabels{color:var(--blue);font-size:14px}
 #recallList{padding:0;min-height:38px;margin-bottom:-6px}
+#memoryHint{color:var(--blue);background:var(--soft,#e8efff);padding:5px 12px;margin:4px 12px 0 0;min-height:40px;font-size:14px}
+.dark #memoryHint{background:#232f49;color:#bcd1ff}
 #brief:has(#recallList:not([hidden])){max-height:64%;overflow:auto;overscroll-behavior:contain}
 .recallList ol{padding-left:24px;line-height:1.65}
 .recallList p{margin:10px 0 16px}

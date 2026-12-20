@@ -792,7 +792,7 @@ const order=units.flatMap(([,group])=>group)
 // Append project IDs so existing lessons, saved drafts and grades keep their keys.
 const projectStart=course.length
 const chapterOf=i=>course[i]?.chapter??(i>=projectStart?i-projectStart:Math.floor(i/4))
-const chapterIds=j=>[4*j,4*j+1,4*j+2,4*j+3,...course.flatMap((l,i)=>l.chapter===j?[i]:[]),projectStart+j]
+const chapterIds=j=>[4*j,4*j+1,4*j+2,4*j+3,...course.flatMap((l,i)=>l.chapter===j&&!l.cumulative?[i]:[]),projectStart+j,reviewStart+j]
 
 function dueStudies(now=Date.now()){
  const day=86400000
@@ -816,8 +816,8 @@ function nextDaily(){
  render()
  by('progress').textContent='Daily recall · '+(daily.length+1)+' left'
 }
-const numberOf=i=>course[i]?.chapter!=null?numberOf(chapterOf(i)*4+3)+'B':i>=projectStart?pad(order.indexOf(chapterOf(i)))+'★':pad(order.indexOf(chapterOf(i))*4+i%4)
-const lessonLabel=i=>i>=projectStart&&course[i].chapter==null?'Chapter '+pad(order.indexOf(chapterOf(i)))+' project':'Lesson '+numberOf(i)
+const numberOf=i=>course[i]?.cumulative?'↻':course[i]?.chapter!=null?numberOf(chapterOf(i)*4+3)+'B':i>=projectStart?pad(order.indexOf(chapterOf(i)))+'★':pad(order.indexOf(chapterOf(i))*4+i%4)
+const lessonLabel=i=>course[i].cumulative?'Chapter '+pad(order.indexOf(chapterOf(i)))+' review':i>=projectStart&&course[i].chapter==null?'Chapter '+pad(order.indexOf(chapterOf(i)))+' project':'Lesson '+numberOf(i)
 const diagnosis=[
  'Cover the head. Can you tell which way it turns from the neck alone? If both straps look equally strong, soften the one farther from the surface.',
  'Compare the shoulder tip with the bottom corner of the blade. When the tip lifts overhead, the lower corner swings away from the spine.',
@@ -2442,7 +2442,6 @@ const skull='M276 115C176 35 45 130 100 292L132 362 M132 362L165 426L277 457Q317
    studyPart('shirt front','Let the ~ fall from the farthest point. Aim a small fold back toward the waist.','A loose shirt hangs across the space below the breast. A tight shirt would return toward the ribs sooner.',[['Fabric over bust to hem','M225 156Q305 226 300 285L292 488'],['Fold drawn toward waist','M293 451L260 430']]),
    'Compare the larger air gap below the chest with the first shirt. The same cut hangs differently on each body.'))
 }
-const sequence=order.flatMap(chapterIds)
 const sets=course.map(makeTasks)
 // Construction lines are identified by their exact paths. Completed strokes from
 // previous steps inherit their names. Extra context never enters drawing or grading.
@@ -3307,6 +3306,72 @@ function prepareLineKeys(){
 }
 prepareLineKeys()
 
+// Reuse the finished guide layers without adding the assessed strokes to them.
+// Append IDs in storage order, but select material in syllabus order.
+const reviewStart=course.length
+const turns=[
+ ['Front view','Wide stance','Face forward. Stack an oval head, a broad chest and a short hip box. Spread both legs. Let the arms hang out to the sides.',
+  [oval(200,72,34,43),'M103 140L297 140L255 297L145 297Z','M145 317L255 317L274 377L126 377Z','M156 377L87 550','M244 377L313 550','M103 140L49 311','M297 140L351 311']],
+ ['Back view','Reaching overhead','Draw the head from behind. Tilt the chest up on the right. Mark the spine, add level hips and two straight legs. Raise the arm on the right and leave the other down.',
+  [oval(190,75,34,44),'M106 173L283 124L255 273L148 303Z','M146 316L256 316L273 375L129 375Z','M157 375L148 550','M245 375L254 550','M106 173L62 333','M283 124L349 32','M190 119Q213 198 200 288']],
+ ['Side view','Long step','Face right. Put the head ahead of a narrow, leaning chest. Add a small hip box. Step right with a bent leg. Stretch the other leg back and swing the arms apart.',
+  [oval(249,83,33,42),'M178 134L270 151L208 298L117 279Z','M117 295L211 315L198 371L106 352Z','M181 367L292 410L265 549','M128 357L41 544','M217 159L119 215L71 165','M235 163L281 238L358 196','M279 75L294 91L279 96']],
+ ['Three-quarter view','Turning right','Turn the head right. Show a wide front and a narrow right side on the chest. Shift the hip box left. Keep one leg straight and step right with the other. Reach to the right.',
+  [oval(228,80,37,45),'M117 145L246 168L225 300L105 279Z','M111 299L245 319L231 375L105 358Z','M132 362L128 548','M213 373L286 437L321 529','M117 145L65 311','M282 145L372 234','M246 168L288 137L264 275L225 300','M240 38Q266 80 240 122']]
+]
+// In a mixed review there may be no preceding picture to compare against.
+const recallDirections={
+ '1/Toward you':'Draw an oval head with a curved center line above a chest box. Show a narrow side of the box. Point the arm toward you with a large oval for the wrist and two short edges running back to the shoulder.',
+ '3/Three-quarter turn':'Draw the head above an egg-shaped rib cage. Bow the chest line right. Show a narrow side on the hip box. Add both arms and legs, bringing one knee forward.',
+ '3/Side stride':'Draw a small head above an egg-shaped rib cage. Mark its front edge on the right. Add a narrow hip box. Swing the near arm back as the near leg steps forward. Reverse the far arm and leg.',
+ '12/At rest':'Below the collarbones, draw the two upper breast curves. Leave a gap over the breastbone. Add the two lower folds and a short curved guide across each breast.',
+ '12/One arm raised':'Draw both upper breast curves and the raised arm on the right. Add the lower folds and one curved guide across each breast. Lift the curves on the right toward the armpit.',
+ '42/Low right lamp':'Curve the shadow edge and dark band around the upper left of the ball. Put the bright spot low on the right and a thin strip of reflected light on the opposite side.',
+ '50/Payoff':'Draw a courier in a hat on the right with one empty hand hanging down. On the left, draw the receiver looking down at a rectangular parcel held in both hands.'
+}
+function memorySet(pos){
+ const list=[]
+ function add(source,label,viewpoint,text,paths,strokeNames,model={}){
+  const info={source,label,viewpoint,text,paths,strokeNames,base:model.base||[],guides:model.guides||[],context:model.context||[],
+   heading:'Memory',teach:false,delayed:true}
+  list.push([label,text,info,paths,'memory'])
+ }
+ const covered=order.slice(0,pos+1)
+ // Space the second pose away from the first. Rotate longer pose sequences
+ // on later visits, keeping the same prompts on reload and retry.
+ const groups=covered.map((j,k)=>{
+  const views=sets[projectStart+j].filter(t=>t[2].teach&&t[2].parts).map(t=>t[2])
+  return Array.from({length:k===pos?views.length:2},(_,r)=>views[(pos-k+r)%views.length])
+ })
+ for(let round=0;round<Math.max(...groups.map(g=>g.length));round++){
+  groups.forEach((group,k)=>{
+   const v=group[round],j=covered[k]
+   if(!v)return
+   const title=chapters[j]+(v.label===v.viewpoint?'':' · '+v.label)
+   add(j,title,v.viewpoint,recallDirections[j+'/'+v.label]||v.parts.map(p=>p.text).join(' '),v.paths,v.strokeNames,v)
+  })
+ }
+ // Fill viewpoint gaps even before the first anatomy chapter. Each box is
+ // split into opposite edges, matching the construction lessons.
+ turns.forEach(([view,label,prompt,raw],index)=>{
+  if(index!==pos%4&&list.some(t=>t[2].viewpoint===view))return
+  const paths=raw.flatMap(pairedEdges)
+  const names=['Head',...['chest','hips'].flatMap(part=>['Top','Bottom','Left','Right'].map(edge=>edge+' of '+part)),
+   index===2?'Forward leg':'Left leg',index===2?'Trailing leg':'Right leg','Arm on left','Arm on right',
+   ...[[],['Spine'],['Nose in profile'],['Side of chest','Face center']][index]]
+  add(null,label,view,prompt,paths,names)
+ })
+ return list
+}
+for(let chapter=0;chapter<chapters.length;chapter++){
+ const pos=order.indexOf(chapter),list=memorySet(pos),last=list.at(-1)[2]
+ const name='Memory review · '+(pos?'Chapters 1–'+(pos+1):'Chapter 1')
+ course.push({chapter,cumulative:true,name,why:list.length+' drawings from memory. Try each pose before opening the hint. Resume anytime.',steps:[last],base:last.base,viewpoint:last.viewpoint})
+ applications.push(list.map(t=>t[2]))
+ sets.push(list)
+}
+const sequence=order.flatMap(chapterIds)
+
 function studyUnderlay(s,base){
  if(!s)return art(base,'#758194',2.8)
  return '<g class="priorLines">'+art(s.context.map(x=>x[1]),'#8290a6',2.2)+'</g><g class="givenLines">'+art(s.guides.map(x=>x[1]),'#758194',2.8)+'</g>'
@@ -3681,7 +3746,7 @@ function home(){
  order.map((j,pos)=>`<details data-chapter="${j}" ${chapterOf(n)===j?'open':''}><summary><svg viewBox="0 0 400 600">${art(thumbs[j]||[...course[j*4+3].base,...pathsOf(course[j*4+3])],'#3655b0',14)}</svg><div><div class="tag">Chapter ${pad(pos)}</div>${chapters[j]}</div><small>${chapterIds(j).filter(isDone).length} / ${chapterIds(j).length}</small>${icon('chevron-down')}</summary>`+
  chapterIds(j).map(i=>{
   const l=course[i],s=data.lessons[i]
-  const status=isDone(i)?'Complete':s?new Set(s.history.map(a=>a.i)).size+' / '+sets[i].length:i===n?'Up next':''
+  const status=isDone(i)?'Complete':s?new Set(s.history.map(a=>a.i)).size+' / '+sets[i].length:l.cumulative?sets[i].length+' drawings':i===n?'Up next':''
   return `<button class="item ${i===n?'current':''}" data-id="${i}"><span>${l.views&&l.chapter==null?"★":numberOf(i)}</span>${l.views&&l.chapter==null?"Chapter project · ":""}${l.name}<small>${status}</small>${icon(isDone(i)?'circle-check':'chevron-right')}</button>`
  }).join('')+'</details>').join('')
  deviceMenu()
@@ -3772,8 +3837,9 @@ by('sections').onclick=()=>{
 }
 function openLesson(i,restart=false){
  id=data.last=i;c=course[i];tasks=sets[i]
- state=data.lessons[i]??={index:0,phase:'teach',history:[],queue:[]}
- if(restart){Object.assign(state,{index:0,phase:'teach',queue:[],draft:null,parked:{},review:false})}
+ const phase=tasks[0][2].teach?'teach':'draw'
+ state=data.lessons[i]??={index:0,phase,history:[],queue:[]}
+ if(restart){Object.assign(state,{index:0,phase,queue:[],draft:null,parked:{},review:false})}
  review=!!state.review
  by('home').hidden=true;by('studio').hidden=false
  if(state.phase==='done')return overview()
@@ -4751,13 +4817,14 @@ function render(){
 }
 function reference(){
  const ref=by('ref')
+ by('memoryHint').hidden=!c.cumulative||graded
  ref.hidden=task[4]==='memory'&&!graded
  ref.innerHTML=ref.hidden?'':picture(task[3],task[2].base)+icon('expand')
  const count=ref.querySelectorAll('.ink path').length
  if(count)ref.insertAdjacentHTML('beforeend','<span class="strokeCount">'+count+(count===1?' stroke':' strokes')+'</span>')
 }
-by('ref').onclick=()=>{
- popup('','<div class="viewLabel">'+task[2].viewpoint+'</div>'+by('ref').firstElementChild.outerHTML,[['Close']])
+by('memoryHint').onclick=by('ref').onclick=()=>{
+ popup('','<div class="viewLabel">'+task[2].viewpoint+'</div>'+picture(task[3],task[2].base),[['Close']])
  strokeControls(modal)
  const key=document.createElement('button')
  key.textContent='Line labels'
