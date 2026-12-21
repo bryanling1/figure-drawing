@@ -16,7 +16,24 @@ const audit=await p.evaluate(()=>{
  const {chapters,make,review,sequence}=MusicCourse
  const bad=[]
  for(const [j,ch] of chapters.entries()){
-  if(ch.lessons.length!==6||review(j).length!==j+1||review(j).some((l,k)=>l.j!==k))bad.push(ch.title)
+  if(ch.lessons.length!==6||ch.lessons.some(l=>!review(j).some(t=>t.j===j&&t.k===l.k))||chapters.slice(0,j).some((_,k)=>!review(j).some(t=>t.j===k)))bad.push(ch.title)
+  let build,p
+  for(const [k,l] of review(j).entries()){
+   if(build!==l.build){build=l.build;p=MusicCourse.startBuild(j,l)}
+   const a=p.patterns[l.pattern]
+   if(l.kind==='notes'){
+    if(l.target.some(n=>n.s+n.d>16*(p.bars||1)))bad.push(l.name)
+    a[l.i]=l.target
+   }
+   if(l.kind==='song')p.seq=l.target
+   if(l.kind==='tempo')p.bpm=l.target
+   if(l.kind==='fx'){
+    if(!a[l.i].length||p.tracks[l.i].fx[l.param]===l.target)bad.push(l.name)
+    p.tracks[l.i].fx[l.param]=l.target
+   }
+   MusicCourse.syncBuild(p,j,l,k)
+   if(!a.flat().length||l.kind!=='song'&&!p.seq.includes(l.pattern))bad.push(l.name)
+  }
   for(const l of ch.lessons){
    const e=make(l),{p,target,param,i,kind}=e
    if(!l.why||!l.name||!ch.fl||!ch.brief||!p.tracks[i])bad.push(l.name)
@@ -26,14 +43,14 @@ const audit=await p.evaluate(()=>{
    }
    if(kind==='notes')p.patterns[0][i]=target
    for(const pattern of p.patterns)for(const line of pattern)for(const n of line){
-    if(n.s<0||n.s+n.d>16||!(n.p>=24&&n.p<=84)||!n.v||line.some(m=>m!==n&&m.p===n.p&&m.s<n.s+n.d&&m.s+m.d>n.s))bad.push([l.code,n])
+    if(n.s<0||n.s+n.d>16*(p.bars||1)||!(n.p>=24&&n.p<=84)||!n.v||line.some(m=>m!==n&&m.p===n.p&&m.s<n.s+n.d&&m.s+m.d>n.s))bad.push([l.code,n])
    }
   }
  }
  return {count:sequence.length,bad}
 })
 console.log(audit)
-assert.equal(audit.count,357);assert.deepEqual(audit.bad,[])
+assert.equal(audit.count,459);assert.deepEqual(audit.bad,[])
 await tap('lesson:0-0')
 await tap('play');await p.locator('#cursor').waitFor()
 await tap('play')
@@ -80,10 +97,19 @@ await p.reload()
 await tap('lesson:0-0');await tap('check');await tap('stage')
 await tap('close')
 assert.equal(await p.evaluate(()=>JSON.parse(localStorage.productionV1).done['0-0'].score),100)
+await tap('lesson:0-c1')
+assert.equal(await p.locator('.note').count(),0)
+await p.selectOption('#duration','4');await note(60,0)
+await advanceReview()
+assert.equal(await p.locator('.note').count(),0)
+await tap('earlier');assert.equal(await p.locator('.movable').count(),1)
+await tap('later')
+for(const s of [0,4,8,12])await note(60,s)
+await advanceReview();await tap('close')
 await tap('lesson:0-r');await tap('hint');await tap('hint');await tap('exit')
 await p.evaluate(()=>document.querySelector('[data-c="lesson:1-r"]').click())
 assert(await cmd('later').isDisabled())
-for(const [s,pitch] of [[0,60],[4,64],[8,67],[12,64]])await note(pitch,s)
+for(const [s,pitch] of [[0,60],[4,62],[8,64],[12,65]])await note(pitch,s)
 await tap('check');await tap('later')
 assert.equal(await p.inputValue('#sections'),'1')
 await tap('step:0:0')
@@ -93,12 +119,47 @@ await tap('later')
 assert.equal(await p.evaluate(()=>JSON.parse(localStorage.productionV1).runs['1-r'].scores.length),1)
 assert.equal(await p.evaluate(()=>JSON.parse(localStorage.productionV1).runs['1-r'].project.patterns[0][0].length),1)
 for(const s of [4,8,12])await tap('step:0:'+s)
-await tap('check');await tap('stage');await tap('close')
-assert.deepEqual(await p.evaluate(()=>{const tracks=JSON.parse(localStorage.productionV1).mixes['1-r'].patterns[0];return [tracks[0].length,tracks[4].length]}),[4,4])
+async function advanceReview(){
+ await tap('check')
+ assert.match(await p.locator('#feedback').innerText(),/100%/)
+ await tap('stage')
+}
+await advanceReview()
+for(const [i,hits] of [[1,[4,12]],[2,[2,6,10,14]]]){
+ for(const s of hits)await tap('step:'+i+':'+s)
+ await advanceReview()
+}
+for(const [s,pitch,d] of [[0,67,4],[8,64,2],[10,62,2],[12,60,4]]){
+ await p.selectOption('#duration',String(d));await note(pitch,s)
+}
+await advanceReview()
+for(const [i,hits] of [[0,[0,6,8,14]],[1,[8]],[2,[0,2,4,6,8,10,12,14]]]){
+ for(const s of hits)await tap('step:'+i+':'+s)
+ await advanceReview()
+}
+await p.fill('#tempo','132');await p.locator('#tempo').blur()
+await advanceReview();await tap('close')
+assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.productionV1).mixes['1-r'].patterns.slice(0,2).map(a=>a.slice(0,5).map(t=>t.length))),[[4,2,4,0,4],[4,1,8,0,4]])
 console.log('Touch build, hidden recall, grading, review and resume passed')
 await tap('free')
 await note(60,0);await drag('right',4)
 assert.equal(await p.inputValue('#duration'),'6')
+await p.evaluate(()=>{
+ const original=Sound.preview
+ window.snaps=[]
+ Sound.preview=(p,i,n)=>{snaps.push([n.s,n.p]);original(p,i,n)}
+})
+const box=await p.locator('.movable').boundingBox()
+const stepWidth=(await p.locator('#lanes').boundingBox()).width/16
+const finger=(type,dx=0,dy=0)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:box.x+box.width/2+dx*stepWidth,y:box.y+box.height/2-dy*29}]})
+await finger('touchStart')
+for(let i=1;i<=3;i++){await finger('touchMove',i);await p.waitForTimeout(50)}
+await finger('touchMove',3,1);await p.waitForTimeout(100);await finger('touchEnd')
+await p.waitForFunction(()=>JSON.parse(localStorage.productionV1).saved.project.patterns[0][4][0].p===61)
+assert.deepEqual(await p.evaluate(()=>snaps),[[0,60],[1,60],[2,60],[3,60],[3,61]])
+const currentKeys=()=>p.evaluate(()=>JSON.parse(localStorage.productionV1).saved.project.patterns[0][4])
+await tap('undo')
+assert.deepEqual(await currentKeys(),[{p:60,s:0,d:6,v:90}])
 await note(64,4)
 const saved=()=>p.evaluate(()=>JSON.parse(localStorage.productionV1).saved.project.patterns[0][4].map(n=>[n.s,n.d]))
 assert.deepEqual(await saved(),[[0,6],[4,6]])
@@ -156,13 +217,32 @@ const unchanged=await p.evaluate(async()=>{
 })
 assert.deepEqual(unchanged,[])
 console.log('All mixer and synthesis drills change rendered audio')
-for(let i=0;i<5;i++){
- await tap('songbook');await tap('study:'+i);await tap('close')
- await tap('play');await p.waitForTimeout(160);await tap('exit')
-}
+assert.equal(await cmd('songbook').count(),0)
 assert.equal(await p.evaluate(()=>JSON.parse(localStorage.productionV1).saved.project.seq.join()),'0,4')
 await p.setViewportSize({width:768,height:1024})
 await tap('free')
+await p.selectOption('#bars','4')
+await tap('pan:1')
+assert(await p.evaluate(()=>document.querySelector('#surface').scrollLeft>0))
+assert.equal(await p.locator('.ruler span').count(),64)
+await p.evaluate(()=>{document.querySelector('#surface').scrollLeft=9999})
+const late=await p.locator('[data-pitch="60"]').boundingBox()
+await p.touchscreen.tap(late.x+60.5*late.width/64,late.y+12)
+assert(await p.evaluate(()=>JSON.parse(localStorage.productionV1).saved.project.patterns.flat(2).some(n=>n.s===60)))
+await p.selectOption('#bars','1')
+assert.equal(await p.inputValue('#bars'),'4')
+await tap('play')
+await p.waitForFunction(()=>document.querySelector('#cursor').style.left.replace('%','')>27,{},{timeout:6000})
+await tap('play')
+await tap('export');await tap('wav')
+const wav=p.locator('a[download$=".wav"]')
+await wav.waitFor({timeout:12000})
+assert(await wav.evaluate(async a=>{
+ const {project,song}=JSON.parse(localStorage.productionV1).saved
+ const data=await (await fetch(a.href)).arrayBuffer()
+ return data.byteLength===44+4*Math.ceil(44100*((song?project.seq.length:1)*4*240/project.bpm+4))
+}))
+await tap('close')
 assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
 await tap('exit')
 await p.locator('a[href="./"]').tap()

@@ -1,11 +1,12 @@
 (()=>{
 'use strict'
 const $=id=>document.getElementById(id),S=Sound,{chapters,sequence,review,make}=MusicCourse
+const plan=l=>l.tasks||review(l.j)
 const copy=object=>JSON.parse(JSON.stringify(object)),letter=i=>String.fromCharCode(65+i)
 const db=JSON.parse(localStorage.productionV1||'null')||{done:{},runs:{},stats:{},saved:null,last:null}
 // Old drill snapshots have no common clock, pattern or instrument map.
 // Keep them in the device backup instead of merging incompatible parts.
-for(const [id,r] of Object.entries(db.runs))if(id.endsWith('-r')&&!r.arrangement){
+for(const [id,r] of Object.entries(db.runs))if(id.endsWith('-r')&&!r.builds){
  (db.legacyDrills??={})[id]=r
  delete db.runs[id]
 }
@@ -13,41 +14,6 @@ const btn=(cmd,label,cls='',attr='')=>'<button data-c="'+cmd+'" class="'+cls+'" 
 const opt=(v,name,active)=>'<option value="'+v+'" '+(v===active?'selected':'')+'>'+name+'</option>'
 const choice=(id,items,current,label)=>'<select id="'+id+'" aria-label="'+label+'">'+items.map((v,i)=>opt(i,v,current)).join('')+'</select>'
 const active=x=>x?'active':''
-// Only the named structural feature is borrowed. All accompaniments are
-// practice arrangements, with no artist recordings or vocal melodies.
-const studies=[
- ['Queen','We Will Rock You',82,0,null,'Rhythm · two foot stomps followed by a clap. Count 1, and, 2. The second half repeats it. Kick and snare stand in for feet and hands.','Open Channel Rack. Add a quiet hat on the last step of pattern B. Does the next first beat feel closer?','https://learningmusic.ableton.com/make-beats/we-will-rock-you.html'],
- ['Ben E. King','Stand by Me',112,4,[[57,61,64],[54,57,61],[50,54,57],[52,56,59]],'Harmony · A, F♯ minor, D, E. Hear the move from major to its relative minor. Both chords contain A and C♯. The study reduces each change to one bar.','Change the bass in B to A. Listen for how little movement you need to suggest a new chord.','https://guitartuna.com/chords/stand-by-me-ben-e-king-easy-guitar-chords-60fa8757d87f149fe408c47e'],
- ['Daft Punk','Get Lucky',116,6,[[59,62,66],[62,66,69],[54,57,61],[52,56,59]],'Harmony · B minor, D, F♯ minor, E. Hear how the repeating progression stays interesting with short guitar attacks between beats. The rhythm here is new.','In Mixer solo Guitar. Shorten the hits or move one onto a beat. Compare the energy with the bass back in.','https://spytunes.com/get-lucky-chords/'],
- ['BTS','Dynamite',114,4,[[61,64,68],[54,57,61,64],[59,63,66],[52,56,59]],'Opening harmony · C♯ minor, F♯ minor 7, B, E. Hear the last two chords as tension and release. These are simplified voicings over a new beat.','Select pattern B. Erase E5 from the four-note chord. Listen for the change from a seventh to a triad.','https://www.guitartabsexplorer.com/bts/dynamite-chords'],
- ['BLACKPINK','Shut Down',108,5,null,'Technique · the record pairs a classical violin source with a spare beat. This exercise uses a new high-register motif to explore that contrast.','Mute Lead, then bring it back. Write a different three-note answer over the second bar. Keep the empty beats.','https://www.classicfm.com/discover-music/k-pop-songs-based-on-classical-music/']
-]
-function studyProject(index){
- const p=S.project(),[,,bpm,instrument,chords]=studies[index]
- p.bpm=bpm
- p.patterns.forEach((a,j)=>{
-  const n=(i,s,p=60,d=1,v=90)=>a[i].push({s,p,d,v})
-  if(index===0){for(const k of [0,2,8,10])n(0,k);n(1,4);n(1,12);return}
-  if(!chords){
-   n(0,0);n(0,10);n(1,8);n(3,0,35,6)
-   ;[71,66,71,j%2?69:62].forEach((pitch,i)=>n(5,2*i,pitch,1))
-   return
-  }
-  const chord=chords[j]
-  for(const key of chord)for(const s of (index===2?[2,6,10,14]:[0,8]))n(instrument,s,key,index===2?1:6,70)
-  for(const s of [0,8])n(3,s,chord[0]-12,5)
-  for(const s of [0,4,8,12]){if(s%8===0)n(0,s);else n(1,s);n(2,s+2,60,1,50)}
- })
- return p
-}
-let study=null
-function songbook(){
- dialog('Song studies','<p>Each exercise isolates a rhythm, chord loop or production idea. The instruments, tempos and voicings are practice versions. Your edits stay separate from Free studio.</p>'+studies.map(([artist,name],i)=>btn('study:'+i,artist+' · '+name+' ↗','item')).join(''))
-}
-function studyGuide(){
- const [artist,name,,,,idea,tryIt,source]=studies[study]
- dialog(artist+' · '+name,'<p>'+idea+'</p><h3>Change one thing</h3><p>'+tryIt+'</p><p>Song plays all four bars. Switch to Pattern to hear one bar. Use Study to reopen these notes.</p><a target="_blank" rel="noopener" href="'+source+'">Reference ↗</a>'+btn('restoreStudy','Restore original study'))
-}
 let item,lesson,exercise,run,project,pattern=0,channel=4,tab='Roll',panel='Mixer',tool='Draw',length=2,velocity=90,loop=false,song=false,playing=false,selected=new Set(),undos=[],hint=false,result=null,free=false,storedScroll=0
 const groups=['The first beat','Harmony and hooks','Sound and instruments','Samples and structure','Genre studies','Vocals and mixing','Finish a song']
 const starts=[0,4,12,19,25,31,40]
@@ -56,10 +22,9 @@ function persist(){
  try{localStorage.productionV1=JSON.stringify(db)}catch{$('feedback').textContent='Storage full. Export your work before leaving.'}
 }
 function save(){
- if(study!==null)(db.studies??={})[study]={project,pattern,channel,song}
- else if(free)db.saved={project,pattern,channel,song}
+ if(free)db.saved={project,pattern,channel,song}
  else if(item){
-  if(item.review)MusicCourse.linkSong(project,item.j,run.reached)
+  if(item.review)MusicCourse.syncBuild(project,item.j,lesson,run.reached)
   Object.assign(run,{project,result,length,velocity,tab,panel})
   db.runs[item.id]=run
  }
@@ -71,20 +36,20 @@ function dialog(title,content){
  if(!d.open)d.showModal()
 }
 function home(){
- item=null;free=false;study=null
+ item=null;free=false
  $('editor').hidden=true;$('course').hidden=false
  const count=Object.keys(db.done).length
  const next=sequence.find(l=>l.id===db.last&&!db.done[l.id])||sequence.find(l=>!db.done[l.id])||sequence[0]
- $('course').innerHTML=`<div class="top"><a href="./">‹ &nbsp; Learn Everything</a><div class="wrap">${btn('sources','Study guide')}${btn('songbook','Song studies')}${btn('free','Free studio ↗','primary')}</div></div>
- <h1>Music production</h1><p>FL Studio practice · 51 chapters · 306 lessons · 51 memory reviews</p>
+ $('course').innerHTML=`<div class="top"><a href="./">‹ &nbsp; Learn Everything</a><div class="wrap">${btn('sources','Study guide')}${btn('free','Free studio ↗','primary')}</div></div>
+ <h1>Music production</h1><p>FL Studio practice · 51 chapters · 306 lessons · 102 recall breaks · 51 memory reviews</p>
  <progress value="${count}" max="${sequence.length}"></progress><div class="stat"><small>${count} of ${sequence.length} complete</small><small>${Math.round(count*100/sequence.length)}%</small></div>
- <div class="hero"><div><div class="eyebrow">Chapter ${next.j+1} &nbsp; / &nbsp; ${chapters[next.j].title}</div><h2>${next.name}</h2><p>${next.review?'Build one song from memory. Each chapter adds a part.':'Listen, rebuild, then recreate from memory.'}</p></div>${btn('lesson:'+next.id,db.runs[next.id]?'Resume →':'Start lesson →','primary')}</div>
+ <div class="hero"><div><div class="eyebrow">Chapter ${next.j+1} &nbsp; / &nbsp; ${chapters[next.j].title}</div><h2>${next.name}</h2><p>${next.tasks?'Recreate earlier lessons from memory. Listen only if you need a reminder.':next.review?'Recall all six skills. Build the parts by ear, then play them together.':'Listen, rebuild, then recreate from memory.'}</p></div>${btn('lesson:'+next.id,db.runs[next.id]?'Resume →':'Start lesson →','primary')}</div>
  <div class="split"><h2>Course outline</h2><input id="search" type="search" placeholder="Find a topic" aria-label="Find a topic"></div>
  ${chapters.map((ch,j)=>{
  const lessons=sequence.filter(l=>l.j===j),score=lessons.filter(l=>db.done[l.id]).length
- return (starts.includes(j)?'<h3>'+group(j)+'</h3>':'')+'<details '+(next.j===j?'open':'')+'><summary><small>'+score+' / 7</small>'+String(j+1).padStart(2,'0')+' &nbsp; '+ch.title+'</summary>'+lessons.map(l=>{
+ return (starts.includes(j)?'<h3>'+group(j)+'</h3>':'')+'<details '+(next.j===j?'open':'')+'><summary><small>'+score+' / '+lessons.length+'</small>'+String(j+1).padStart(2,'0')+' &nbsp; '+ch.title+'</summary>'+lessons.map(l=>{
  const r=db.runs[l.id],done=db.done[l.id]
- const status=done?'✓ '+done.score+'%':r?(l.review?(r.index+1)+' / '+(j+1):['Listen','Build','Recall'][r.stage]):l.review?(j+1)+(j?' parts':' part'):''
+ const status=done?'✓ '+done.score+'%':r?(l.review?(r.index+1)+' / '+plan(l).length:['Listen','Build','Recall'][r.stage]):l.review?plan(l).length+' parts':''
  return btn('lesson:'+l.id,(l.review?'↻ &nbsp; ':l.k+1+' &nbsp; ')+l.name+'<small>'+status+'</small>','item'+(l.review?' end':''))+(db.mixes?.[l.id]?btn('listen:'+l.id,'▶ Listen to your song','savedMix'):'')
  }).join('')+'</details>'
  }).join('')}`
@@ -105,13 +70,13 @@ function enter(id,restart=false){
  free=id==='free';item=sequence.find(l=>l.id===id)
  $('course').hidden=true;$('editor').hidden=false;window.scrollTo(0,0)
  if(free){
-  const saved=study===null?db.saved:db.studies?.[study]
-  project=saved?.project||(study===null?S.project():studyProject(study))
-  pattern=saved?.pattern||0;channel=saved?.channel??(study===null?4:studies[study][3])
-  song=saved?.song??(study!==null);lesson=exercise=run=null
+  const saved=db.saved
+  project=saved?.project||S.project()
+  pattern=saved?.pattern||0;channel=saved?.channel??4
+  song=saved?.song??false;lesson=exercise=run=null
  }else{
   db.last=id
-  run=(!restart&&db.runs[id])||{stage:item.review?2:0,index:0,scores:[],used:false,arrangement:!!item.review}
+  run=(!restart&&db.runs[id])||{stage:item.review?2:0,index:0,scores:[],used:false,builds:item.review?{}:null}
   run.stops??={}
   run.reached??=position()
  }
@@ -120,13 +85,19 @@ function enter(id,restart=false){
 function setup(){
  halt();result=null;hint=false;undos=[];selected.clear();tool='Draw';panel='Mixer';loop=false;tab='Roll'
  if(!free){
-  lesson=item.review?review(item.j)[run.index]:item
+  lesson=item.review?plan(item)[run.index]:item
   exercise=item.review?lesson:make(lesson);channel=exercise.i;pattern=lesson.pattern??0
-  project=run.project||(item.review?MusicCourse.startSong(item.j):copy(exercise.p))
+  project=run.project||(item.review?MusicCourse.startBuild(item.j,lesson):copy(exercise.p))
+  // Keep earlier single-bar drafts editable after a lesson gains a response.
+  if(!item.review&&exercise.p.bars===2&&!project.bars){
+   project.bars=2
+   project.patterns[0].forEach((_,i)=>{if(i!==channel)project.patterns[0][i]=copy(exercise.p.patterns[0][i])})
+   run.result=null
+  }
   song=exercise.kind==='song'
   if(song)tab='Playlist'
   if(exercise.kind==='fx'){tab='Mixer';panel=S.panel(exercise.param)}
-  if(exercise.kind==='notes'&&channel<3)tab='Rack'
+  if(exercise.kind==='notes'&&channel<3&&exercise.target.every(n=>n.v===90&&n.d===1))tab='Rack'
  }
  length=run?.length??(channel<3?1:2);velocity=run?.velocity??90
  if(run){
@@ -136,7 +107,7 @@ function setup(){
  save();render()
 }
 function position(){return item.review?run.index:run.stage}
-function stops(){return item.review?review(item.j).map(l=>l.name):['Listen','Rebuild','Recall']}
+function stops(){return item.review?plan(item).map(l=>(l.build+1)+letter(l.pattern)+' · '+l.name):['Listen','Rebuild','Recall']}
 function available(){
  if(item.review){
   for(let i=0;i<run.reached;i++)if(!(i===run.index?result:run.stops[i]?.result)?.pass)return i
@@ -146,9 +117,9 @@ function available(){
 function resetPart(){
  const {kind,i,param}=exercise
  if(kind==='notes')project.patterns[pattern][i]=[]
- if(kind==='fx')project.tracks[i].fx[param]=S.project().tracks[i].fx[param]
+ if(kind==='fx')project.tracks[i].fx[param]=MusicCourse.startBuild(item.j,lesson).tracks[i].fx[param]
  if(kind==='song')project.seq=[]
- if(kind==='tempo')project.bpm=MusicCourse.startSong(item.j).bpm
+ if(kind==='tempo')project.bpm=MusicCourse.startBuild(item.j,lesson).bpm
 }
 function navigate(to){
  if(free||to===position()||to<0||to>available())return
@@ -164,9 +135,14 @@ function navigate(to){
  }
  const saved=run.stops[to]||{}
  if(item.review){
+  const target=plan(item)[to]
+  if(target.build!==lesson.build){
+   run.builds[lesson.build]=project
+   project=run.builds[target.build]||MusicCourse.startBuild(item.j,target)
+   delete run.builds[target.build]
+  }
   saved.project=project
   if(!run.stops[to]){
-   const target=review(item.j)[to]
    if(target.kind==='notes')project.patterns[target.pattern][target.i]=[]
    if(target.kind==='song')project.seq=[]
   }
@@ -184,7 +160,7 @@ function answer(){
  if(kind==='fx')p.tracks[i].fx[param]=target
  if(kind==='song')p.seq=target.slice()
  if(kind==='tempo')p.bpm=target
- if(item.review)MusicCourse.linkSong(p,item.j,run.reached)
+ if(item.review)MusicCourse.syncBuild(p,item.j,lesson,run.reached)
  return p
 }
 const shown=()=>showing()?answer():project
@@ -208,16 +184,16 @@ function coach(){
  if(free)return
  const ch=chapters[lesson.j],demo=isDemo(),recall=run.stage===2
  const pos=position(),labels=stops(),limit=available()
- const help=exercise.kind==='notes'?(tab==='Rack'?'Tap a step to toggle it. For length or velocity, switch to Piano roll.':'Tap to add a note. Drag either edge to resize it. The next note uses that length. Tap an existing note to copy its length.'):exercise.kind==='song'?'Tap + beside each pattern to append a bar.':'Press Play to hear your version. Change one control, then replay.'
+ const help=exercise.kind==='notes'?(tab==='Rack'?'Tap a step to toggle it. For length or velocity, switch to Piano roll.':'Drag the middle to move a note. Each step sounds as it snaps. Drag an edge to resize. Tap to reuse its length.'):exercise.kind==='song'?'Tap + beside each pattern to append a bar.':'Press Play to hear your version. Change one control, then replay.'
  $('coach').innerHTML=`<div class="steps">
  ${btn('earlier','‹','','aria-label="Previous section" '+(pos?'':'disabled'))}
  <select id="sections" aria-label="Lesson sections">${labels.map((label,k)=>'<option value="'+k+'" '+(pos===k?'selected ':'')+(k>limit?'disabled':'')+'>'+(k+1)+' / '+labels.length+' · '+label+'</option>').join('')}</select>
  ${btn('later','›','','aria-label="Next section" '+(pos<limit?'':'disabled'))}
  </div><progress max="${labels.length}" value="${pos+1}"></progress>
  <small>${lesson.j+1} · ${ch.title}</small><h2>${lesson.name}</h2>
- ${item.review?'<small>'+(song?'Song order':letter(pattern)+' · '+['Verse','Lift','Chorus','Bridge'][pattern])+'</small><p>'+lesson.why+'</p><div class="actions">'+btn('hearPart','Hear target')+btn('hearMix','Play song')+'</div>':''}
+ ${item.tasks?'<p>Recall lesson '+(lesson.j+1)+'.'+(lesson.k+1)+' from memory.</p>'+btn('hearPart','Hear target'):item.review?'<small>'+('Build '+(lesson.build+1)+' / '+(plan(item).at(-1).build+1)+' · '+(song?'Song order':'Pattern '+letter(pattern)+(lesson.final?' · '+['Verse','Lift','Chorus','Bridge'][pattern]:'')))+'</small><p>'+lesson.why+'</p><div class="actions">'+btn('hearPart','Hear target')+btn('hearMix','Play song')+'</div>':''}
  ${result?'<div class="target"><strong>'+result.score+'%</strong> · '+result.message+'</div>':''}
- ${demo?btn('stage','Try it →','primary'):result?.pass?btn('stage',recall?(item.review&&run.index<item.j?'Next part →':'Finish →'):'From memory →','primary'):btn('check','Check work','primary')}
+ ${demo?btn('stage','Try it →','primary'):result?.pass?btn('stage',recall?(item.review&&run.index<labels.length-1?'Next part →':'Finish →'):'From memory →','primary'):btn('check','Check work','primary')}
  <div class="actions">${demo?(['fx','tempo'].includes(exercise.kind)?btn('before','Hear original'):''):btn('hint',hint?'Hide hint':recall?'Hint':'Hear target',active(hint))+btn('retry','Reset')}</div>
  ${demo||hint||!recall?'<div class="target">'+instructions()+'</div>':'<div class="target">Recreate from memory<br><strong>'+summary(exercise)+'</strong><br>'+recallCue()+'</div>'}
  <p>${demo?({notes:'Tap Play. Follow the amber line and count the steps where each sound starts.',fx:'Tap Play to hear the highlighted setting. Compare with the original sound.',song:'Tap Play to follow the bars. Listen to each pattern separately with its own play button.',tempo:'Play the target and compare the original speed. Tap a steady beat along with each.'})[exercise.kind]:hint?'The target is showing. Hide it to keep working.':help}</p>
@@ -232,11 +208,10 @@ function recallCue(){
  if(e.kind==='fx')return 'Recall the setting in '+S.panel(e.param)+'. Use Hint for the exact value.'
  if(e.kind==='tempo')return 'Recall the target BPM.'
  const first=e.target[0]
- return 'Begin on step '+(first.s+1)+(e.i<3?'':' with '+S.pitch(first.p))+'. Rebuild the rhythm and lengths.'
+ return (project.bars>1?'Two bars. Swipe left for steps 17–32. ':'')+'Begin on step '+(first.s+1)+(e.i<3?'':' with '+S.pitch(first.p))+'. Rebuild the rhythm and lengths.'
 }
 function render(){
- $('activity').textContent=study!==null?studies[study][1]:free?'Free studio':item.review?lesson.title:'Lesson '+(lesson.j+1)+'.'+(lesson.k+1)
- $('study').hidden=study===null
+ $('activity').textContent=free?'Free studio':item.review?lesson.title:'Lesson '+(lesson.j+1)+'.'+(lesson.k+1)
  $('export').hidden=!free&&!item.review
  $('mode').hidden=!free
  $('mode').textContent=song?'Song':'Pattern'
@@ -270,21 +245,28 @@ function switchChannel(i){
  if((i<3||i===9)&&panel==='Oscillator')panel='Mixer'
  surface(true)
 }
+const steps=()=>16*(project.bars||1)
 function surface(center=false){
  const p=shown(),view=$('surface'),top=view.scrollTop,left=view.scrollLeft
  const picker=free?choice('channel',S.channels,channel,'Instrument'):'<strong style="color:'+S.hues[channel]+'">'+S.channels[channel]+'</strong>'
  const tools=$('tools')
+ const bars=project.bars||1
+ view.style.setProperty('--visible',view.clientWidth+'px')
+ const timeline=(free?'<select aria-label="Bars per pattern" id="bars">'+Array.from({length:8},(_,i)=>opt(i+1,(i+1)+(i?' bars':' bar'),bars)).join('')+'</select>':'')+(bars>1?btn('pan:-1','‹','','aria-label="Previous bar"')+'<small id="barIndex">1 / '+bars+'</small>'+btn('pan:1','›','','aria-label="Next bar"'):'')
+ view.style.setProperty('--steps',steps())
+ view.onscroll=null
+ if(center)view.scrollLeft=0
  tools.style.setProperty('--track',S.hues[channel])
  tools.innerHTML=''
  if(tab==='Roll'){
-  tools.innerHTML=picker+(editable()?'<select id="duration" aria-label="Note length">'+Array.from({length:16},(_,k)=>opt(k+1,({1:'1 · 1/16',2:'2 · 1/8',4:'4 · 1/4',8:'8 · 1/2',16:'16 · bar'})[k+1]||k+1+' steps',length)).join('')+'</select>'+['Draw','Erase','Select'].map(x=>btn('tool:'+x,x,active(tool===x))).join('')+btn('all','All')+btn('delete','Delete')+btn('clear','Clear')+btn('undo','Undo'):'<small>Each column = one sixteenth note</small>')
+  tools.innerHTML=timeline+picker+(editable()?'<select id="duration" aria-label="Note length">'+Array.from({length:steps()},(_,k)=>opt(k+1,({1:'1 · 1/16',2:'2 · 1/8',4:'4 · 1/4',8:'8 · 1/2',16:'16 · bar'})[k+1]||k+1+' steps',length)).join('')+'</select>'+['Draw','Erase','Select'].map(x=>btn('tool:'+x,x,active(tool===x))).join('')+btn('all','All')+btn('delete','Delete')+btn('clear','Clear')+btn('undo','Undo'):'<small>Each column = one sixteenth note</small>')
   roll(p,center)
  }else if(tab==='Rack'){
-  tools.innerHTML='<small>Steps 1–16 · '+(free?'Tap a name for its notes':'Edit the highlighted row')+'</small>'+(editable()?btn('undo','Undo')+btn('clear','Clear'):'')
+  tools.innerHTML=timeline+'<small>Steps 1–'+steps()+' · '+(free?'Tap a name for its notes':'Edit the highlighted row')+'</small>'+(editable()?btn('undo','Undo')+btn('clear','Clear'):'')
   const pat=p.patterns[pattern]
   view.innerHTML='<div class="rack">'+pat.map((line,i)=>{
    if(!free&&!line.length&&i!==channel)return ''
-   return '<div class="rackrow" style="--ch:'+S.hues[i]+'">'+btn('mute:'+i,p.tracks[i].mute?'×':'●',p.tracks[i].mute?'danger':'','aria-label="Toggle '+S.channels[i]+'"')+btn('channel:'+i,S.channels[i],active(i===channel))+Array.from({length:16},(_,s)=>{
+   return '<div class="rackrow" style="--ch:'+S.hues[i]+'">'+btn('mute:'+i,p.tracks[i].mute?'×':'●',p.tracks[i].mute?'danger':'','aria-label="Toggle '+S.channels[i]+'"')+btn('channel:'+i,S.channels[i],active(i===channel))+Array.from({length:steps()},(_,s)=>{
     const match=line.some(n=>n.s===s),goal=!free&&run.stage===1&&i===channel&&exercise.target.some(n=>n.s===s)
     return btn('step:'+i+':'+s,s+1,'step '+(s%8>=4?'shade ':'')+(match?'on ':'')+(goal?'goal':''),'data-step="'+s+'" '+(!editable()||!free&&i!==channel?'disabled':''))
    }).join('')+'</div>'
@@ -296,46 +278,74 @@ function surface(center=false){
   tools.innerHTML=(free?btn('clone','Clone pattern')+btn('new','New pattern'):'')+(!showing()?btn('undo','Undo')+btn('empty','Clear order'):'')
   playlist(p)
  }
- if(!center){view.scrollTop=top;view.scrollLeft=left}
+ if(bars>1&&['Roll','Rack'].includes(tab)){
+  const grid=view.firstElementChild
+  const gutter=tab==='Roll'?54:161
+  grid.style.minWidth='calc('+gutter+'px + '+steps()+' * '+(tab==='Roll'?36:38)+'px)'
+  const barWidth=()=>(grid.offsetWidth-gutter)/bars
+  view.onscroll=()=>{if($('barIndex'))$('barIndex').textContent=(Math.round(view.scrollLeft/(view.scrollWidth-view.clientWidth||1)*(bars-1))+1)+' / '+bars}
+  view.pan=dir=>{view.scrollLeft+=dir*Math.min(barWidth(),view.clientWidth-gutter);view.onscroll()}
+ }
+ if(!center){view.scrollTop=top;view.scrollLeft=left;view.onscroll?.()}
  else if(tab==='Mixer'&&exercise?.param){
   const focus=view.querySelector('.param.focus')
   if(focus&&focus.getBoundingClientRect().bottom>view.getBoundingClientRect().bottom)focus.scrollIntoView({block:'nearest'})
  }
 }
 const hi=84,lo=24
-function resizeNotes(lanes){
+function editNotes(lanes){
  let drag=null
  lanes.onpointerdown=e=>{
-  const grip=e.target.closest('.grip')
-  if(!grip||drag||e.button!==0||!editable())return
-  const node=grip.parentElement,n=notes()[Number(grip.dataset.index)]
+  const node=e.target.closest('.movable'),grip=e.target.closest('.grip')
+  if(!node||drag||e.button!==0||!editable())return
+  const n=notes()[Number(node.dataset.note)]
   const others=notes().filter(t=>t!==n&&t.p===n.p)
-  drag={id:e.pointerId,x:e.clientX,node,n,start:n.s,end:n.s+n.d,left:grip.classList.contains('left'),
-   step:lanes.getBoundingClientRect().width/16,low:Math.max(0,...others.filter(t=>t.s<n.s).map(t=>t.s+t.d)),
-   high:Math.min(16,...others.filter(t=>t.s>n.s).map(t=>t.s)),s:n.s,d:n.d}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,node,n,start:n.s,end:n.s+n.d,left:grip?.classList.contains('left'),
+   move:!grip,p:n.p,row:lanes.firstElementChild.offsetHeight,rect:lanes.getBoundingClientRect(),
+   step:lanes.getBoundingClientRect().width/steps(),low:Math.max(0,...others.filter(t=>t.s<n.s).map(t=>t.s+t.d)),
+   high:Math.min(steps(),...others.filter(t=>t.s>n.s).map(t=>t.s)),s:n.s,d:n.d}
   halt()
-  grip.setPointerCapture(e.pointerId)
+  node.setPointerCapture(e.pointerId)
+  if(!grip)S.preview(project,channel,n)
   node.classList.add('resizing')
  }
  lanes.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return
-  const a=drag,delta=Math.round((e.clientX-a.x)/a.step)
+  const a=drag,r=lanes.getBoundingClientRect()
+  const delta=Math.round((e.clientX-a.x+a.rect.left-r.left)/a.step)
+  if(a.move){
+   const s=Math.min(steps()-a.d,Math.max(0,a.start+delta))
+   const p=channel<3?a.p:Math.max(lo,Math.min(hi,a.n.p-Math.round((e.clientY-a.y+a.rect.top-r.top)/a.row)))
+   if(s===a.s&&p===a.p)return
+   a.s=s;a.p=p
+   a.blocked=notes().some(n=>n!==a.n&&n.p===p&&s<n.s+n.d&&s+a.d>n.s)
+   a.node.classList.toggle('blocked',a.blocked)
+   a.node.style.left='calc('+s*100/steps()+'% + 1px)'
+   if(channel>=3){
+    a.node.style.top='calc(var(--row) * '+(hi-p)+' + 1px)'
+    a.node.firstChild.nodeValue=S.pitch(p)
+   }
+   S.preview(project,channel,{...a.n,p,s})
+   $('feedback').textContent=a.blocked?'Occupied · move to an open step':(channel<3?S.channels[channel]:S.pitch(p))+' · Step '+(s+1)
+   return
+  }
   const start=a.left?Math.max(a.low,Math.min(a.end-1,a.start+delta)):a.start
   const end=a.left?a.end:Math.min(a.high,Math.max(a.start+1,a.end+delta))
   a.s=start;a.d=end-start
-  a.node.style.left='calc('+start*6.25+'% + 1px)'
-  a.node.style.width='calc('+a.d*6.25+'% - 2px)'
+  a.node.style.left='calc('+start*100/steps()+'% + 1px)'
+  a.node.style.width='calc('+a.d*100/steps()+'% - 2px)'
   $('duration').value=a.d
   $('feedback').textContent='Step '+(start+1)+' · '+a.d+(a.d===1?' step':' steps')
  }
  function finish(e){
   if(!drag||drag.id!==e.pointerId)return
-  const {n,s,d,node}=drag;drag=null
+  const {n,s,d,node,p,blocked,move}=drag;drag=null
   node.classList.remove('resizing')
-  if(e.type!=='pointerup'){
-   surface();$('feedback').textContent='Resize canceled';return
+  if(e.type!=='pointerup'||blocked){
+   surface();$('feedback').textContent=blocked?'Occupied · kept the original note':'Edit canceled';return
   }
-  if(s!==n.s||d!==n.d){snapshot();n.s=s;n.d=d}
+  if(s!==n.s||d!==n.d||p!==n.p){snapshot();Object.assign(n,{s,d,p})}
+  if(move)$('duration').value=d
   length=d;changed(false)
   $('feedback').textContent='Next note · '+d+(d===1?' step':' steps')
  }
@@ -349,11 +359,11 @@ function roll(p,center){
   const x=rows.indexOf(n.p)
   if(x<0)return ''
   const grips=!cls&&editable()&&tool==='Draw'?'<i class="grip left" data-index="'+k+'"></i><i class="grip right" data-index="'+k+'"></i>':''
-  return '<span class="note '+cls+(!cls&&selected.has(k)?' selected':'')+'" style="left:calc('+n.s*6.25+'% + 1px);width:calc('+n.d*6.25+'% - 2px);top:calc(var(--row) * '+x+' + 1px);'+(cls?'':'background:'+S.hues[channel]+';opacity:'+(0.52+n.v/210))+'">'+(cls==='ghost'?'':drum?n.v:S.pitch(n.p))+grips+'</span>'
+  return '<span data-note="'+k+'" class="note '+(grips?'movable ':'')+cls+(!cls&&selected.has(k)?' selected':'')+'" style="left:calc('+n.s*100/steps()+'% + 1px);width:calc('+n.d*100/steps()+'% - 2px);top:calc(var(--row) * '+x+' + 1px);'+(cls?'':'background:'+S.hues[channel]+';opacity:'+(0.52+n.v/210))+'">'+(cls==='ghost'?'':drum?n.v:S.pitch(n.p))+grips+'</span>'
  }).join('')
  const ghost=drum?'':pat.map((arr,i)=>i===channel||i<3?'':blocks(arr,'ghost')).join('')
  const goal=!free&&run.stage===1&&exercise.kind==='notes'&&!hint?blocks(exercise.target,'goal'):''
- $('surface').innerHTML=`<div class="roll" ${drum?'style="--row:62px"':''}><div class="corner">STEP</div><div class="ruler">${Array.from({length:16},(_,k)=>'<span data-step="'+k+'">'+(k+1)+'</span>').join('')}</div>
+ $('surface').innerHTML=`<div class="roll" ${drum?'style="--row:62px"':''}><div class="corner">STEP</div><div class="ruler">${Array.from({length:steps()},(_,k)=>'<span data-step="'+k+'">'+(k+1)+'</span>').join('')}</div>
  <div class="keys">${rows.map(n=>btn('key:'+n,drum?S.channels[channel]:S.pitch(n),key(n))).join('')}</div>
  <div class="lanes" id="lanes">${rows.map(n=>'<div class="line '+key(n)+'" data-pitch="'+n+'"></div>').join('')}${ghost+goal+blocks(line,'')}<div id="cursor" hidden></div></div>
  <div class="velocity"><label for="velocity">Velocity</label><input id="velocity" type="range" min="10" max="100" step="10" value="${velocity}" ${editable()?'':'disabled'}><output id="vel">${velocity}</output><small>${selected.size?selected.size+' selected':'Next note'}</small></div></div>`
@@ -362,12 +372,12 @@ function roll(p,center){
   const mid=pitches.length?(Math.min(...pitches)+Math.max(...pitches))/2:channel===3?39:64
   $('surface').scrollTop=Math.max(0,(hi-mid)*29-$('surface').clientHeight/2+54)
  }
- resizeNotes($('lanes'))
+ editNotes($('lanes'))
  $('lanes').onclick=e=>{
-  if(!editable()||e.target.closest('.grip'))return
+  if(!editable()||e.target.closest('.movable'))return
   const r=e.currentTarget.getBoundingClientRect()
-  const s=Math.floor((e.clientX-r.left)*16/r.width),pitch=rows[Math.floor((e.clientY-r.top)*rows.length/r.height)]
-  if(s<0||s>=16||pitch===undefined)return
+  const s=Math.floor((e.clientX-r.left)*steps()/r.width),pitch=rows[Math.floor((e.clientY-r.top)*rows.length/r.height)]
+  if(s<0||s>=steps()||pitch===undefined)return
   const a=notes(),k=a.findIndex(n=>n.p===pitch&&n.s<=s&&s<n.s+n.d)
   if(tool==='Select'){
    if(k<0)selected.clear()
@@ -385,7 +395,7 @@ function roll(p,center){
   snapshot();selected.clear()
   if(k>=0)a.splice(k,1)
   else{
-   const d=Math.min(length,16-s,...a.filter(n=>n.p===pitch&&n.s>s).map(n=>n.s-s))
+   const d=Math.min(length,steps()-s,...a.filter(n=>n.p===pitch&&n.s>s).map(n=>n.s-s))
    const n={p:pitch,s,d,v:velocity};a.push(n);S.preview(project,channel,n)
   }
   changed()
@@ -416,15 +426,21 @@ function plot(f){
 }
 function playlist(p){
  const names=item?.review?['Verse','Lift','Chorus','Bridge']:['Sparse','Build','Full','Break']
- $('surface').innerHTML='<div class="panel"><div class="fxTitle"><strong>Song order</strong><small>'+p.seq.length+' bars · tap to remove</small></div><div class="sequence">'+(p.seq.length?p.seq.map((v,k)=>btn('remove:'+k,letter(v),'','data-bar="'+k+'"')).join(''):'Add a pattern below')+'</div>'+p.patterns.map((a,i)=>'<div class="tile"><b>'+letter(i)+'</b><small>'+(free?a.flat().length+' notes':names[i])+'</small><svg viewBox="0 0 160 50">'+a.map((ns,k)=>ns.map(n=>'<rect x="'+n.s*10+'" y="'+k*5+'" width="'+(n.d*10-1)+'" height="4" fill="'+S.hues[k]+'"/>').join('')).join('')+'</svg>'+btn('audition:'+i,'▶','','aria-label="Hear '+letter(i)+'"')+(showing()?'':btn('add:'+i,'+ '+letter(i)))+'</div>').join('')+'</div>'
+ $('surface').innerHTML='<div class="panel"><div class="fxTitle"><strong>Song order</strong><small>'+p.seq.length*(p.bars||1)+' bars · tap to remove</small></div><div class="sequence">'+(p.seq.length?p.seq.map((v,k)=>btn('remove:'+k,letter(v),'','data-bar="'+k+'"')).join(''):'Add a pattern below')+'</div>'+p.patterns.map((a,i)=>'<div class="tile"><b>'+letter(i)+'</b><small>'+(free?a.flat().length+' notes':names[i])+'</small><svg viewBox="0 0 '+steps()*10+' 50">'+a.map((ns,k)=>ns.map(n=>'<rect x="'+n.s*10+'" y="'+k*5+'" width="'+(n.d*10-1)+'" height="4" fill="'+S.hues[k]+'"/>').join('')).join('')+'</svg>'+btn('audition:'+i,'▶','','aria-label="Hear '+letter(i)+'"')+(showing()?'':btn('add:'+i,'+ '+letter(i)))+'</div>').join('')+'</div>'
 }
 function tick(bar,x){
+ if(!item&&!free)return
  const current=playing.order[bar]
  if(free&&song&&current!==pattern&&['Roll','Rack'].includes(tab)){
   pattern=current;selected.clear();$('pattern').value=pattern;surface()
   playing.notes=project.patterns[pattern][channel]
  }
- if($('cursor')){$('cursor').hidden=false;$('cursor').style.left=x*6.25+'%'}
+ if(playing&&['Roll','Rack'].includes(tab)&&steps()>16){
+  const view=$('surface'),gutter=tab==='Roll'?54:161
+  const cell=(view.firstElementChild.offsetWidth-gutter)/steps(),at=x*cell
+  if(at<view.scrollLeft-1||at+cell>view.scrollLeft+view.clientWidth-gutter)view.scrollLeft=Math.max(0,at-cell)
+ }
+ if($('cursor')){$('cursor').hidden=false;$('cursor').style.left=x*100/steps()+'%'}
  document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))
  document.querySelectorAll('[data-step="'+Math.floor(x)+'"],[data-bar="'+bar+'"]').forEach(e=>e.classList.add('now'))
  document.querySelectorAll('.note:not(.ghost):not(.goal)').forEach((e,k)=>{
@@ -493,15 +509,15 @@ function next(){
  run.scores[run.index]={score:run.first,help:run.used}
  const score=Math.round(run.scores.reduce((a,b)=>a+b.score,0)/run.scores.length)
  db.done[item.id]={score,help:run.scores.filter(x=>x.help).length}
- if(item.review)(db.mixes??={})[item.id]=copy(project)
+ if(item.review&&!item.tasks)(db.mixes??={})[item.id]=copy(project)
  delete db.runs[item.id]
  const after=sequence[sequence.indexOf(item)+1]
  db.last=after?.id||null;persist()
  const chapter=chapters[item.j]
- const weak=item.review?review(item.j).filter((l,k)=>run.scores[k].help||run.scores[k].score<100):[]
+ const weak=item.review?plan(item).filter((l,k)=>run.scores[k].help||run.scores[k].score<100):[]
  const body='<p>'+score+'% on first recall checks · '+db.done[item.id].help+' assisted. All targets matched.</p>'+(weak.length?'<p>Revisit '+weak.map(l=>l.name).join(', ')+'.</p>':'')+'<h3>Make it yours</h3><p>'+chapter.brief+'</p><div class="wrap">'+(after?btn('lesson:'+after.id,'Next →','primary'):'')+btn('free','Free studio')+btn('lesson:'+item.id,'Redo')+'</div>'
  const title=item.review?'Review complete':'Lesson complete'
- const listen=item.review?btn('listen:'+item.id,'▶ Hear finished song'):''
+ const listen=item.review&&!item.tasks?btn('listen:'+item.id,'▶ Hear finished song'):''
  home();dialog(title,listen+body)
 }
 function sources(){
@@ -519,7 +535,7 @@ function sources(){
  ['Ryan Tedder · Writing and production','https://studio.com/classes/ryan-tedder/art-of-hitmaking'],
  ['Appu Krishnan · K-pop song structure','https://edu.garnishmusicproduction.com/courses/k-pop-hit-songwriting-class/'],
  ['Chris Lord-Alge · Rock mixing workshop','https://mixwiththemasters.com/videos/chris-lord-alge-green-day-various']]
- dialog('Study guide','<p>Listen once with your eyes closed. Follow the playhead on the second pass. Rebuild the example, then recall it. Your first recall check is saved. Correct any misses to move on.</p><p>Each review builds one song from a blank project. Add one part per chapter. Hear target auditions the edit, Play auditions your current bar, and Play song runs the full arrangement. Reset only clears the current task. Use Free studio for the independent writing briefs. Only the structured exercises are graded.</p><p>Middle C is C5 here. One pattern is one bar of 4/4. The mixer is a simplified trainer. All instruments and examples are synthesized. Song studies illustrate techniques with original parts and shared musical patterns.</p><h3>Further study · online</h3>'+links.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>').join(''))
+ dialog('Study guide','<p>Recall breaks after lessons three and five bring earlier skills back without a demo. Hear target and Hint count as help. Listen once with your eyes closed. Follow the playhead on the second pass. Rebuild the example, then recall it. Your first recall check is saved. Correct any misses to move on.</p><p>Reviews test all six chapter skills. Start with the chapter builds, then combine earlier skills in the final arrangement. Use Hear target to work by ear. Play song includes all parts in this build. Reset clears only your current task.</p><p>Middle C is C5. Each bar has 16 steps. In Free studio choose up to eight bars per pattern. Swipe sideways or use the bar arrows to travel. The mixer is a simplified trainer. All instruments and examples are synthesized.</p><h3>Further study · online</h3>'+links.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>').join(''))
 }
 function midi(p){
  const int=(n,count)=>Array.from({length:count},(_,k)=>n>>>((count-k-1)*8)&255)
@@ -531,7 +547,7 @@ function midi(p){
   const ch=i<3?9:i-3,a=[0,255,3,name.length,...[...name].map(x=>x.charCodeAt(0))],events=[]
   if(i>=3)a.push(0,192+ch,[33,0,81,27,53,89,11][ch])
   if(!mute)p.seq.forEach((idx,k)=>p.patterns[idx][i].forEach(n=>{
-   const t=Math.max(0,Math.round((k*16+n.s+fx.swing*(n.s%2)/100)*120+fx.shift*p.bpm*.008))
+   const t=Math.max(0,Math.round((k*16*(p.bars||1)+n.s+fx.swing*(n.s%2)/100)*120+fx.shift*p.bpm*.008))
    const note=i<3?[36,38,42][i]:n.p+fx.tune
    events.push([t,144+ch,note,Math.round(n.v*1.2)],[t+n.d*120,128+ch,note,0])
   }))
@@ -570,19 +586,9 @@ function onAction(cmd){
   else{const mix=db.mixes[arg];loop=false;play(mix,mix.seq);document.querySelectorAll('[data-c="listen:'+arg+'"]').forEach(b=>b.textContent='■ Stop song')}
   return
  }
- if(action==='hearPart'){play(answer());return}
+ if(action==='hearPart'){run.used=true;save();play(answer());return}
  if(action==='hearMix'){play(project,project.seq);return}
- if(action==='songbook')return songbook()
- if(action==='study'){
-  study=i;$('popup').close();enter('free');studyGuide();return
- }
- if(action==='guide')return studyGuide()
- if(action==='restoreStudy'){
-  if(confirm('Replace your edits to this study with its starting version?')){
-   delete db.studies[study];$('popup').close();enter('free')
-  }
-  return
- }
+ if(action==='pan')return $('surface').pan(i)
  if(action==='exit'){halt();save();home();return}
  if(action==='play')return playing?halt():play()
  if(action==='loop'){loop=!loop;$('loop').className=active(loop);if(playing)play();return}
@@ -645,7 +651,7 @@ function onAction(cmd){
  if(action==='remove')return arrange(()=>project.seq.splice(i,1))
  if(action==='empty')return arrange(()=>project.seq=[])
  if(action==='add'){
-  if(project.seq.length>=64){$('feedback').textContent='Song limit · 64 bars';return}
+  if((project.seq.length+1)*(project.bars||1)>64){$('feedback').textContent='Song limit · 64 bars';return}
   return arrange(()=>project.seq.push(i))
  }
  if(action==='new'||action==='clone'){
@@ -667,13 +673,26 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('change',e=>{
  const el=e.target,v=Number(el.value)
+ if(el.id==='bars'&&free){
+  if(project.seq.length*v>64){
+   el.value=project.bars||1
+   $('feedback').textContent='Shorten the playlist first. The song limit is 64 bars.'
+   return
+  }
+  if(project.patterns.some(a=>a.some(line=>line.some(n=>n.s+n.d>v*16)))){
+   el.value=project.bars||1
+   $('feedback').textContent='Move or remove notes past step '+v*16+' in all patterns before shortening.'
+   return
+  }
+  snapshot();project.bars=v;length=Math.min(length,steps());changed();return
+ }
  if(el.id==='sections')return navigate(v)
  if(el.id==='pattern'){halt();pattern=v;selected.clear();song=false;save();render()}
  if(el.id==='channel')switchChannel(v)
  if(el.id==='duration'){
   length=v
   if(selected.size){snapshot();const line=notes()
-   for(const k of selected){const n=line[k];n.d=Math.min(v,16-n.s,...line.filter(t=>t.p===n.p&&t.s>n.s).map(t=>t.s-n.s))}
+   for(const k of selected){const n=line[k];n.d=Math.min(v,steps()-n.s,...line.filter(t=>t.p===n.p&&t.s>n.s).map(t=>t.s-n.s))}
    changed()
   }
  }

@@ -32,11 +32,11 @@ Anticipate beat three|B 0C3/4 7G3/4 12C3/3|Starting one step early breaks the ex
 Displaced accent|S 5 12|Move the first snare one small step late and leave the next alone. The return to a familiar beat makes the surprise readable.
 Stop time|G 0C4/2 8C4/2 10G4/2|A band can punctuate a phrase with isolated hits. Silence separates them more clearly than another sustained guitar.
 Double subdivision|H 0 2 4 6 8 10 12 13 14 15|Change from eighths to sixteenths only on the last beat. This tiny fill announces a boundary without interrupting the singer.
-Crossing the bar|P 0C5 3E5 6G5 9C5 12E5 15G5/1|A repeating three-step idea drifts against four-step beats. The final short note resets it deliberately at the loop.
+Crossing the bar|P 0C5 3E5 6G5 9C5 12E5 15G5/2 18C5 21E5 24G5 27C5 30E5|Keep counting in threes across two bars. Hold G through step 17 instead of striking a new note there. The next C lands two steps after the bar line. Listen for the accents shifting against the kick.
 
 #Keys and gravity|102|root|In FL open Piano roll helpers for scale highlighting. Set C major first. This roll labels every pitch, with middle C shown as C5.|Write a phrase that circles home without landing until the end.
 Home note|L 0G5 4E5 8D5 12C5/4|C feels settled over the low C. The falling steps make that last note sound like a full stop.
-Leading tone|L 0G4/4 4B4/4 8C5/8|B sits one semitone below C. Delaying its move up creates a small question and a clear answer.
+Leading tone|L 0G4/4 4B4/4 8C5/8 16G4/4 20B4/8 28C5/4|B sits a half step below C. Play the same climb twice. Hold B twice as long in bar two. Hear how waiting makes the final C feel more settled.
 Major color|P 0C5/4 4E5/4 8G5/4 12E5/4|The third is the pitch that gives this open C and G pair its major quality. Sing E before you press Play.
 Minor color|P 0C5/4 4D#5/4 8G5/4 12D#5/4|Lowering the third by one key makes C minor. The roll calls it D sharp. In this chord musicians usually write E flat.
 Pentatonic hook|L 0C5 2D5 4E5/4 8G5 10A5 12G5/4|These five notes avoid the two half-step pairs in C major. That leaves space for a simple vocal or lead to move freely.
@@ -71,7 +71,7 @@ Root map|B 0C3/4 4G3/4 8A3/4 12F3/4|The lowest notes can outline a chord progres
 Short bass gates|B 0C3 4C3 8C3 12C3|Gate length is the time a note stays open. These gaps leave room for each new kick attack.
 Offbeat bass|B 2C3 6C3 10G3 14C3|Putting bass between kicks alternates the two lowest sounds. It is a common way to keep dance tracks clear.
 Octave engine|B 0C3 2C4 6C4 8C3 10C4 14G3|Octaves add motion without changing the root. Compare the repeating register jumps with the bass-led groove of Daft Punk’s Around the World.
-Walking approach|B 0C3/4 4E3/4 8F3/4 12F#3 14G3|The short chromatic step points up toward G. Save it for the approach so the destination stays obvious.
+Walking approach|B 0C3/4 4E3/4 8F3/4 12F#3/4 16G3/8 24E3/4 28D3/4|Walk up from C. Hold F sharp until the bar line so G lands with the next kick. Descend through E and D to lead back to C when the two bars repeat.
 Kick-triggered duck|B.duck=60|Lower the bass briefly when the kick hits. In FL route the kick as a sidechain to Fruity Limiter on the bass and adjust compression by ear.
 
 #Hooks and motifs|108|pop|Loop one bar in the Piano roll. In FL clone the pattern before changing the answer. A motif is a small recognizable musical idea.|Sing a three-note idea, then write two answers without changing its opening.
@@ -80,7 +80,7 @@ Change the ending|L 0E5 2G5 4A5/4 8E5 10G5 12C6/4|The first two notes identify t
 Rhythmic identity|L 0E5/3 3E5/1 4E5/2 8G5/3 11G5/1 12G5/2|A long-short accent can be as memorable as a tune. Keep the rhythm and swap every pitch.
 Sequence|L 0C5 2D5 4E5/4 8E5 10F5 12G5/4|A sequence repeats a shape from another height. The listener hears both familiarity and upward motion.
 Leap and recover|L 0C5 4A5/3 8G5 10F5 12E5/4|A wide jump grabs attention. Small steps back give a singer a path away from the peak.
-Hook with space|L 0G5/3 3E5/1 4C5/4 12G5/2|A gap after the hook gives a crowd time to answer. Avoid filling every hole with extra notes.
+Hook with space|L 0G5/3 3E5/1 4C5/4 12G5/2 16G5/3 19E5/1 20C5/4 28D5/2 30C5/2|Repeat the opening in bar two. Keep beat three silent both times so a crowd can answer. Replace the high pickup with two steps down to C to close the phrase.
 
 #Toplines and language|98|pop|A topline is the vocal tune and words over a backing. Record a scratch melody in FL with the input routed to a free Mixer insert. Here Voice models pitch and phrasing with a vowel sound.|Fit a sentence to the tune. Mark breaths and circle the word that deserves the high note.
 Natural stress|V 0E5/3/100 3D5/1/50 4C5/4/90|Strong syllables sound conversational on strong beats. Give a quick connecting syllable less weight.
@@ -458,10 +458,30 @@ function make(lesson){
   if(['mid','q'].includes(param))f.freq=500
   if(param==='shift'&&i===1)put(a,'S 4 12')
   if(f[param]===target)f[param]=({wave:0,slice:2,pan:-70,wet:60,ratio:8,tune:-5})[param]??Sound.specs[param][1]
- }else{target=notes(code);a[i]=[]}
+ }else{
+  target=notes(code);a[i]=[]
+  if(target.some(n=>n.s+n.d>16)){
+   p.bars=2
+   for(const line of a)line.push(...line.map(n=>({...n,s:n.s+16})))
+  }
+ }
  return {p,i,kind,param,target}
 }
-const sequence=chapters.flatMap((ch,j)=>[...ch.lessons,{name:'Memory review · '+(j+1),id:j+'-r',j,review:true}])
+// Interleave earlier skills after some unrelated practice. These start
+// in recall mode with separate drafts, without replaying a demonstration.
+function checkpoint(j,number,indices){
+ const id=j+'-c'+number
+ const tasks=indices.map((k,build)=>{
+  const l=chapters[j].lessons[k],{i,target,kind,param}=make(l)
+  return {...l,id:id+'-'+k,checkpoint:true,build,pattern:0,title:'Recall '+number,i,target,kind,param}
+ })
+ return {j,id,name:'Recall '+number+' · '+tasks.map(t=>t.name).join(' / '),review:true,tasks}
+}
+const sequence=chapters.flatMap(({lessons},j)=>[
+ ...lessons.slice(0,3),checkpoint(j,1,[0,1]),
+ ...lessons.slice(3,5),checkpoint(j,2,[2,0,3]),
+ lessons[5],{name:'Memory review · '+(j+1),id:j+'-r',j,review:true}
+])
 // A review is a single multitrack song. Each task owns one channel in
 // one section, one mixer control, the tempo or the shared bar order.
 const parts=[
@@ -518,7 +538,7 @@ const parts=[
  [3,'Final handoff','B 0D3/6 8G3/5 14B3','Finish the bridge with a leading tone that resolves when the chorus returns.']
 ]
 const plans=new Map()
-function review(j){
+function arrangement(j){
  if(plans.has(j))return plans.get(j)
  const style=j%4,shift=[0,0,2,-2][style]
  const title=['Daybreak · Pop','Pulse · House','Signal · Rock','Orbit · Half-time'][style]
@@ -545,7 +565,7 @@ function startSong(j){
 // Carry the rhythm section through the song until an independent
 // arrangement for that track is introduced. Never overwrite student edits.
 function linkSong(p,j,through){
- const built=review(j).slice(0,through+1)
+ const built=arrangement(j).slice(0,through+1)
  const owns=(pattern,i)=>built.some(l=>l.kind==='notes'&&l.pattern===pattern&&l.i===i)
  for(let k=1;k<4;k++){
   if(!built.some(l=>l.pattern===k))continue
@@ -554,7 +574,121 @@ function linkSong(p,j,through){
  if(through<21)p.seq=[...new Set(built.map(l=>l.pattern))]
  // Give the planned bridge a preview of its two harmony changes
  // until the learner records the pad in section D.
- if(j>=24&&through>=21&&through<24)p.patterns[3][8]=review(j)[24].target.map(n=>({...n}))
+ if(j>=24&&through>=21&&through<24)p.patterns[3][8]=arrangement(j)[24].target.map(n=>({...n}))
 }
-return {chapters,sequence,make,review,startSong,linkSong}
+// Group compatible parts on the same timeline. A repeated instrument
+// starts a new pattern. Conflicting mixer settings need separate takes.
+const reviews=new Map()
+function review(j){
+ if(reviews.has(j))return reviews.get(j)
+ const list=[],ch=chapters[j]
+ let build=-1,title,pattern
+ function begin(name){build++;title=name;pattern=0}
+ function add(l,code=l.code,why=l.why){
+  const {i,target,kind,param}=make({...l,code})
+  list.push({...l,code,why,i,target,kind,param,pattern,build,title,id:'recall-'+j+'-'+list.length})
+ }
+ const keys=chapters[0].lessons,drums=chapters[1].lessons
+ if(j===0){
+  begin('Keys · Call and response')
+  const phrases=[
+   ['P 0C5/4 16G5/4','Start each bar on its first beat. Leave room after each long note. Answer C with G.'],
+   ['P 0C5 4C5 8C5 12C5 16G5 20G5 24G5 28G5','Keep the four beats even as you switch from C to G for the second bar.'],
+   ['P 0C5 4D5 8E5 12F5 16G5 20F5 24E5 28D5','Climb the white keys to G at the start of bar two. Turn around and walk back to D.'],
+   ['P 0C5/8 8G5/4 12E5 16G5/8 24E5/4 28D5','Hold the first note of each bar for two beats. Answer the C–G–E shape with G–E–D. Shorten each ending.'],
+   ['P 0C5/4 8E5 10D5 12C5/4 16G5/4 24E5 26D5 28C5/4','Leave beat two empty twice. Begin the second bar on G and repeat the same three-note ending.']
+  ]
+  phrases.forEach(([code,why],k)=>{pattern=k;add(keys[k],code,why)})
+  add(keys[5])
+ }else if(j===1){
+  begin('Drums · Drive and release')
+  add(keys[2],'P 0C5 4D5 8E5 12F5','Climb four white keys from C on the four beats. Listen for this pulse under the drums.')
+  for(const k of [0,1,2])add(drums[k])
+  pattern=1
+  add(keys[4],'P 0G5/4 8E5 10D5 12C5/4','Answer from G. Leave beat two empty, then step down from E to C.')
+  for(const k of [4,5,3])add(drums[k])
+  add(keys[5])
+ }else{
+  begin(ch.title+' · Build')
+  const sources=ch.lessons.map(l=>make(l))
+  // Start the rhythm from memory, even in bass, vocal and mixing chapters.
+  const required=sources.filter(e=>e.kind==='notes').map(e=>e.i)
+  const groove=[0,1,2].filter(i=>!required.includes(i))
+  const dance=ch.bed==='dance'||j===8
+  for(const i of groove)add(drums[(ch.bed==='trap'?[4,5,3]:dance?[0,1,2]:j%2?[4,1,3]:[0,1,3])[i]])
+  const used=new Map(),controls=new Set()
+  let takes=0
+  for(const [k,l] of ch.lessons.entries()){
+   const e=sources[k],key=e.i+'.'+e.param
+   if(e.kind==='song'||e.kind==='fx'&&controls.has(key)||list.at(-1)?.kind==='song'){
+    begin(ch.title+' · Take '+(++takes+1));controls.clear();used.clear()
+   }
+   if(e.kind==='notes'){
+    pattern=used.get(e.i)||0
+    used.set(e.i,pattern+1)
+   }
+   if(e.kind==='fx'){
+    controls.add(key)
+    if(used.has(e.i))pattern=used.get(e.i)-1
+   }
+   add(l)
+  }
+  for(const l of arrangement(j))list.push({...l,build:build+1,final:true})
+  if(j===2){
+   const {i,target,kind}=make(drums[1])
+   list.push({...drums[1],i,target,kind,pattern:0,build:build+1,final:true,title:list.at(-1).title,id:'mix-2-snare'})
+  }
+ }
+ // Swing delays odd-indexed sixteenths. Include audible subdivisions
+ // in the hat part the learner builds before reaching that control.
+ for(const swing of list.filter(t=>t.param==='swing')){
+  const hats=list.find(t=>t.build===swing.build&&t.pattern===swing.pattern&&t.kind==='notes'&&t.i===swing.i)
+  if(hats&&!hats.target.some(n=>n.s%2)){
+   hats.target.push({s:13,p:60,d:1,v:90},{s:15,p:60,d:1,v:90})
+   hats.target.sort((a,b)=>a.s-b.s)
+   hats.why+=' Add two extra ticks between the last eighth notes and the loop. Listen for them when you add swing.'
+  }
+ }
+ // Two-bar phrases need a full-length rhythm bed and responses.
+ const long=new Set(list.filter(l=>l.kind==='notes'&&l.target.some(n=>n.s+n.d>16)).map(l=>l.build))
+ for(const l of list){
+  if(!long.has(l.build)||l.kind!=='notes'||l.target.some(n=>n.s>=16))continue
+  l.target.push(...l.target.map(n=>({...n,s:n.s+16})))
+  l.why+=' Repeat the part in bar two to keep the pulse under the longer phrase.'
+ }
+ reviews.set(j,list)
+ return list
+}
+function startBuild(j,task){
+ if(task.checkpoint)return make(task).p
+ if(task.final)return startSong(j)
+ const p=Sound.project(),group=review(j).filter(l=>l.build===task.build)
+ p.bpm=group.some(l=>l.kind==='tempo')?88:chapters[j].bpm
+ p.seq=[0]
+ while(p.patterns.length<=Math.max(...group.map(l=>l.pattern)))p.patterns.push(Sound.blank())
+ if(group.some(l=>l.kind==='notes'&&l.target.some(n=>n.s+n.d>16)))p.bars=2
+ for(const l of group){
+  if(l.kind==='song')return make(l).p
+  if(l.kind!=='fx')continue
+  const src=make(l).p
+  const fx=p.tracks[l.i].fx,initial=Sound.project().tracks[l.i].fx
+  for(const [key,v] of Object.entries(src.tracks[l.i].fx))if(initial[key]!==v)fx[key]=v
+  if(!group.slice(0,group.indexOf(l)).some(t=>t.kind==='notes'&&t.i===l.i&&t.pattern===l.pattern))p.patterns[l.pattern][l.i]=src.patterns[0][l.i]
+  if(l.param==='duck'&&!group.some(t=>t.i===0))p.patterns[l.pattern][0]=src.patterns[0][0]
+ }
+ for(const l of group)if(l.kind==='fx')p.tracks[l.i].fx[l.param]=make(l).p.tracks[l.i].fx[l.param]
+ return p
+}
+function syncBuild(p,j,task,through){
+ if(task.checkpoint)return
+ const built=review(j).slice(0,through+1).filter(l=>l.build===task.build)
+ if(task.final)return linkSong(p,j,built.length-1)
+ if(task.kind==='song')return
+ p.seq=[...new Set(built.map(l=>l.pattern))]
+ if(j<2)return
+ for(const k of p.seq.slice(1))for(let i=0;i<3;i++){
+  if(!built.some(l=>l.kind==='notes'&&l.pattern===k&&l.i===i))p.patterns[k][i]=p.patterns[0][i].map(n=>({...n}))
+ }
+}
+return {chapters,sequence,make,review,startBuild,syncBuild}
 })()

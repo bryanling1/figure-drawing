@@ -133,7 +133,7 @@ function engine(c,p){
    const {cut,duck}=buses[i]??=bus(c,limiter,f,step)
    if(f.sweep){
     cut.frequency.setValueAtTime(f.cutoff,time)
-    cut.frequency.exponentialRampToValueAtTime(Math.min(18000,f.cutoff*2**(f.sweep/25)),time+step*15.9)
+    cut.frequency.exponentialRampToValueAtTime(Math.min(18000,f.cutoff*2**(f.sweep/25)),time+step*(16*(p.bars||1)-.1))
    }
    if(f.duck&&!p.tracks[0].mute)for(const k of pattern[0].slice().sort((a,b)=>a.s-b.s)){
     const at=time+k.s*step
@@ -156,7 +156,7 @@ function stop(){
 }
 function play(p,seq,loop,onTick,onEnd){
  stop()
- const c=unlock(),e=engine(c,p),start=c.currentTime+.08,bar=e.step*16
+ const c=unlock(),e=engine(c,p),start=c.currentTime+.08,bar=e.step*16*(p.bars||1)
  run={engine:e};let next=0
  function frame(){
   const now=c.currentTime-start
@@ -176,9 +176,9 @@ function preview(p,i,n){
  setTimeout(e.stop,1000)
 }
 async function bounce(p){
- const rate=44100,frames=Math.ceil((p.seq.length*240/p.bpm+4)*rate)
+ const rate=44100,frames=Math.ceil((p.seq.length*240*(p.bars||1)/p.bpm+4)*rate)
  const c=new OfflineAudioContext(2,frames,rate),e=engine(c,p)
- p.seq.forEach((n,i)=>e.bar(n,i*240/p.bpm))
+ p.seq.forEach((n,i)=>e.bar(n,i*240*(p.bars||1)/p.bpm))
  const rendered=await c.startRendering(),buf=new ArrayBuffer(44+frames*4),v=new DataView(buf)
  const str=(i,s)=>[...s].forEach((a,k)=>v.setUint8(i+k,a.charCodeAt(0)))
  str(0,'RIFF');v.setUint32(4,36+frames*4,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true)
