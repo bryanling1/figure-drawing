@@ -462,6 +462,99 @@ function make(lesson){
  return {p,i,kind,param,target}
 }
 const sequence=chapters.flatMap((ch,j)=>[...ch.lessons,{name:'Memory review · '+(j+1),id:j+'-r',j,review:true}])
-const review=j=>chapters.slice(0,j+1).map((ch,k)=>ch.lessons[(j+k*2)%6])
-return {chapters,sequence,make,review}
+// A review is a single multitrack song. Each task owns one channel in
+// one section, one mixer control, the tempo or the shared bar order.
+const parts=[
+ [0,'First motif','P 0C5 4E5 8G5 12E5','Start a four-note call. Climb the home triad, then return to its middle note.'],
+ [0,'Set the pulse','K 0 4 8 12','Place a low pulse under the keyboard. Keep the first hit together with the first key.'],
+ [0,'Light and shade','H 0/1/90 2/1/40 4/1/80 6/1/40 8/1/90 10/1/40 12/1/80 14/1/40','Alternate strong and soft hats so the quiet replies fill the gaps between keys.'],
+ [0,'Backbeat and pickup','S 4 12 15/1/40','Answer the kick on two and four. Add a quiet pickup into the loop.'],
+ [0,'Return home','L 8G5 10E5 12D5 14C5','Answer the second half of the keyboard phrase. Descend to the home note.'],
+ [0,'Harmonic floor','A 0c/14','Sustain the home triad beneath the short motif. Leave a breath before it repeats.'],
+ [1,'Change the harmony','P 0am/8 8f/8','Build the lift. Move from the minor sixth chord to the fourth over the same pulse.'],
+ [1,'Connect common tones','A 0amc/8 8fac/8','Keep the common tones close as the keys change. Let the pad hold the upper notes.'],
+ [0,'Lock in the bass','B 0C3/3 6G3 8C3/3 14G3','Connect the low root to the kick. Use the fifth to anticipate the next strong beat.'],
+ [1,'Raise the hook','L 0E5 2G5 4A5/4 8F5 10A5 12C6/4','Answer the opening call with two rising shapes, one over each chord.'],
+ [0,'Sing the opening','V 0E5/3 3D5/1 4C5/4','Give the singer the first half and leave the second half for the lead.'],
+ [0,'Answer below','G 6G4/1 14C4/1','Punctuate the vocal and lead endings with two short lower notes.'],
+ [0,'Hollow lead','L.wave=3','Choose the hollow waveform so the lead separates from the triangle keys.'],
+ [0,'Pad entrance','A.attack=200','Soften the chord attack. Let the keys speak before the bed swells.'],
+ [1,'Tame the lift','L.cutoff=1800','Soften the high buzz so the highest note does not overpower the chords.'],
+ [0,'Bass space','B.duck=60','Let the kick briefly turn down the bass wherever they overlap.'],
+ [2,'Hook arpeggio','P 0C5 2E5 4G5 6C6 8G4 10B4 12D5 14G5','Open the hook with two broken chords. Answer the home chord with the dominant.'],
+ [2,'Guitar grip','G 0C4/6 0G4/6 8G3/6 8D4/6','Support each broken chord with a sustained root and fifth.'],
+ [1,'Fill into the hook','H 2 6 10 12 13 14 15','Keep the offbeats. Double the speed in the last beat of the lift.'],
+ [0,'Sample punctuation','X 7C5/1 15G5/1','Fire a short chop just before the middle and next bar. Keep the main phrase clear.'],
+ [2,'Flip the chop','X 2G5/1 6C5/1 14G5/1','Answer the first chop with different accents in the hook.'],
+ [0,'Arrange the sections','@AABCC','Start with the opening twice, rise to the hook and repeat the payoff.'],
+ [1,'Pre-chorus voice','V 0A4/6 8C5/6','Sing two steady notes beneath the more active climbing lead.'],
+ [2,'Chorus title','V 0G5/4 4E5 6G5 8D5/6','Hold the title above the first chord. Settle onto the fifth of the second.'],
+ [3,'Bridge contrast','A 0dm/8 8g7/8','Strip the beat away for the bridge. Use the second chord to lead home.'],
+ [2,'Pop answer','L 12B5 14G5','Reserve a high reply for the last beat of the chorus.'],
+ [1,'Change the texture','X 3A4/1 11F5/1','Pass the spotlight to two tiny sample cuts between the rising phrases.'],
+ [3,'Rock bridge','G 0D4/6 0A4/6 8G4/6 8D5/6','Double the bridge roots with open fifths. Leave room before each change.'],
+ [2,'Dance bass','B 2C3 6C3 10G3 14G3','Place the chorus bass between the kicks. Follow the two guitar roots.'],
+ [3,'Half-time break','S 8','One snare halfway through the bridge makes the song feel slower at the same BPM.'],
+ [3,'Broken kick','K 0 10','Put the second kick just after the bridge snare to pull the beat forward.'],
+ [3,'Bridge take','V 0F5/5 8D5/5','Sing the minor third and then a stable chord tone. Leave space between takes.'],
+ [3,'Harmony answer','L 0D5/5 8B4/5','Support the bridge voice a third below. Keep both endings aligned.'],
+ [0,'Vocal focus','A.level=30','Pull the shared pad behind the vocal so the opening words remain clear.'],
+ [2,'Clear low chords','G.hp=170','Remove some low guitar energy to make space for the offbeat bass.'],
+ [0,'Control the voice','V.threshold=-26','Catch the louder vowels gently. Listen for a smaller jump between syllables.'],
+ [0,'Room for the singer','V.wet=20','Add a small reflected voice behind the direct line. Keep the lyric in front.'],
+ [2,'Echo the reply','L.echo=25','Send a quiet echo from the hook across the last beat.'],
+ [1,'Reveal the lead','L.sweep=60','Open the lead filter through the lift to increase brightness before the chorus.'],
+ [2,'Guitar placement','G.pan=-30','Move the guitar left of the central title so it remains audible under the voice.'],
+ [0,'Remove bass blur','B.release=40','Shorten the bass tail to recover the space after the root.'],
+ [0,'Humanize the beat','S.shift=15','Lay the snare slightly behind the kick without slowing the song.'],
+ [0,'Reference speed','tempo=112','Match the reference pulse. Compare how the same opening groove feels at the new speed.'],
+ [3,'New answer','P 2F5 6D5 10B4 14G4','Borrow only the descending direction of the opening answer. Use the bridge chords and new gaps.'],
+ [3,'Signature sound','X 6D5/1 14G5/1','Bring the chop back on two offbeats so the bridge belongs to this song.'],
+ [1,'Bass lift','B 0A3/6 8F3/4 12G3/3','Change the bass under the lift. Approach the chorus root from the fifth.'],
+ [2,'Widen the chorus','A 0c/8 8g/8','Reinforce the chorus with the two sustained triads. Let the arpeggio remain distinct.'],
+ [3,'Return cue','H 10/1/40 12/1/60 14/1/80 15/1/100','Add a short rising hat fill to signal the return from the bridge.'],
+ [2,'Polish the keys','P.release=60','Clear the space between notes in the chorus arpeggio.'],
+ [2,'Peak balance','K.level=55','Reduce the kick across the song so the full chorus has headroom.'],
+ [3,'Final handoff','B 0D3/6 8G3/5 14B3','Finish the bridge with a leading tone that resolves when the chorus returns.']
+]
+const plans=new Map()
+function review(j){
+ if(plans.has(j))return plans.get(j)
+ const style=j%4,shift=[0,0,2,-2][style]
+ const title=['Daybreak · Pop','Pulse · House','Signal · Rock','Orbit · Half-time'][style]
+ const list=parts.slice(0,j+1).map(([pattern,name,code,why],k)=>{
+  if(k===1)code=['K 0 6 8 14','K 0 4 8 12','K 0 6 8 10','K 0 3 10 14'][style]
+  if(k===3&&style===3){code='S 8 15/1/40';why='Give the opening a half-time snare, with a ghost hit before the repeat.'}
+  if(k===21&&j>=24){
+   code=j>=47?'@AABCCABCCDBCCA':'@AABCCDC'
+   why='Use A for the verse, B for the lift, C for the hook and D for the bridge. Return to the hook after the bridge.'
+  }
+  if(k===42)code='tempo='+[112,126,140,146][style]
+  const task={name,code,why,j:k,k,id:'mix-'+j+'-'+k,pattern,title}
+  const {i,target,kind,param}=make(task)
+  if(kind==='notes'&&i>=3)for(const n of target)n.p+=shift
+  return {...task,i,target,kind,param}
+ })
+ plans.set(j,list);return list
+}
+function startSong(j){
+ const p=Sound.project()
+ p.seq=[0];p.bpm=[104,120,128,138][j%4]
+ return p
+}
+// Carry the rhythm section through the song until an independent
+// arrangement for that track is introduced. Never overwrite student edits.
+function linkSong(p,j,through){
+ const built=review(j).slice(0,through+1)
+ const owns=(pattern,i)=>built.some(l=>l.kind==='notes'&&l.pattern===pattern&&l.i===i)
+ for(let k=1;k<4;k++){
+  if(!built.some(l=>l.pattern===k))continue
+  for(const i of [0,1,2])if(!owns(k,i)&&k!==3)p.patterns[k][i]=p.patterns[0][i].map(n=>({...n}))
+ }
+ if(through<21)p.seq=[...new Set(built.map(l=>l.pattern))]
+ // Give the planned bridge a preview of its two harmony changes
+ // until the learner records the pad in section D.
+ if(j>=24&&through>=21&&through<24)p.patterns[3][8]=review(j)[24].target.map(n=>({...n}))
+}
+return {chapters,sequence,make,review,startSong,linkSong}
 })()

@@ -435,13 +435,14 @@ by('full').onclick=async()=>{
 function score(){
  const {width:w,height:h}=canvas, pixels=ctx.getImageData(0,0,w,h).data
  const s=$('#work .sheet').getBoundingClientRect(),r=canvas.getBoundingClientRect()
- const ink=[],target=[]
+ const ink=[],target=[],starts=[]
  const stride=Math.max(1,Math.floor(w/r.width*s.width/250))
  for(let y=0;y<h;y+=stride)for(let x=0;x<w;x+=stride){
   if(pixels[(y*w+x)*4+3]>8)ink.push([(x*r.width/w+r.left-s.left)*400/s.width,(y*r.height/h+r.top-s.top)*400/s.width])
  }
  if(ink.length<6)return null
  for(const d of task[3]){
+  starts.push(target.length)
   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
   path.setAttribute('d',d)
   const len=path.getTotalLength()
@@ -491,6 +492,38 @@ function score(){
   return total/a.length
  }
  by('guide').style.transform=overlay
+ if(task[2].groups){
+  // Fit the whole drawing once. A correctly drawn hand at the wrong
+  // shoulder must not receive its own independent translation or scale.
+  const buckets=new Map()
+  for(const p of ink){
+   const key=Math.floor(p[0]/16)+','+Math.floor(p[1]/16)
+   if(!buckets.has(key))buckets.set(key,[])
+   buckets.get(key).push(p)
+  }
+  starts.push(target.length)
+  const parts=task[2].groups.map(({name,start,count})=>{
+   let points=0
+   for(let k=start;k<start+count;k++){
+    let hits=0
+    for(let j=starts[k];j<starts[k+1];j++){
+     const [x,y]=target[j]
+     let d=16
+     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+      const nearby=buckets.get((Math.floor(x/16)+a)+','+(Math.floor(y/16)+b))
+      if(nearby)for(const [u,v] of nearby)d=Math.min(d,Math.hypot(x-u,y-v))
+     }
+     hits+=Math.min(1,(16-d)/11)
+    }
+    points+=hits/(starts[k+1]-starts[k])
+   }
+   return {name,value:Math.round(points*100/count)}
+  })
+  const coverage=parts.reduce((sum,p)=>sum+p.value,0)/parts.length
+  const value=Math.round(coverage*.8+match(ink,target)*20)
+  const lowest=parts.reduce((a,b)=>a.value<b.value?a:b)
+  return {value,parts,tip:lowest.value<85?'Practice · '+lowest.name:'Good match'}
+ }
  const coverage=match(target,ink),precision=match(ink,target)
  const value=Math.round(100*2*coverage*precision/(coverage+precision||1))
  return {value,tip:value>=85?'Good match':coverage<precision?'Cover more of the blue line':'Stay closer to the blue line'}
@@ -3318,67 +3351,268 @@ function prepareLineKeys(){
 }
 prepareLineKeys()
 
-// Reuse the finished guide layers without adding the assessed strokes to them.
-// Append IDs in storage order, but select material in syllabus order.
+// Each pose owns a single set of joints. Details are attached to those
+// joints, never pasted in from another lesson's coordinate system.
 const reviewStart=course.length
-const turns=[
- ['Front view','Wide stance','Face forward. Stack an oval head, a broad chest and a short hip box. Spread both legs. Let the arms hang out to the sides.',
-  [oval(200,72,34,43),'M103 140L297 140L255 297L145 297Z','M145 317L255 317L274 377L126 377Z','M156 377L87 550','M244 377L313 550','M103 140L49 311','M297 140L351 311']],
- ['Back view','Reaching overhead','Draw the head from behind. Tilt the chest up on the right. Mark the spine, add level hips and two straight legs. Raise the arm on the right and leave the other down.',
-  [oval(190,75,34,44),'M106 173L283 124L255 273L148 303Z','M146 316L256 316L273 375L129 375Z','M157 375L148 550','M245 375L254 550','M106 173L62 333','M283 124L349 32','M190 119Q213 198 200 288']],
- ['Side view','Long step','Face right. Put the head ahead of a narrow, leaning chest. Add a small hip box. Step right with a bent leg. Stretch the other leg back and swing the arms apart.',
-  [oval(249,83,33,42),'M178 134L270 151L208 298L117 279Z','M117 295L211 315L198 371L106 352Z','M181 367L292 410L265 549','M128 357L41 544','M217 159L119 215L71 165','M235 163L281 238L358 196','M279 75L294 91L279 96']],
- ['Three-quarter view','Turning right','Turn the head right. Show a wide front and a narrow right side on the chest. Shift the hip box left. Keep one leg straight and step right with the other. Reach to the right.',
-  [oval(228,80,37,45),'M117 145L246 168L225 300L105 279Z','M111 299L245 319L231 375L105 358Z','M132 362L128 548','M213 373L286 437L321 529','M117 145L65 311','M282 145L372 234','M246 168L288 137L264 275L225 300','M240 38Q266 80 240 122']]
-]
-// In a mixed review there may be no preceding picture to compare against.
-const recallDirections={
- '1/Toward you':'Draw an oval head with a curved center line above a chest box. Show a narrow side of the box. Point the arm toward you with a large oval for the wrist and two short edges running back to the shoulder.',
- '3/Three-quarter turn':'Draw the head above an egg-shaped rib cage. Bow the chest line right. Show a narrow side on the hip box. Add both arms and legs, bringing one knee forward.',
- '3/Side stride':'Draw a small head above an egg-shaped rib cage. Mark its front edge on the right. Add a narrow hip box. Swing the near arm back as the near leg steps forward. Reverse the far arm and leg.',
- '12/At rest':'Below the collarbones, draw the two upper breast curves. Leave a gap over the breastbone. Add the two lower folds and a short curved guide across each breast.',
- '12/One arm raised':'Draw both upper breast curves and the raised arm on the right. Add the lower folds and one curved guide across each breast. Lift the curves on the right toward the armpit.',
- '42/Low right lamp':'Curve the shadow edge and dark band around the upper left of the ball. Put the bright spot low on the right and a thin strip of reflected light on the opposite side.',
- '50/Payoff':'Draw a courier in a hat on the right with one empty hand hanging down. On the left, draw the receiver looking down at a rectangular parcel held in both hands.'
-}
 function memorySet(pos){
- const list=[]
- function add(source,label,viewpoint,text,paths,strokeNames,model={}){
-  const info={source,label,viewpoint,text,paths,strokeNames,base:model.base||[],guides:model.guides||[],context:model.context||[],
-   heading:'Memory',teach:false,delayed:true}
-  list.push([label,text,info,paths,'memory'])
- }
- const covered=order.slice(0,pos+1)
- // Space the second pose away from the first. Rotate longer pose sequences
- // on later visits, keeping the same prompts on reload and retry.
- const groups=covered.map((j,k)=>{
-  const views=sets[projectStart+j].filter(t=>t[2].teach&&t[2].parts).map(t=>t[2])
-  return Array.from({length:k===pos?views.length:2},(_,r)=>views[(pos-k+r)%views.length])
- })
- for(let round=0;round<Math.max(...groups.map(g=>g.length));round++){
-  groups.forEach((group,k)=>{
-   const v=group[round],j=covered[k]
-   if(!v)return
-   const title=chapters[j]+(v.label===v.viewpoint?'':' · '+v.label)
-   add(j,title,v.viewpoint,recallDirections[j+'/'+v.label]||v.parts.map(p=>p.text).join(' '),v.paths,v.strokeNames,v)
+ const learned=new Set(order.slice(0,pos+1))
+ const poses=[
+  ['Male · standing at rest','Front','rest','Both feet are planted. Hang both arms beside the hips.'],
+  ['Male · standing at rest','Back','rest','Turn the same man away. Keep his shoulders level and show the backs of his heels.'],
+  ['Male · standing at rest','Side','rest','Face right. The near arm hangs over the ribs. Set the far foot slightly forward.'],
+  ['Female · weight on one leg','Three-quarter','shift','Turn toward the right. Support her on the straight leg at the left of the page. Let the other knee bend.'],
+  ['Female · standing at rest','Front','rest','Keep her shoulders relaxed, hips level and hands open.'],
+  ['Female · reaching up','Back','reach','Lift the arm on the right of the page above her head. Raise that shoulder and let the other arm hang.'],
+  ['Male · pointing','Three-quarter','point','Face right. Extend one arm at shoulder height and look along it. Let the other arm hang.'],
+  ['Female · taking a step','Side','walk','Face right. Swing the near arm back and step forward with the near leg.']
+ ]
+ if(learned.has(18))poses.push(['Male · older adult with cane','Three-quarter','elder','Lean forward slightly. Set the hips left of the ribs. Bend the arm on the right of the page to rest the hand on a vertical cane.'])
+ if(learned.has(37))poses.push(['Male · running','Side','run','Lean toward the right. Drive one knee forward, fold the trailing leg and pump the opposite arm forward.'])
+ if(learned.has(38))poses.push(['Female · jumping','Front','jump','Reach both arms up in a V. Bend both knees out and lift both feet clear of the ground.'])
+ if(learned.has(39))poses.push(['Male · pushing','Side','push','Face right. Plant both palms on the wall. Bend the front knee and drive from the straight back leg.'])
+ return poses.map(([label,view,pose,direction],index)=>{
+  const side=view==='Side',back=view==='Back',turn=view==='Three-quarter',female=label.startsWith('Female')
+  const shift=pose==='shift',reach=pose==='reach',point=pose==='point',walk=pose==='walk',run=pose==='run',jump=pose==='jump',push=pose==='push',elder=pose==='elder'
+  const moving=walk||run||jump||push
+  const groups=[],paths=[],strokeNames=[]
+  let group
+  function section(name,why){
+   group={name,why,start:paths.length,count:0}
+   groups.push(group)
+  }
+  const pt=(x,y)=>Math.round(x*10)/10+' '+Math.round(y*10)/10
+  const add=(name,d)=>{strokeNames.push(name);paths.push(d);group.count++}
+  const line=(name,a,b)=>add(name,'M'+pt(...a)+'L'+pt(...b))
+  const ring=(name,x,y,w,h)=>add(name,oval(x,y,w,h))
+  const has=j=>learned.has(j)
+  const cx=point?120:push?222:run?223:shift?188:200
+  const cy=jump?177:run?156:push?170:reach?185:200
+  const bx=cx-(elder?22:push?66:run?52:shift?-16:point?10:0),by=cy+110
+  const hx=cx+(elder?24:side?run||push?36:10:turn?9:0),hy=cy-(elder?109:run||push?94:jump?99:124)
+  const sw=side?11:(female?54:62)*(turn?.76:1),hw=side?9:(female?34:29)*(turn?.77:1)
+  const rw=side?34:turn?41:female?43:49
+  const pw=side?30:female?48:43
+  const shoulders=[[cx-sw,cy-(jump?68:51)],[cx+sw,cy-(reach?73:jump?68:shift?42:51)]]
+  const hips=[[bx-hw,by-(shift?10:0)],[bx+hw,by+(shift?9:0)]]
+  const arms=shoulders.map(([x,y],k)=>{
+   const sign=k?1:-1
+   if(jump)return [[x,y],[x+sign*60,y-60],[x+sign*94,y-84]]
+   if(reach&&k)return [[x,y],[x+55,59],[x-15,35]]
+   if(point&&k)return [[x,y],[x+91,y-2],[x+166,y-6]]
+   if(elder&&k)return [[x,y],[cx+70,226],[cx+132,265]]
+   if(push)return [[x,y],[x+54,y+(k?24:44)],[365,y+(k?-15:40)]]
+   if(run)return [[x,y],...(k?[[277,169],[345,123]]:[[126,157],[163,228]])]
+   if(walk)return [[x,y],...(k?[[249,213],[309,258]]:[[143,224],[130,290]])]
+   if(side)return [[x,y],[x-12,cy+40],[x+11,cy+118]]
+   return [[x,y],[x+sign*9,cy+39],[x+sign*(shift&&k?33:14),cy+119]]
   })
- }
- // Fill viewpoint gaps even before the first anatomy chapter. Each box is
- // split into opposite edges, matching the construction lessons.
- turns.forEach(([view,label,prompt,raw],index)=>{
-  if(index!==pos%4&&list.some(t=>t[2].viewpoint===view))return
-  const paths=raw.flatMap(pairedEdges)
-  const names=['Head',...['chest','hips'].flatMap(part=>['Top','Bottom','Left','Right'].map(edge=>edge+' of '+part)),
-   index===2?'Forward leg':'Left leg',index===2?'Trailing leg':'Right leg','Arm on left','Arm on right',
-   ...[[],['Spine'],['Nose in profile'],['Side of chest','Face center']][index]]
-  add(null,label,view,prompt,paths,names)
+  const legs=hips.map(([x,y],k)=>{
+   const sign=k?1:-1
+   if(run)return [[x,y],...(k?[[296,300],[275,429]]:[[98,362],[25,274]])]
+   if(push)return [[x,y],...(k?[[271,386],[245,536]]:[[93,401],[33,536]])]
+   if(jump)return [[x,y],[x+sign*48,by+92],[x+sign*7,by+164]]
+   if(walk)return [[x,y],...(k?[[274,416],[305,536]]:[[144,419],[93,515]])]
+   if(side)return [[x,y],[x+(k?25:7),425],[x+(k?34:-8),536]]
+   if(shift)return [[x,y],...(k?[[256,416],[279,527]]:[[177,423],[174,536]])]
+   return [[x,y],[x+sign*3,425],[x+sign*12,536]]
+  })
+  // Local offset u is perpendicular to the bone. t runs from joint to joint.
+  function along(a,b,t,u=0){
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)
+   return [a[0]+t*dx-u*dy/len,a[1]+t*dy+u*dx/len]
+  }
+  function body(name,d){add(name,d.replace(/(-?\d+) (-?\d+)/g,(_,x,y)=>pt(cx+Number(x),cy+Number(y))))}
+  function face(name,d){add(name,d.replace(/(-?\d+) (-?\d+)/g,(_,x,y)=>pt(hx+Number(x),hy+Number(y))))}
+  const sides=side&&pose==='rest'?[0]:[0,1]
+  const sideName=k=>side?(k?'Far':'Near'):(k?'Page right':'Page left')
+  section('Place the figure','Start with the biggest shapes. Keep a small gap between the ribs and the belt so the waist can bend.')
+  ring('Head oval',hx,hy,side?28:26,33)
+  if(has(2))add('Action from head through spine to pelvis','M'+pt(hx,hy+30)+'Q'+pt(cx-(side?23:9),cy)+' '+pt(bx,by))
+  line('Shoulder tilt',...shoulders)
+  ring('Rib cage',cx,cy,rw,61)
+  const top=by-35,bottom=by+16,slope=shift?9:side?6:0
+  const belt=[[bx-pw,top-slope],[bx+pw,top+slope],[bx-pw+6,bottom-slope],[bx+pw-6,bottom+slope]]
+  for(const [name,a,b] of [['Belt top',0,1],['Belt bottom',2,3],['Left edge of pelvis',0,2],['Right edge of pelvis',1,3]])line(name,belt[a],belt[b])
+  if(has(1)){
+   const off=side?rw-6:turn?18:0
+   add(back?'Back center':'Turn of chest','M'+pt(cx+off,cy-60)+'Q'+pt(cx+off*1.65,cy)+' '+pt(cx+off*.65,cy+56))
+   if(turn||side)line('Turn of belt',[bx+pw*.5,top+slope*.5],[bx+pw*.45,bottom+slope*.5])
+  }
+  section('Connect the joints','Attach the arms to the shoulder ends and the legs inside the hip box. Bend each chain at its middle joint.')
+  for(const k of sides){
+   const [a,b,c]=arms[k]
+   line(sideName(k)+' upper arm',a,b);line(sideName(k)+' forearm',b,c)
+  }
+  for(const k of [0,1]){
+   const [a,b,c]=legs[k]
+   line(sideName(k)+' thigh',a,b);line(sideName(k)+' shin',b,c)
+   if(!has(6))line(sideName(k)+' foot direction',c,[c[0]+(side||turn?31:k?17:-17),c[1]+16])
+  }
+  if(has(1))for(const k of sides){
+   ring(sideName(k)+' elbow',...arms[k][1],7,7)
+   ring(sideName(k)+' wrist',...arms[k][2],5,4)
+  }
+  if(!has(6))for(const k of sides){
+   const [,b,c]=arms[k]
+   line(sideName(k)+' hand direction',c,push?[c[0],c[1]-26]:along(b,c,1+26/Math.hypot(b[0]-c[0],b[1]-c[1])))
+  }
+  if(elder){
+   section('Support','Fit the handle beneath the palm. Drop the shaft straight to foot level.')
+   line('Cane handle',[324,275],[358,275])
+   line('Cane shaft',[343,275],[343,554])
+  }
+  if(has(3)){
+   section('Join the torso','The neck joins the skull to the shoulder line. Curve the waist between the ribs and the hip box.' )
+   for(const k of [0,1]){
+    const sign=k?1:-1,[sx,sy]=shoulders[k]
+    add(sideName(k)+' neck slope','M'+pt(hx+sign*12,hy+25)+'L'+pt(cx+sign*14,cy-66)+'L'+pt(sx,sy))
+    add(sideName(k)+' waist','M'+pt(cx+sign*rw,cy-12)+'Q'+pt((cx+bx)/2+sign*(rw-15),cy+56)+' '+pt(...belt[k]))
+   }
+  }
+  if(has(4)){
+   section('Build the trunk',back?'Set the blades on the back of the rib cage. Follow the lifted shoulder when placing its blade.':'Wrap the muscles around the rib cage. Stop at the belt before starting the legs.')
+   if(!side&&!back){
+    for(const k of [0,1]){
+     const sign=k?1:-1,[sx,sy]=shoulders[k]
+     line(sideName(k)+' collarbone',[cx+(turn?15:0),cy-42],[sx,sy+4])
+     if(has(11))add(sideName(k)+' chest muscle','M'+pt(sx,sy+12)+'Q'+pt(cx+sign*rw*.7,cy+8)+' '+pt(cx+(turn?15:0)+sign*4,cy-4))
+     if(has(12)&&female)add(sideName(k)+' lower breast curve','M'+pt(cx+sign*rw,cy-17)+'Q'+pt(cx+sign*rw*.72,cy+19)+' '+pt(cx+(turn?13:0)+sign*5,cy+2))
+    }
+    if(has(11))body('Rib arch','M-34 29Q0 0 34 29')
+   }else if(back){
+    for(const k of [0,1]){
+     const sign=k?1:-1,[sx,sy]=shoulders[k]
+     if(has(10)){
+      line(sideName(k)+' blade ridge',[sx,sy],[cx+sign*17,sy+19])
+      add(sideName(k)+' blade tip','M'+pt(cx+sign*17,sy+19)+'L'+pt(cx+sign*(reach&&k?37:21),sy+54)+'L'+pt(sx-sign*10,sy+9))
+     }
+     if(has(13))add(sideName(k)+' broad back muscle','M'+pt(sx,sy+12)+'Q'+pt(cx+sign*40,cy+39)+' '+pt(bx+sign*17,top+3))
+    }
+    if(has(13))add('Sacrum between hip dimples','M'+pt(bx-13,top+9)+'L'+pt(bx,by+1)+'L'+pt(bx+13,top+9)+'Z')
+   }else{
+    body('Shoulder blade in profile','M-31 -39L-6 -31L-29 0')
+    if(has(12))body('Chest in profile',female?'M24 -40Q57 -2 29 4':'M24 -40Q41 -10 30 0')
+   }
+   if(has(9))line(back?'Nape':'Neck muscle',[hx-10,hy+22],[cx+(turn?13:0),cy-44])
+   if(has(17))add('Fold at the waist','M'+pt(bx-23,top-7)+'q20 7 38 2')
+  }
+  function outline(name,a,b,r1,r2,bulge){
+   for(const sign of [1,-1]){
+    const xy=(t,u)=>pt(...along(a,b,t,u*sign))
+    add(name+(sign===1?' · first edge':' · opposite edge'),'M'+xy(0,r1)+'Q'+xy(.38,r1+bulge)+' '+xy(1,r2))
+   }
+  }
+  if(has(14)){
+   section('Shape the limbs','The bones set the direction. Keep the upper arms slim and narrow each forearm toward its wrist.')
+   for(const k of sides){
+    const [a,b,c]=arms[k],r=female?10:12
+    ring(sideName(k)+' shoulder cap',...a,r,r+1)
+    outline(sideName(k)+' upper arm',a,b,r,7,2)
+    outline(sideName(k)+' forearm',b,c,7,5,4)
+   }
+   if(has(15))for(const k of [0,1]){
+    const [a,b,c]=legs[k]
+    const sign=k?1:-1
+    const outer=along(a,b,0,-sign*(side?18:20))
+    add(sideName(k)+' hip to outer thigh','M'+pt(...belt[k])+'Q'+pt(bx+sign*(pw+4),by-6)+' '+pt(...outer))
+    outline(sideName(k)+' thigh',a,b,side?18:20,12,5)
+    if(has(16)){
+     ring(sideName(k)+(back?' knee crease':' kneecap'),...b,11,9)
+     outline(sideName(k)+' calf',b,c,12,7,8)
+    }
+   }
+  }
+  if(has(5)){
+   section('Head and expression',back?'The ears and nape tell us the head faces away. Leave the face hidden.':'Place the eyes halfway down the head. On the turned face, give the far eye less space.')
+   if(!back){
+    face('Jaw and chin',side?'M-12 12L9 32L23 23L23 13':'M-24 8L-18 22Q0 44 19 20L24 7')
+    if(has(19))face('Cheek plane',side?'M-7 6L12 10':'M-21 6L-12 10')
+    if(has(20))face('Eye level',side?'M-13 -1L24 -2':'M-24 0Q0 4 24 0')
+    const mid=side?22:turn?10:0
+    for(const k of side?[1]:[0,1]){
+     const sign=k?1:-1,x=side?14:turn?k?18:-4:sign*11,w=side||turn&&k?4:6
+     add(sideName(k)+' upper eyelid','M'+pt(hx+x-w,hy)+'q'+w+' -5 '+2*w+' 0')
+     if(has(22))add(sideName(k)+' lower lid','M'+pt(hx+x-w,hy)+'q'+w+' 5 '+2*w+' 0')
+     if(has(23))ring(sideName(k)+' iris',hx+x+(point||side?2:0),hy,1.5,2)
+     if(has(26))line(sideName(k)+' eyebrow',[hx+x-w,hy-(jump?11:7)],[hx+x+w,hy-(run?4:8)])
+    }
+    if(has(24))add('Nose tip','M'+pt(hx+mid,hy+3)+'l'+(side?'7 8 -7 1':'-2 8 4 0'))
+    if(has(25))add('Mouth','M'+pt(hx+mid-(side?6:8),hy+18)+'q5 '+(jump||shift?6:1)+' '+(side?7:14)+' 0')
+    if(has(27)&&shift)face('Smile crease','M17 16L19 19')
+    if(has(28)&&(point||elder))face('Cheek crease','M-11 7L-6 9')
+   }
+   if(has(21))for(const k of side?[0]:[0,1])ring(sideName(k)+' ear',hx+(side?-9:k?25:-25),hy+5,4,8)
+   if(back)face('Nape line','M-14 23Q0 28 14 23')
+  }
+  if(has(29)){
+   section('Hair silhouette','Leave room over the skull. Group the locks and follow the turn of the head.')
+   face('Hair volume','M-27 11Q-39 -39 0 -40Q34 -40 28 10')
+   face('Hairline',back?'M-27 9L-17 23L0 18L15 25L27 9':'M-26 7Q-16 -5 -9 -20L-3 -9L4 -22Q16 -15 26 2')
+   if(has(30))face('Lock from the part','M-6 -38Q-23 -28 -25 -7')
+   if(has(31)&&female)face('Gathered hair',side?'M-29 -18Q-56 -17 -49 42Q-32 22 -25 -7':back?'M-7 -8Q-30 24 -8 55Q7 26 5 -8Z':'M-28 -15Q-45 12 -32 44L-19 22')
+   if(has(32)&&moving)face('Trailing lock','M-21 -32Q-37 -16 -54 -25')
+  }
+  if(has(6)){
+   section('Hands and feet','Join the palm to the wrist, then aim the fingers. Start the heel under the ankle and check which foot carries weight.')
+   for(const k of sides){
+    const [,b,c]=arms[k],aim=point&&k||push
+    const end=push?[c[0],c[1]-30]:along(b,c,1+30/Math.hypot(c[0]-b[0],c[1]-b[1]))
+    const h=(t,u)=>pt(...along(c,end,t,u)),name=sideName(k)
+    add(name+' palm','M'+h(0,-5)+'L'+h(.52,-8)+'L'+h(.52,8)+'L'+h(0,5))
+    if(has(33))line(name+' thumb',along(c,end,.21,6),along(c,end,.74,11))
+    if(has(34))add(name+' fingers','M'+h(.52,-7)+'Q'+h(aim?.88:1.29,0)+' '+h(.52,7))
+    if(has(35)&&aim)line(name+' extended index',along(c,end,.52,-6),along(c,end,point?1.42:1,-6))
+   }
+   for(const k of [0,1]){
+    const [,b,[x,y]]=legs[k],name=sideName(k),dir=side||turn?1:k?1:-1
+    const toe=run&&!k||jump?28:17,span=side?33:back?11:20
+    add(name+' heel and toes','M'+pt(x-7*dir,y-3)+'l0 17 '+dir*(span+6)+' '+(toe-14)+'q4 -7 '+(-dir*(span-6))+' '+(-toe+4))
+    if(has(36))line(name+' sole',[x-dir*7,y+18],[x+dir*span,y+toe+4])
+   }
+  }
+  if(has(37)&&moving){
+   section('Balance and force','Use the floor or wall to check the contact points. Leave a clear space below airborne feet.')
+   line('Ground',[27,557],[374,557])
+   if(push)line('Wall under hands',[374,52],[374,557])
+   if(has(40))line('Travel direction',[bx-82,by+24],[bx-38,by+24])
+  }
+  if(has(7)){
+   section('Clothing','Wrap the collar around the neck. Let the shirt hang over the waist and bunch at the elbows.')
+   add('Neck opening','M'+pt(cx-19,cy-63)+'q19 '+(back?9:26)+' 38 0')
+   for(const k of sides){
+    const [a,b]=arms[k],name=sideName(k)
+    line(name+' sleeve hem',along(a,b,.48,16),along(a,b,.48,-16))
+    line(name+' sleeve fold',along(a,b,.45,8),along(a,b,.28,-3))
+   }
+   add('Shirt hem','M'+pt(bx-pw-2,top+6-slope)+'q'+pw+' 13 '+(2*pw+4)+' '+slope*2)
+   for(const k of [0,1]){
+    const [a,b]=legs[k]
+    line(sideName(k)+' shorts hem',along(a,b,.46,22),along(a,b,.46,-22))
+   }
+  }
+  if(has(41)){
+   section('Light and finish','Light comes from the upper left. Hatch the shadow side and place a shadow on the ground.')
+   for(let k=0;k<3;k++)line('Neck shadow '+(k+1),[hx+3+k*3,hy+33],[hx-4+k*3,hy+39])
+   if(has(42))add('Turn of shadow on ribs','M'+pt(cx+rw*.48,cy-26)+'q18 28 -4 61')
+   if(has(43))ring('Ground shadow',bx+22,566,run||walk||push?120:68,jump?6:10)
+   if(has(44)&&!back)face('Shadow under chin','M-7 30Q5 36 13 28')
+   if(has(45))face('Shine across hair','M-21 -23L-14 -26L-10 -24L-4 -27')
+   if(has(46)&&!back)face('Graphic hair point','M-19 -12L-15 2L-9 -19')
+   if(has(47))line('Thick edge under sleeve',along(...arms[0].slice(0,2),.5,14),along(...arms[0].slice(0,2),.5,-14))
+   if(has(48)&&moving)for(let k=0;k<2;k++)line('Motion streak '+(k+1),[bx-112,by-50+k*10],[bx-59+k*9,by-50+k*10])
+   if(has(49))line('Horizon behind figure',[15,by-33],[bx-pw-12,by-33])
+   if(has(50)&&point)add('Emphasis at the pointing finger','M381 129L389 121')
+   if(has(8))body('Costume badge','M-15 -23L-7 -29L1 -23L-7 -16Z')
+  }
+  const prompt='Draw the whole figure from memory. '+direction+' '+(has(7)?'Add a T-shirt and shorts. ':'')+(has(41)?'Light it from the upper left. ':'')+'Use Parts for the drawing order.'
+  const info={label,viewpoint:view+' view',text:prompt,paths,strokeNames,groups,base:[],guides:[],context:[],heading:'Memory',teach:false,delayed:true}
+  return [label,prompt,info,paths,'memory']
  })
- return list
 }
 for(let chapter=0;chapter<chapters.length;chapter++){
  const pos=order.indexOf(chapter),list=memorySet(pos),last=list.at(-1)[2]
  const name='Memory review · '+(pos?'Chapters 1–'+(pos+1):'Chapter 1')
- course.push({chapter,cumulative:true,name,why:list.length+' drawings from memory. Try each pose before opening the hint. Resume anytime.',steps:[last],base:last.base,viewpoint:last.viewpoint})
+ course.push({chapter,cumulative:true,name,why:list.length+' whole figures. Draw each pose on one canvas, from construction to the details you’ve learned so far.',steps:[last],base:last.base,viewpoint:last.viewpoint})
  applications.push(list.map(t=>t[2]))
  sets.push(list)
 }
@@ -3593,7 +3827,8 @@ async function importProgress(file){
   if(format!=='figure-studio-1'||!Number.isInteger(incoming.last)||!sets[incoming.last]||!incoming.lessons||Array.isArray(incoming.lessons)||typeof incoming.lessons!=='object')throw Error()
   for(const [key,s] of Object.entries(incoming.lessons)){
    const list=sets[key]
-   if(!Array.isArray(list)||!Number.isInteger(s.index)||!list[s.index]||!Array.isArray(s.history)||!Array.isArray(s.queue)||!['graded','teach','draw','done'].includes(s.phase))throw Error()
+   const oldReview=course[key]?.cumulative&&!s.wholeFigures&&s.index>=0&&s.index<110
+   if(!Array.isArray(list)||!Number.isInteger(s.index)||(!list[s.index]&&!oldReview)||!Array.isArray(s.history)||!Array.isArray(s.queue)||!['graded','teach','draw','done'].includes(s.phase))throw Error()
    if(!s.history.every(a=>Number.isInteger(a.i)&&Number.isFinite(a.value)))throw Error()
    for(const drawing of [s.draft,s.project,...Object.values(s.parked||{})]){
     if(drawing&&!drawing.lines.every(l=>l.pts.every(p=>Array.isArray(p)&&p.every(Number.isFinite))))throw Error()
@@ -3758,7 +3993,7 @@ function home(){
  order.map((j,pos)=>`<details data-chapter="${j}" ${chapterOf(n)===j?'open':''}><summary><svg viewBox="0 0 400 600">${art(thumbs[j]||[...course[j*4+3].base,...pathsOf(course[j*4+3])],'#3655b0',14)}</svg><div><div class="tag">Chapter ${pad(pos)}</div>${chapters[j]}</div><small>${chapterIds(j).filter(isDone).length} / ${chapterIds(j).length}</small>${icon('chevron-down')}</summary>`+
  chapterIds(j).map(i=>{
   const l=course[i],s=data.lessons[i]
-  const status=isDone(i)?'Complete':s?new Set(s.history.map(a=>a.i)).size+' / '+sets[i].length:l.cumulative?sets[i].length+' drawings':i===n?'Up next':''
+  const status=isDone(i)?'Complete':s&&(!l.cumulative||s.wholeFigures)?new Set(s.history.filter(a=>!a.oldReview).map(a=>a.i)).size+' / '+sets[i].length:l.cumulative?sets[i].length+' figures':i===n?'Up next':''
   return `<button class="item ${i===n?'current':''}" data-id="${i}"><span>${l.views&&l.chapter==null?"★":numberOf(i)}</span>${l.views&&l.chapter==null?"Chapter project · ":""}${l.name}<small>${status}</small>${icon(isDone(i)?'circle-check':'chevron-right')}</button>`
  }).join('')+'</details>').join('')
  by('home').insertAdjacentHTML('afterbegin','<a href="./" style="display:inline-block;padding:12px 0 20px;color:inherit;text-decoration:none;font-weight:600">‹ &nbsp; Learn Everything</a>')
@@ -3852,6 +4087,14 @@ function openLesson(i,restart=false){
  id=data.last=i;c=course[i];tasks=sets[i]
  const phase=tasks[0][2].teach?'teach':'draw'
  state=data.lessons[i]??={index:0,phase,history:[],queue:[]}
+ if(c.cumulative&&!state.wholeFigures){
+  // Old review indices identify isolated drills. Archive those drawings
+  // under nonnumeric keys so they never appear on a new pose.
+  const old=Object.fromEntries(Object.entries(state.parked||{}).map(([k,v])=>['old'+k,v]))
+  if(state.draft)old['old'+state.index]=state.draft
+  for(const entry of state.history)entry.oldReview=true
+  Object.assign(state,{wholeFigures:true,index:0,phase,unlocked:0,queue:[],parked:old,draft:null,review:false})
+ }
  if(restart){Object.assign(state,{index:0,phase,queue:[],draft:null,parked:{},review:false})}
  review=!!state.review
  by('home').hidden=true;by('studio').hidden=false
@@ -3867,6 +4110,12 @@ function overview(){
  const avg=state.history.filter(a=>!a.self)
  const score=avg.length?Math.round(avg.reduce((sum,a)=>sum+a.value,0)/avg.length):0
  by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${c.views?.at(-1).viewpoint||c.viewpoint}</div>${picture(c.views?.at(-1).paths||pathsOf(c),c.views?.at(-1).base||c.base)}</div><div class="notes"><div class="tag">${lessonLabel(id)} complete</div><h2>${c.name}</h2><p>${score}% average on graded drills</p><h3>${course.every((_,i)=>isDone(i))?'Course complete':'Next up · '+course[nextId()].name}</h3><p>Review your lowest scores whenever you like.</p><div class="row"><button id="review">Review drills</button><button class="primary" id="nextLesson">Next lesson ${icon('arrow-right')}</button></div></div>`
+ if(c.cumulative&&state.parked){
+  const button=document.createElement('button')
+  button.textContent='Your figures'
+  button.onclick=reviewGallery
+  by('teach').querySelector('.notes h3').before(button)
+ }
  by('review').onclick=()=>{
 
   const latest=k=>state.history.findLast(a=>a.i===k)?.value??101
@@ -3878,6 +4127,7 @@ function overview(){
  icons()
 }
 function picture(paths,base=c.base,animate=false){
+ if(c.cumulative)return '<span class="figure"><svg viewBox="0 0 400 600"><g class="ink">'+art(paths,'#376be3',2.4)+'</g></svg></span>'
  const image=(task?task[2].photo:[8,32,35].includes(id))?'<img src="pose.png" style="opacity:.76" alt="Dancer in a lunge">':''
  return `<span class="figure">${image}<svg viewBox="0 0 400 600"><g transform="${task?.[6]?'translate(400 0) scale(-1 1)':''}">${task?.[2].extra?'':toneExample()}${studyUnderlay(task?.[2],base)}${animate?art(paths,'#b6c5f5',4):''}<g class="ink">${art(paths.flatMap(path=>path.split(/(?=M)/)),'#2554f6',5)}</g></g>${badges(paths,task?.[6])}</svg></span>`
 }
@@ -4828,6 +5078,46 @@ function render(){
  by('replay').onclick=()=>demo()
  icons();demo()
 }
+function figureParts(reveal){
+ const s=task[2],scores=graded?state.history.at(-1)?.parts:null
+ const sections=s.groups.map(({name,why,start,count},j)=>
+  '<details><summary>'+(j+1)+'. '+name+(scores?' · '+scores[j].value+'%':'')+'</summary><p>'+why+'</p>'+
+  s.strokeNames.slice(start,start+count).map((n,k)=>'<button data-line="'+(k+start)+'">'+(k+start+1)+'. '+n+'</button>').join('')+'</details>').join('')
+ const preview=reveal?'<div><svg viewBox="0 0 400 600">'+art(s.paths,'currentColor',2.3)+'</svg><button id="wholePose">Whole pose</button></div>':''
+ popup(s.label+' · '+s.viewpoint,'<div class="poseParts">'+preview+'<div class="poseSteps">'+sections+'</div></div>',[[reveal?'Back to drawing':'Close']])
+ const list=modal.querySelector('.poseSteps')
+ if(!reveal){
+  list.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.toggle('marked')})
+  return
+ }
+ const svg=modal.querySelector('svg'),paths=[...svg.children]
+ function focus(group,k=-1){
+  const nodes=group?paths.slice(group.start,group.start+group.count):paths
+  paths.forEach((p,i)=>{
+   p.style.stroke=k===i?'#ec7835':group&&nodes.includes(p)?'var(--blue)':'currentColor'
+   p.style.opacity=nodes.includes(p)?1:.22
+   p.style.strokeWidth=k===i?3.5:group?1.7:i<s.groups[1].start+s.groups[1].count&&s.groups.length>3?1:2.5
+  })
+  list.querySelectorAll('button').forEach(b=>b.classList.toggle('marked',+b.dataset.line===k))
+  svg.setAttribute('viewBox','0 0 400 600')
+  if(!group)return
+  const boxes=(k>=0?[paths[k]]:nodes).map(p=>p.getBBox())
+  const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y))
+  const w=Math.max(...boxes.map(b=>b.x+b.width))-x,h=Math.max(...boxes.map(b=>b.y+b.height))-y
+  const span=Math.max(120,w+55,(h+65)*2/3)
+  svg.setAttribute('viewBox',[x+w/2-span/2,y+h/2-span*.75,span,span*1.5].join(' '))
+ }
+ list.querySelectorAll('details').forEach((el,j)=>{
+  el.ontoggle=()=>{
+   if(!el.open)return
+   for(const other of list.querySelectorAll('details'))if(other!==el)other.open=false
+   focus(s.groups[j])
+  }
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>focus(s.groups[j],+b.dataset.line))
+ })
+ by('wholePose').onclick=()=>focus(null)
+ focus(null)
+}
 function reference(){
  const ref=by('ref')
  by('memoryHint').hidden=!c.cumulative||graded
@@ -4837,6 +5127,7 @@ function reference(){
  if(count)ref.insertAdjacentHTML('beforeend','<span class="strokeCount">'+count+(count===1?' stroke':' strokes')+'</span>')
 }
 by('memoryHint').onclick=by('ref').onclick=()=>{
+ if(task[2].groups)return figureParts(true)
  popup('','<div class="viewLabel">'+task[2].viewpoint+'</div>'+picture(task[3],task[2].base),[['Close']])
  strokeControls(modal)
  const key=document.createElement('button')
@@ -4852,7 +5143,8 @@ function load(){
  by('title').textContent=s.label
  by('instruction').textContent=task[1]
  by('recallList').hidden=task[4]!=='memory'
- by('recallList').onclick=()=>recallList(s)
+ by('recallList').textContent=s.groups?'Parts':'Stroke list'
+ by('recallList').onclick=()=>s.groups?figureParts(false):recallList(s)
  reference()
  by('guide').style.transform=''
  by('scaffold').innerHTML=studyUnderlay(s)
@@ -4881,9 +5173,13 @@ function advance(){
 function atEnd(){
  return daily?daily.length===0:review?!state.queue.length:state.index===tasks.length-1
 }
-function record(value,tip){
+function record(value,tip,parts){
  graded=true;state.draft=null
  const attempt={i:state.index,value,date:Date.now()}
+ if(parts){
+  attempt.parts=parts
+  if(!daily)(state.parked??={})[state.index]={lines:lines.map(({samples,...l})=>l)}
+ }
  state.history.push(attempt)
  if(daily)data.lessons[id].history.push({...attempt,daily:true})
  if(!daily&&atEnd())state.complete=true
@@ -4907,21 +5203,33 @@ by('check').onclick=()=>{
  }
  const result=score()
  if(!result){by('result').textContent='Draw a line first.';return}
- record(result.value,result.tip)
+ record(result.value,result.tip,result.parts)
 }
 function progress(){
  if(daily)return popup('Daily recall','<p>Redraw up to three past studies. Scores of 85% or better return after 3, 7, 14 and then 30 days. Other attempts return tomorrow.</p>',[['Continue']])
  popup(c.name,(state.complete?'<p>Lesson complete · All further practice is optional.</p>':'<p>Latest scores</p>')+tasks.map(([name,,info],i)=>{
-  const a=state.history.findLast(x=>x.i===i)
+  const a=state.history.findLast(x=>x.i===i&&!x.oldReview)
   return '<section><b>'+(a?a.value+'%':state.complete?'Optional':'—')+'</b>'+info.heading+' · '+name+'</section>'
- }).join(''),[['Restart lesson',()=>openLesson(id,true)],...(state.project?[['View saved project',()=>showArtwork(state.project.lines)]]:[]),['Close']])
+ }).join(''),[['Restart lesson',()=>openLesson(id,true)],...(c.cumulative&&state.parked?[['Your figures',reviewGallery]]:[]),...(state.project?[['View saved project',()=>showArtwork(state.project.lines)]]:[]),['Close']])
+}
+function reviewGallery(){
+ const drawings={...state.parked}
+ if(state.draft?.lines?.length)drawings[state.index]=state.draft
+ const saved=Object.entries(drawings).filter(([,d])=>d?.lines?.length)
+ popup('Your figures',saved.length?'':'<p>No drawings saved yet.</p>',[['Close']])
+ saved.forEach(([key,d])=>{
+  const button=document.createElement('button')
+  button.textContent=tasks[key]?tasks[key][0]+' · '+tasks[key][2].viewpoint:'Earlier drill '+(Number(key.slice(3))+1)
+  button.onclick=()=>{modal.close();showArtwork(d.lines)}
+  modal.lastElementChild.before(button)
+ })
 }
 function showArtwork(strokes){
  const snapshot=document.createElement('canvas')
  snapshot.width=1000;snapshot.height=720
  const ctx=snapshot.getContext('2d')
  ctx.translate(300,60);ctx.lineCap=ctx.lineJoin='round'
- for(const l of strokes)drawStroke(l,ctx)
+ for(const l of strokes)drawStroke({...l},ctx)
  popup('Saved drawing','<img style="width:100%" src="'+snapshot.toDataURL()+'">',[['Close']])
 }
 by('progress').onclick=progress

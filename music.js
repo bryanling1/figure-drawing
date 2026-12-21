@@ -3,6 +3,12 @@
 const $=id=>document.getElementById(id),S=Sound,{chapters,sequence,review,make}=MusicCourse
 const copy=object=>JSON.parse(JSON.stringify(object)),letter=i=>String.fromCharCode(65+i)
 const db=JSON.parse(localStorage.productionV1||'null')||{done:{},runs:{},stats:{},saved:null,last:null}
+// Old drill snapshots have no common clock, pattern or instrument map.
+// Keep them in the device backup instead of merging incompatible parts.
+for(const [id,r] of Object.entries(db.runs))if(id.endsWith('-r')&&!r.arrangement){
+ (db.legacyDrills??={})[id]=r
+ delete db.runs[id]
+}
 const btn=(cmd,label,cls='',attr='')=>'<button data-c="'+cmd+'" class="'+cls+'" '+attr+'>'+label+'</button>'
 const opt=(v,name,active)=>'<option value="'+v+'" '+(v===active?'selected':'')+'>'+name+'</option>'
 const choice=(id,items,current,label)=>'<select id="'+id+'" aria-label="'+label+'">'+items.map((v,i)=>opt(i,v,current)).join('')+'</select>'
@@ -53,6 +59,7 @@ function save(){
  if(study!==null)(db.studies??={})[study]={project,pattern,channel,song}
  else if(free)db.saved={project,pattern,channel,song}
  else if(item){
+  if(item.review)MusicCourse.linkSong(project,item.j,run.reached)
   Object.assign(run,{project,result,length,velocity,tab,panel})
   db.runs[item.id]=run
  }
@@ -71,14 +78,14 @@ function home(){
  $('course').innerHTML=`<div class="top"><a href="./">‹ &nbsp; Learn Everything</a><div class="wrap">${btn('sources','Study guide')}${btn('songbook','Song studies')}${btn('free','Free studio ↗','primary')}</div></div>
  <h1>Music production</h1><p>FL Studio practice · 51 chapters · 306 lessons · 51 memory reviews</p>
  <progress value="${count}" max="${sequence.length}"></progress><div class="stat"><small>${count} of ${sequence.length} complete</small><small>${Math.round(count*100/sequence.length)}%</small></div>
- <div class="hero"><div><div class="eyebrow">Chapter ${next.j+1} &nbsp; / &nbsp; ${chapters[next.j].title}</div><h2>${next.name}</h2><p>${next.review?'Recall one skill from every chapter so far.':'Listen, rebuild, then recreate from memory.'}</p></div>${btn('lesson:'+next.id,db.runs[next.id]?'Resume →':'Start lesson →','primary')}</div>
+ <div class="hero"><div><div class="eyebrow">Chapter ${next.j+1} &nbsp; / &nbsp; ${chapters[next.j].title}</div><h2>${next.name}</h2><p>${next.review?'Build one song from memory. Each chapter adds a part.':'Listen, rebuild, then recreate from memory.'}</p></div>${btn('lesson:'+next.id,db.runs[next.id]?'Resume →':'Start lesson →','primary')}</div>
  <div class="split"><h2>Course outline</h2><input id="search" type="search" placeholder="Find a topic" aria-label="Find a topic"></div>
  ${chapters.map((ch,j)=>{
  const lessons=sequence.filter(l=>l.j===j),score=lessons.filter(l=>db.done[l.id]).length
  return (starts.includes(j)?'<h3>'+group(j)+'</h3>':'')+'<details '+(next.j===j?'open':'')+'><summary><small>'+score+' / 7</small>'+String(j+1).padStart(2,'0')+' &nbsp; '+ch.title+'</summary>'+lessons.map(l=>{
  const r=db.runs[l.id],done=db.done[l.id]
- const status=done?'✓ '+done.score+'%':r?(l.review?(r.index+1)+' / '+(j+1):['Listen','Build','Recall'][r.stage]):l.review?(j+1)+' drills':''
- return btn('lesson:'+l.id,(l.review?'↻ &nbsp; ':l.k+1+' &nbsp; ')+l.name+'<small>'+status+'</small>','item'+(l.review?' end':''))
+ const status=done?'✓ '+done.score+'%':r?(l.review?(r.index+1)+' / '+(j+1):['Listen','Build','Recall'][r.stage]):l.review?(j+1)+(j?' parts':' part'):''
+ return btn('lesson:'+l.id,(l.review?'↻ &nbsp; ':l.k+1+' &nbsp; ')+l.name+'<small>'+status+'</small>','item'+(l.review?' end':''))+(db.mixes?.[l.id]?btn('listen:'+l.id,'▶ Listen to your song','savedMix'):'')
  }).join('')+'</details>'
  }).join('')}`
  $('search').oninput=e=>{
@@ -104,7 +111,7 @@ function enter(id,restart=false){
   song=saved?.song??(study!==null);lesson=exercise=run=null
  }else{
   db.last=id
-  run=(!restart&&db.runs[id])||{stage:item.review?2:0,index:0,scores:[],used:false}
+  run=(!restart&&db.runs[id])||{stage:item.review?2:0,index:0,scores:[],used:false,arrangement:!!item.review}
   run.stops??={}
   run.reached??=position()
  }
@@ -114,7 +121,8 @@ function setup(){
  halt();result=null;hint=false;undos=[];selected.clear();tool='Draw';panel='Mixer';loop=false;tab='Roll'
  if(!free){
   lesson=item.review?review(item.j)[run.index]:item
-  exercise=make(lesson);channel=exercise.i;pattern=0;project=run.project||copy(exercise.p)
+  exercise=item.review?lesson:make(lesson);channel=exercise.i;pattern=lesson.pattern??0
+  project=run.project||(item.review?MusicCourse.startSong(item.j):copy(exercise.p))
   song=exercise.kind==='song'
   if(song)tab='Playlist'
   if(exercise.kind==='fx'){tab='Mixer';panel=S.panel(exercise.param)}
@@ -130,18 +138,39 @@ function setup(){
 function position(){return item.review?run.index:run.stage}
 function stops(){return item.review?review(item.j).map(l=>l.name):['Listen','Rebuild','Recall']}
 function available(){
+ if(item.review){
+  for(let i=0;i<run.reached;i++)if(!(i===run.index?result:run.stops[i]?.result)?.pass)return i
+ }
  return Math.min(stops().length-1,Math.max(run.reached,position()+Number(isDemo()||!!result?.pass)))
+}
+function resetPart(){
+ const {kind,i,param}=exercise
+ if(kind==='notes')project.patterns[pattern][i]=[]
+ if(kind==='fx')project.tracks[i].fx[param]=S.project().tracks[i].fx[param]
+ if(kind==='song')project.seq=[]
+ if(kind==='tempo')project.bpm=MusicCourse.startSong(item.j).bpm
 }
 function navigate(to){
  if(free||to===position()||to<0||to>available())return
  const from=position()
  run.reached=Math.max(run.reached,to)
- run.stops[from]={project,result,length,velocity,tab,panel,first:run.first,used:run.used}
+ run.stops[from]={result,length,velocity,tab,panel,first:run.first,used:run.used}
  if(item.review){
   if(result?.pass)run.scores[from]={score:run.first,help:run.used}
   run.index=to
- }else run.stage=to
+ }else{
+  run.stops[from].project=project
+  run.stage=to
+ }
  const saved=run.stops[to]||{}
+ if(item.review){
+  saved.project=project
+  if(!run.stops[to]){
+   const target=review(item.j)[to]
+   if(target.kind==='notes')project.patterns[target.pattern][target.i]=[]
+   if(target.kind==='song')project.seq=[]
+  }
+ }
  delete run.stops[to]
  for(const key of ['project','result','length','velocity','tab','panel','first','used'])run[key]=saved[key]??null
  run.used=!!run.used
@@ -150,11 +179,12 @@ function navigate(to){
 const isDemo=()=>!free&&run.stage===0
 const showing=()=>isDemo()||hint
 function answer(){
- const p=copy(exercise.p),{i,target,kind,param}=exercise
- if(kind==='notes')p.patterns[0][i]=copy(target)
+ const p=copy(item.review?project:exercise.p),{i,target,kind,param}=exercise
+ if(kind==='notes')p.patterns[pattern][i]=copy(target)
  if(kind==='fx')p.tracks[i].fx[param]=target
  if(kind==='song')p.seq=target.slice()
  if(kind==='tempo')p.bpm=target
+ if(item.review)MusicCourse.linkSong(p,item.j,run.reached)
  return p
 }
 const shown=()=>showing()?answer():project
@@ -185,28 +215,29 @@ function coach(){
  ${btn('later','›','','aria-label="Next section" '+(pos<limit?'':'disabled'))}
  </div><progress max="${labels.length}" value="${pos+1}"></progress>
  <small>${lesson.j+1} · ${ch.title}</small><h2>${lesson.name}</h2>
+ ${item.review?'<small>'+(song?'Song order':letter(pattern)+' · '+['Verse','Lift','Chorus','Bridge'][pattern])+'</small><p>'+lesson.why+'</p><div class="actions">'+btn('hearPart','Hear target')+btn('hearMix','Play song')+'</div>':''}
  ${result?'<div class="target"><strong>'+result.score+'%</strong> · '+result.message+'</div>':''}
- ${demo?btn('stage','Try it →','primary'):result?.pass?btn('stage',recall?(item.review&&run.index<item.j?'Next drill →':'Finish →'):'From memory →','primary'):btn('check','Check work','primary')}
+ ${demo?btn('stage','Try it →','primary'):result?.pass?btn('stage',recall?(item.review&&run.index<item.j?'Next part →':'Finish →'):'From memory →','primary'):btn('check','Check work','primary')}
  <div class="actions">${demo?(['fx','tempo'].includes(exercise.kind)?btn('before','Hear original'):''):btn('hint',hint?'Hide hint':recall?'Hint':'Hear target',active(hint))+btn('retry','Reset')}</div>
  ${demo||hint||!recall?'<div class="target">'+instructions()+'</div>':'<div class="target">Recreate from memory<br><strong>'+summary(exercise)+'</strong><br>'+recallCue()+'</div>'}
  <p>${demo?({notes:'Tap Play. Follow the amber line and count the steps where each sound starts.',fx:'Tap Play to hear the highlighted setting. Compare with the original sound.',song:'Tap Play to follow the bars. Listen to each pattern separately with its own play button.',tempo:'Play the target and compare the original speed. Tap a steady beat along with each.'})[exercise.kind]:hint?'The target is showing. Hide it to keep working.':help}</p>
- <h3>Why it matters</h3><p>${lesson.why}</p>
+ ${item.review?'':'<h3>Why it matters</h3><p>'+lesson.why+'</p>'}
  <details ${demo?'open':''}><summary>In FL Studio</summary><p>${ch.fl}</p></details>
  <details><summary>Make it yours</summary><p>${ch.brief}</p></details>`
  $('coach').scrollTop=0
 }
 function recallCue(){
  const e=exercise
- if(e.kind==='song')return 'Rebuild the section order. A is sparse, B rises, C is full and D breaks away.'
+ if(e.kind==='song')return item.review?'Arrange the sections you built. Listen to the target for their order.':'Rebuild the section order. A is sparse, B rises, C is full and D breaks away.'
  if(e.kind==='fx')return 'Recall the setting in '+S.panel(e.param)+'. Use Hint for the exact value.'
  if(e.kind==='tempo')return 'Recall the target BPM.'
  const first=e.target[0]
  return 'Begin on step '+(first.s+1)+(e.i<3?'':' with '+S.pitch(first.p))+'. Rebuild the rhythm and lengths.'
 }
 function render(){
- $('activity').textContent=study!==null?studies[study][1]:free?'Free studio':item.review?'Memory review':'Lesson '+(lesson.j+1)+'.'+(lesson.k+1)
+ $('activity').textContent=study!==null?studies[study][1]:free?'Free studio':item.review?lesson.title:'Lesson '+(lesson.j+1)+'.'+(lesson.k+1)
  $('study').hidden=study===null
- $('export').hidden=!free
+ $('export').hidden=!free&&!item.review
  $('mode').hidden=!free
  $('mode').textContent=song?'Song':'Pattern'
  $('tempo').value=shown().bpm
@@ -384,7 +415,7 @@ function plot(f){
  $('plot').innerHTML='<svg class="plot" viewBox="0 0 600 100" preserveAspectRatio="none"><path stroke="#37434e" d="M0 50H600M150 0V100M300 0V100M450 0V100"/><path stroke="'+S.hues[channel]+'" stroke-width="2" fill="none" d="'+d+'"/></svg><small>'+({EQ:'20 Hz · Low → High · 20 kHz · approximate curve',Compressor:'Input → output · response sketch',Space:'Illustration of a room tail',Oscillator:'Oscillator shape'}[panel]||'Signal illustration · '+S.channels[channel])+'</small>'
 }
 function playlist(p){
- const names=['Sparse','Build','Full','Break']
+ const names=item?.review?['Verse','Lift','Chorus','Bridge']:['Sparse','Build','Full','Break']
  $('surface').innerHTML='<div class="panel"><div class="fxTitle"><strong>Song order</strong><small>'+p.seq.length+' bars · tap to remove</small></div><div class="sequence">'+(p.seq.length?p.seq.map((v,k)=>btn('remove:'+k,letter(v),'','data-bar="'+k+'"')).join(''):'Add a pattern below')+'</div>'+p.patterns.map((a,i)=>'<div class="tile"><b>'+letter(i)+'</b><small>'+(free?a.flat().length+' notes':names[i])+'</small><svg viewBox="0 0 160 50">'+a.map((ns,k)=>ns.map(n=>'<rect x="'+n.s*10+'" y="'+k*5+'" width="'+(n.d*10-1)+'" height="4" fill="'+S.hues[k]+'"/>').join('')).join('')+'</svg>'+btn('audition:'+i,'▶','','aria-label="Hear '+letter(i)+'"')+(showing()?'':btn('add:'+i,'+ '+letter(i)))+'</div>').join('')+'</div>'
 }
 function tick(bar,x){
@@ -401,6 +432,7 @@ function tick(bar,x){
  })
 }
 function stopped(){
+ document.querySelectorAll('[data-c^="listen:"]').forEach(b=>b.textContent='▶ Hear finished song')
  playing=false;$('play').textContent='▶ Play';$('play').className=''
  if($('cursor'))$('cursor').hidden=true
  document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))
@@ -461,6 +493,7 @@ function next(){
  run.scores[run.index]={score:run.first,help:run.used}
  const score=Math.round(run.scores.reduce((a,b)=>a+b.score,0)/run.scores.length)
  db.done[item.id]={score,help:run.scores.filter(x=>x.help).length}
+ if(item.review)(db.mixes??={})[item.id]=copy(project)
  delete db.runs[item.id]
  const after=sequence[sequence.indexOf(item)+1]
  db.last=after?.id||null;persist()
@@ -468,7 +501,8 @@ function next(){
  const weak=item.review?review(item.j).filter((l,k)=>run.scores[k].help||run.scores[k].score<100):[]
  const body='<p>'+score+'% on first recall checks · '+db.done[item.id].help+' assisted. All targets matched.</p>'+(weak.length?'<p>Revisit '+weak.map(l=>l.name).join(', ')+'.</p>':'')+'<h3>Make it yours</h3><p>'+chapter.brief+'</p><div class="wrap">'+(after?btn('lesson:'+after.id,'Next →','primary'):'')+btn('free','Free studio')+btn('lesson:'+item.id,'Redo')+'</div>'
  const title=item.review?'Review complete':'Lesson complete'
- home();dialog(title,body)
+ const listen=item.review?btn('listen:'+item.id,'▶ Hear finished song'):''
+ home();dialog(title,listen+body)
 }
 function sources(){
  const links=[
@@ -485,7 +519,7 @@ function sources(){
  ['Ryan Tedder · Writing and production','https://studio.com/classes/ryan-tedder/art-of-hitmaking'],
  ['Appu Krishnan · K-pop song structure','https://edu.garnishmusicproduction.com/courses/k-pop-hit-songwriting-class/'],
  ['Chris Lord-Alge · Rock mixing workshop','https://mixwiththemasters.com/videos/chris-lord-alge-green-day-various']]
- dialog('Study guide','<p>Listen once with your eyes closed. Follow the playhead on the second pass. Rebuild the example, then recall it. Your first recall check is saved. Correct any misses to move on.</p><p>Each review mixes one drill per chapter. A different drill rotates in next time. Use Free studio for the independent writing briefs. Only the structured exercises are graded.</p><p>Middle C is C5 here. One pattern is one bar of 4/4. The mixer is a simplified trainer. All instruments and examples are synthesized. Song studies illustrate techniques with original parts and shared musical patterns.</p><h3>Further study · online</h3>'+links.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>').join(''))
+ dialog('Study guide','<p>Listen once with your eyes closed. Follow the playhead on the second pass. Rebuild the example, then recall it. Your first recall check is saved. Correct any misses to move on.</p><p>Each review builds one song from a blank project. Add one part per chapter. Hear target auditions the edit, Play auditions your current bar, and Play song runs the full arrangement. Reset only clears the current task. Use Free studio for the independent writing briefs. Only the structured exercises are graded.</p><p>Middle C is C5 here. One pattern is one bar of 4/4. The mixer is a simplified trainer. All instruments and examples are synthesized. Song studies illustrate techniques with original parts and shared musical patterns.</p><h3>Further study · online</h3>'+links.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>').join(''))
 }
 function midi(p){
  const int=(n,count)=>Array.from({length:count},(_,k)=>n>>>((count-k-1)*8)&255)
@@ -509,7 +543,7 @@ function midi(p){
 }
 async function download(wav){
  halt();const p=copy(project)
- if(!song)p.seq=[pattern]
+ if(!song&&!item?.review)p.seq=[pattern]
  if(!p.seq.some(idx=>p.patterns[idx].some((a,i)=>a.length&&!p.tracks[i].mute))){dialog('Nothing to export','<p>Add audible notes to the chosen pattern or song.</p>');return}
  dialog('Export','<p>Preparing '+(wav?'audio':'notes')+'…</p>')
  try{
@@ -525,12 +559,19 @@ function arrange(fn){
 }
 function onAction(cmd){
  const [action,arg,arg2]=cmd.split(':'),i=+arg
- if(action==='close')return $('popup').close()
+ if(action==='close'){halt();return $('popup').close()}
  if(action==='lesson'||action==='free'){
   if($('popup').open)$('popup').close()
   enter(action==='free'?'free':arg);return
  }
  if(action==='sources')return sources()
+ if(action==='listen'){
+  if(playing)halt()
+  else{const mix=db.mixes[arg];loop=false;play(mix,mix.seq);document.querySelectorAll('[data-c="listen:'+arg+'"]').forEach(b=>b.textContent='■ Stop song')}
+  return
+ }
+ if(action==='hearPart'){play(answer());return}
+ if(action==='hearMix'){play(project,project.seq);return}
  if(action==='songbook')return songbook()
  if(action==='study'){
   study=i;$('popup').close();enter('free');studyGuide();return
@@ -557,7 +598,11 @@ function onAction(cmd){
   if(hint){run.used=true;save()}
   render();if(hint)play();return
  }
- if(action==='retry'){run.project=null;run.result=null;setup();return}
+ if(action==='retry'){
+  if(item.review)resetPart()
+  else run.project=null
+  run.result=null;setup();return
+ }
  if(action==='earlier'||action==='later')return navigate(position()+(action==='earlier'?-1:1))
  if(action==='mode'){halt();song=!song;save();render();return}
  if(action==='full'){
@@ -607,7 +652,7 @@ function onAction(cmd){
   if(project.patterns.length>=26){$('feedback').textContent='Pattern limit · 26';return}
   snapshot();project.patterns.push(action==='new'?S.blank():copy(project.patterns[pattern]));pattern=project.patterns.length-1;selected.clear();save();render();return
  }
- if(action==='export')return dialog('Export '+(song?'song':'pattern '+letter(pattern)),'<p>WAV includes the instruments and mixer. MIDI exports notes, velocity and tempo for editing in FL Studio. Choose your own FL instruments after import.</p><div class="wrap">'+btn('wav','Render WAV')+btn('midi','MIDI file')+'</div>')
+ if(action==='export')return dialog('Export '+(song||item?.review?'song':'pattern '+letter(pattern)),'<p>WAV includes the instruments and mixer. MIDI exports notes, velocity and tempo for editing in FL Studio. Choose your own FL instruments after import.</p><div class="wrap">'+btn('wav','Render WAV')+btn('midi','MIDI file')+'</div>')
  if(action==='wav'||action==='midi')download(action==='wav')
 }
 document.addEventListener('click',e=>{

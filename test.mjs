@@ -14,9 +14,11 @@ assert.equal(await p.locator('.item').count(),319)
 assert.equal(await p.locator('details .item:last-child').filter({hasText:'Memory review'}).count(),51)
 assert(await p.evaluate(()=>new Set(sequence).size===course.length&&sequence.length===course.length&&order.every(j=>{
  const ids=chapterIds(j),project=course[ids.at(-2)]
- const drills=sets[ids.at(-1)],covered=order.slice(0,order.indexOf(j)+1)
+ const drills=sets[ids.at(-1)]
  if(!course[ids.at(-1)].cumulative||drills.some(t=>t[4]!=='memory'||t[2].teach||!t[1]))return false
- if(!covered.every(k=>new Set(drills.filter(t=>t[2].source===k).map(t=>t[3].join())).size>=2))return false
+ if(drills.length<8||drills.some(([,,s,paths])=>s.guides.length||s.context.length||s.groups.length<2||
+    s.groups.reduce((n,g)=>n+g.count,0)!==paths.length||!s.strokeNames.includes('Head oval')||!s.strokeNames.some(n=>n.endsWith('shin'))))return false
+ if(!drills.some(t=>t[0].includes('pointing'))||!drills.some(t=>t[0].includes('reaching up')))return false
  if(!['Front','Back','Side','Three-quarter'].every(angle=>drills.some(t=>t[2].viewpoint===angle+' view')))return false
  return ids.every((i,n)=>sequence[sequence.indexOf(ids[0])+n]===i)&&project.views.length>=2&&
   project.views.every(v=>v.parts[1].base.join()===v.base.concat(v.parts[0].paths).join()&&
@@ -64,12 +66,15 @@ assert.deepEqual(report.bad,[])
 assert(await p.evaluate(()=>sets[151].filter(t=>t[2].teach).length===10))
 await p.evaluate(()=>openLesson(reviewStart,true))
 await click('memoryHint')
-assert(await p.evaluate(()=>modal.querySelectorAll('.ink path').length===task[3].length&&!graded&&by('nextSection').disabled))
-await p.getByRole('button',{name:'Close',exact:true}).click()
+assert(await p.evaluate(()=>modal.querySelectorAll('svg path').length===task[3].length&&!graded&&by('nextSection').disabled))
+await p.locator('.poseSteps summary').first().click()
+await p.locator('[data-line="0"]').click()
+assert(await p.locator('[data-line="0"]').evaluate(el=>el.classList.contains('marked')))
+await p.getByRole('button',{name:'Back to drawing',exact:true}).click()
 await p.mouse.move(425,230);await p.mouse.down();await p.mouse.move(510,360,{steps:12});await p.mouse.up()
 await click('back');await p.reload();await p.locator('.hero button').first().click()
 assert(await p.evaluate(()=>c.cumulative&&lines.length===1&&by('ref').hidden&&state.phase==='draw'))
-for(const i of [268,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({length:13},(_,i)=>255+i)]){
+for(const i of [268,276,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({length:13},(_,i)=>255+i)]){
  await p.evaluate(i=>openLesson(i,true),i)
  const count=await p.evaluate(()=>tasks.length)
  for(let k=0;k<count;k++){
@@ -116,6 +121,6 @@ for(const i of [268,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({len
 await click('review')
 assert(await p.evaluate(()=>state.review&&state.queue.length===2))
 await click('back');await p.reload();await p.waitForSelector('.hero')
-assert.equal(await p.evaluate(()=>course.filter((_,i)=>isDone(i)).length),26)
+assert.equal(await p.evaluate(()=>course.filter((_,i)=>isDone(i)).length),27)
 assert.deepEqual(errors,[])
 }finally{await browser.close()}
