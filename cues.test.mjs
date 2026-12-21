@@ -31,7 +31,7 @@ try{
    }
    const whole=sets[260].find(t=>t[2].label===view.label)[2]
    for(const [k,d] of [back,front].entries()){
-    const edge=whole.context.find(([name])=>name===(k?'Right':'Left')+' forearm edge')[1]
+    const edge=whole.context.find(([name])=>name===(k?'Front':'Back')+' forearm edge')[1]
     const end=sample(d).at(-1),start=sample(edge)[0]
     if(Math.hypot(end.x-start.x,end.y-start.y)>1)failed.push([view.label,'elbow gap'])
    }
@@ -147,12 +147,21 @@ try{
  assert(await p.evaluate(()=>score()===null))
  await p.evaluate(()=>openLesson(216,true))
  const demoGuides=await p.locator('.stage .priorLines path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')))
+ const sides=await p.evaluate(()=>{
+  const samples=i=>sets[i].filter(t=>t[2].teach&&t[0]!=='Compare both').map(t=>t[2])
+  const hips=samples(61)
+  return [hips.map(s=>s.side),hips[0].context.find(([name])=>name.startsWith('Hip socket'))[1],samples(216).find(s=>s.view==='One arm raised').strokeNames,sets[268].slice(0,2).map(t=>t[2].strokeNames.find(n=>n.endsWith('upper arm')))]
+ })
+ assert.deepEqual(sides[0],['Left hip','Right hip','Left hip'])
+ assert.match(sides[1],/^M190 /)
+ assert(sides[2].includes('Raised left arm'))
+ assert.deepEqual(sides[3],['Right upper arm','Left upper arm'])
  const chest=await p.evaluate(()=>sets[216].filter(t=>t[2].teach).map(t=>t[2].context.filter(([name])=>name.includes('chest muscle')).map(([,d])=>d)))
  assert(chest.every(pair=>pair.length===2&&pair.every(d=>/^M.*L.*Q.*L.*Q/.test(d))))
  assert.equal(chest[0][0],chest[3][0])
  assert.notEqual(chest[0][1],chest[3][1])
  await p.getByRole('button',{name:'collarbones',exact:true}).tap()
- assert.deepEqual(await p.locator('.keyRows [aria-pressed=true]').evaluateAll(nodes=>nodes.map(n=>n.lastChild.textContent)),['Left collarbone','Right collarbone'])
+ assert.deepEqual(await p.locator('.keyRows [aria-pressed=true]').evaluateAll(nodes=>nodes.map(n=>n.lastChild.textContent)),['Right collarbone','Left collarbone'])
  await p.getByRole('button',{name:'Close',exact:true}).tap()
  await p.locator('#labels').tap()
  assert.match(await p.locator('.keyRows').innerText(),/Rib cage oval/)
@@ -170,7 +179,7 @@ try{
  assert.equal(await p.locator('dialog svg').count(),0)
  await p.getByRole('button',{name:'Close',exact:true}).tap()
  await p.evaluate(()=>openLesson(41,true))
- assert.equal(await p.locator('.stage .viewLabel').innerText(),'Back view')
+ assert.equal(await p.locator('.stage .viewLabel').innerText(),'Their left · Back view · Their right')
  await p.locator('.stage .badge[data-number="2"] text').tap()
  assert.match(await p.locator('.strokeText').innerText(),/^2 \/ 2 · Right blade/)
  await p.locator('.notes').getByText(/flat, roughly triangular bone/).waitFor()

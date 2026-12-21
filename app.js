@@ -62,7 +62,7 @@ lesson('The supporting leg','In a relaxed standing pose one leg often takes more
 ],'Draw a standing person resting on the opposite leg.','Weight over the planted foot|Free knee bends|Feet share a floor',[oval(185,83,29,38),'M185 121Q150 202 207 290 M124 166L250 147 M172 278L243 300 M62 533H342'])
 lesson('Shoulders against hips','When weight shifts to one side, the pelvis can tilt. An opposing shoulder angle helps a quiet standing pose feel balanced. Artists call this contrapposto.',[
  ['Read the pelvis','Connect the two points at the front of the hips. Here the hip above the supporting leg sits higher.','M145 275L251 304'],
- ['Answer with the shoulders','Let the shoulder line slant the other way. The gap on the left closes and the opposite side stretches.','M121 171L269 140','M121 171Q184 219 145 275','M269 140Q239 227 251 304']
+ ['Answer with the shoulders','Let the shoulder line slant the other way. The gap on the right closes and the opposite side stretches.','M121 171L269 140','M121 171Q184 219 145 275','M269 140Q239 227 251 304']
 ],'Draw two tilts and connect them with a bent torso.','Tilts oppose|One side compresses|The other stretches',[oval(194,83,30,38),'M145 275L173 531 M251 304L313 417L267 531'])
 lesson('A walking pose','Animators plan a walk with key moments. At contact, the leading heel meets the ground while the rear foot rolls off its toes.',[
  ['Separate the feet','Place the leading heel and trailing toes on one floor. The distance between them sets the length of the step.',walk[2]],
@@ -109,12 +109,12 @@ lesson('Map the face','A light map keeps features in place. On many adult faces 
  ['Locate nose and mouth','Set the nose base between the eyes and chin. From the nose, go about one third down to the chin to find the lip seam. Check your own reference too.','M193 300L178 342Q200 356 222 342','M152 388Q200 380 248 388']
 ],'Draw the same head twice. Move the nose base and observe the change.','Eyes share a level|Nose follows center|Mouth fits above chin',[head,jaw])
 lesson('Three-quarter & profile','When a head turns, the far cheek takes up less room. Think back to overlapping tubes. The nose can hide part of the far eye.',[
- ['Wrap the center','Bow the center toward the right cheek. Place the nose on this line. Leave more room for the cheek on the left.','M200 98Q318 229 265 360L231 441','M263 268L302 337L261 350'],
+ ['Wrap the center','Bow the center toward the left cheek. Place the nose on this line. Leave more room for the cheek on the right.','M200 98Q318 229 265 360L231 441','M263 268L302 337L261 350'],
  ['Compress the far side','Shorten the far eye. Turn farther toward a profile and it will disappear behind the bridge of the nose.',oval(198,268,37,13),oval(303,268,16,11),'M89 263Q44 233 78 329L105 344']
 ],'Turn to a full side view. Show one eye and let the nose break the outline.','One visible eye|Nose breaks contour|Ear behind jaw hinge',[head,'M75 264L108 375L209 447L262 437L314 347L325 264'])
 lesson('Expression & eyelids','A storyboard may give the viewer only a moment to read a feeling. A change in lid shape and brow angle can carry the whole expression.',[
  ['Wrap the lids','Cover the ball with an upper and lower lid. Let the upper lid overlap the iris, the colored part of the eye.',eye,'M158 250Q146 330 204 333Q259 326 246 251'],
- ['Angle the brow','Here the inner end on the right drops. Combine this with a tight lower lid to suggest concentration. A raised inner end can suggest worry.','M79 194Q155 143 309 225','M111 329Q190 374 285 326']
+ ['Angle the brow','Here the inner end on the left drops. Combine this with a tight lower lid to suggest concentration. A raised inner end can suggest worry.','M79 194Q155 143 309 225','M111 329Q190 374 285 326']
 ],'Draw a worried face and a focused one. Change the brows, lids and mouth.','Brow angles differ|Lids wrap the eyes|Mouth supports the emotion',[oval(200,289,110,110)])
 lesson('Palm & thumb','The thumb can swing across the palm. A separate wedge for its base makes a hand look ready to hold something.',[
  ['Block the palm','Use a tilted box. Its long top edge marks the knuckles. Keep the wrist narrower than the palm.',palm],
@@ -137,9 +137,9 @@ lesson('A shirt over a torso','Costume designers start with the body. Fabric han
  ['Wrap the hem','Hang the sides from the armpits and curve the bottom around the body. The ellipse lesson helps here.','M122 220L104 462Q206 492 296 462L278 220']
 ],'Draw a fitted shirt and a loose shirt on the same torso.','Shoulders support fabric|Space changes at sides|Hem wraps around',[oval(200,254,89,129),hips])
 lesson('Pulls & compression','A fold is a clue about force. Pull fabric tight and long lines lead toward the pull. Squeeze it at a joint and short folds pile up.',[
- ['Find the pull','Imagine a hand tugging the shirt at the right waist. Let long creases spread toward the chest from that one point.','M288 363Q216 319 156 204','M288 363Q196 349 133 290'],
+ ['Find the pull','Imagine a hand tugging the shirt at the left waist. Let long creases spread toward the chest from that one point.','M288 363Q216 319 156 204','M288 363Q196 349 133 290'],
  ['Bunch the fabric','Shorten the side below the pull. Use a few small zigzags. Too many equally dark lines can hide the body.','M291 371L245 392L287 401L258 421L293 430']
-],'Move the pull to the left shoulder. Add two long folds and one short bunch.','Long creases converge|Short folds bunch|Torso still reads',[shirt])
+],'Move the pull to the right shoulder. Add two long folds and one short bunch.','Long creases converge|Short folds bunch|Torso still reads',[shirt])
 lesson('Trousers & bent knees','A trouser leg works like a cloth tube. It stretches over the kneecap, gathers behind the knee and may stack above the shoe.',[
  ['Show the bend','On this side view, follow the long outer edge over the front of the knee. The fabric changes direction with the shin.','M112 104L319 262Q340 282 317 316L196 508'],
  ['Gather the inside','Shorten the inside edge. Put the small folds behind the bent knee and close the cuff around the ankle.','M54 193L201 290L162 301L202 319L111 479Q150 505 196 508','M201 290L259 284']
@@ -630,7 +630,7 @@ Brachioradialis bridge|M182 208Q214 262 247 331L181 290|Bridge the outside of th
 Pronation twist|M151 291Q220 307 301 405 M184 268Q216 356 283 422|Cross two guide lines inside the forearm as the palm turns down.|The radius on the thumb side crosses over the ulna. Surface rhythms turn while the elbow can stay still.|Draw palm-up and palm-down forearms with a fixed elbow.|Thumb shifts sides`)
 plate('Hip & thigh mechanics',['M115 86L273 95L301 212L247 501L148 501L97 202Z'],`
 Hip socket to knee|M190 144L264 182L203 459|Start inside the pelvis. Jog outward toward the bony bump, then slant inward to the knee.|The top of the thigh bone bends into the socket. Its inward shaft angle brings the knee closer to the center of support.|Draw both thigh axes under a broad pelvis.|Knees sit closer than hip bumps
-Gluteus medius|M124 101Q205 60 265 112L264 182Q185 194 124 101|Fan from the rim of the pelvis to the outside hip bump.|These side muscles steady the pelvis on one leg. Their short top plane helps show a weight shift.|Sketch a runner balancing mid-stride from the front.|Support side has a firm upper hip
+Gluteus medius|M124 101Q205 60 265 112L264 182Q185 194 124 101|On the left leg, start the fan along the curved rim of the pelvis. Narrow it to the outside hip bump. The round socket sits farther in.|The muscle pulls on the top of the thigh bone. When that foot stays planted, the pull keeps the other side of the pelvis from dropping as you walk.|Sketch a runner balancing mid-stride from the front.|Support side has a firm upper hip
 Sartorius ribbon|M257 114Q147 262 150 465 M272 128Q172 280 165 477|Sweep a narrow ribbon from the outer front hip toward the inner knee.|This long diagonal crosses the thigh. It interrupts the vertical masses and clarifies which way a bent leg turns.|Trace the diagonal on a crossed-leg pose.|Ribbon ends on inner side
 Inner quadriceps|M178 335Q141 410 168 459Q215 463 197 416Z|Place a teardrop on the inner side just above the kneecap.|The inner quad reaches low. Its asymmetry with the outer thigh makes knee direction easier to read.|Draw both knees side by side with mirrored inner bulges.|Low teardrops face each other`)
 plate('Knee & lower leg',['M120 93L143 235Q86 319 164 519 M272 93L248 235Q305 319 227 519'],`
@@ -974,15 +974,15 @@ const applications=`
 3|Two to one|Use one square as a ruler. Make the second shape twice its height.|M142 106H258V222H142Z M142 252H258V484H142Z|Measure across|Turn the ruler sideways. Three squares fit across the lower strip.|M53 142H151V240H53Z M53 284H347V382H53Z
 4|More right side|Shift the nearest upright edge left. This reveals more of the right face.|M65 194L148 223L148 442L65 392Z M148 223L331 166V362L148 442 M65 194L218 132L331 166|Look up from below|Show the bottom instead of the top. The nearest corner now sits highest on the bottom plane.|M81 186L211 109L331 183V382L211 449L81 386Z M81 386L211 334L331 382 M211 334V109
 5|Taper to a wrist|Keep the openings centered while the nearer end grows. Compare the side lines between the different widths.|@200,142,109,45 @200,441,60,29 M91 142L140 441 M309 142L260 441|Lean the tube|Tilt the openings across the limb. Both side lines touch the rims without crossing them.|M66 214C-2 162 100 79 179 126S137 266 66 214Z M232 460C193 425 262 367 303 405S271 495 232 460Z M48 190L224 446 M197 148L313 419
-6|Face left|Bend the center line toward the near cheek. Let the horizontal band follow the turn.|M200 168Q48 300 200 432 M68 300Q200 372 332 300|Look upward|Lift the middle of the band. The crossing now sits above center.|M200 168Q274 300 200 432 M68 300Q200 144 332 300
+6|Face right|Bend the center line toward the near cheek. Let the horizontal band follow the turn.|M200 168Q48 300 200 432 M68 300Q200 372 332 300|Look upward|Lift the middle of the band. The crossing now sits above center.|M200 168Q274 300 200 432 M68 300Q200 144 332 300
 7|Reverse the overlap|Put the large opening high on the right. Stop the far rim behind it.|@247,213,111,110 M145 169L53 337Q33 442 157 452L313 302|Almost straight at you|Nest the small end close behind the large one. A tiny visible crescent implies a lot of depth.|@182,313,126,139 M92 215Q118 117 243 148Q333 169 327 275L302 357
-8|Reverse lunge|Let the back foot move right. Find the opposite bend at the planted knee.|M61 169Q226 181 238 322L378 512 M334 66Q191 214 39 402 M237 322L109 354L155 523|Reach upward|Stretch the long sweep almost upright. Keep the bent leg separate from the long one.|M238 89Q133 184 184 303L126 535 M85 320Q155 218 313 60 M184 303L299 381L253 518|-
-9|Other support|Move the straight leg under the shifted head. The free knee can now swing left.|M230 268L223 396L216 521L264 528 M151 286L88 413L146 508L113 528|Rest on a toe|Bring the loose foot across the body. Keep the support leg almost vertical.|M230 268L221 414L220 525L268 529 M151 286L127 386L229 496L245 529|@221,89,32,39 M221 128L188 279 M133 145L284 170 M151 286L230 268 M65 530H335
-10|Opposite compression|Tilt the right shoulder down. Close the waist on that side.|M124 138L283 188 M143 317L251 284 M124 138Q157 240 143 317 M283 188Q230 226 251 284|A quieter shift|Use a smaller difference between the slopes. The same mechanism now reads as a resting stance.|M124 160L283 176 M143 303L251 292 M124 160Q147 226 143 303 M283 176Q251 240 251 292|@210,88,32,39
+8|Reverse lunge|Move the back foot toward the right edge of the page. Find the opposite bend at the planted knee.|M61 169Q226 181 238 322L378 512 M334 66Q191 214 39 402 M237 322L109 354L155 523|Reach upward|Stretch the long sweep almost upright. Keep the bent leg separate from the long one.|M238 89Q133 184 184 303L126 535 M85 320Q155 218 313 60 M184 303L299 381L253 518|-
+9|Other support|Move the straight leg under the shifted head. The free knee can now swing out to the character’s right.|M230 268L223 396L216 521L264 528 M151 286L88 413L146 508L113 528|Rest on a toe|Bring the loose foot across the body. Keep the support leg almost vertical.|M230 268L221 414L220 525L268 529 M151 286L127 386L229 496L245 529|@221,89,32,39 M221 128L188 279 M133 145L284 170 M151 286L230 268 M65 530H335
+10|Opposite compression|Tilt the left shoulder down. Close the waist on that side.|M124 138L283 188 M143 317L251 284 M124 138Q157 240 143 317 M283 188Q230 226 251 284|A quieter shift|Use a smaller difference between the slopes. The same mechanism now reads as a resting stance.|M124 160L283 176 M143 303L251 292 M124 160Q147 226 143 303 M283 176Q251 240 251 292|@210,88,32,39
 11|Passing step|Stack the body over one ankle while the free foot clears the ground.|M169 280L185 406L187 528L238 528 M231 287L294 381L168 455L217 466 M143 150L126 234L155 307 M251 156L270 233L252 311|Next contact|Exchange the leading leg. Swing the opposite arm in front so the torso stays balanced.|M169 280L261 394L292 528L343 516 M231 287L170 411L71 492L106 528 M143 150L203 231L292 241 M251 156L161 218L91 284|@202,86,28,36 M201 123L198 284 M143 150L251 156 M169 280L231 287 M34 529H366
 12|Larger head|Use the same height but a larger ruler. Notice how the wrists and hips move lower.|@200,79,40,49 M200 128V311 M121 168H279 M121 168L100 342 M279 168L300 342 M145 311H255 M145 311L143 555 M255 311L257 555|Longer legs|Use a smaller head unit and raise the hips. Preserve the crown and floor marks.|@200,61,25,31 M200 92V266 M146 122H254 M146 122L128 285 M254 122L272 285 M161 266H239 M161 266L162 555 M239 266L238 555|M75 30H325 M75 555H325
-13|Side bend|Picture someone reaching for a bag on the left. Tilt the egg to the left. Draw the high hip close to the ribs on that side.|M120 255C26 104 219 66 247 191S172 346 120 255Z M119 308L286 349L248 424L126 397Z|Side view|Picture a person facing right at a bus stop. Draw the chest as a tall oval. Draw a narrower box for the pelvis, a little to the left of the oval’s center.|@211,209,74,113 M135 315L248 350L228 429L134 392Z
-14|Reverse the twist|Bow the upper seam left and turn the pelvic seam back to the right.|M190 120Q53 224 190 330 M190 330Q260 378 201 416|Side stretch|Let both centers face the same way. The waist bends without a twist.|M190 120Q98 254 197 332 M197 332Q162 384 202 417 M109 232Q105 301 127 335 M268 224Q260 298 278 355
+13|Side bend|Picture someone reaching toward their right side. Tilt the egg toward their right hip. Draw the high hip close to the ribs on that side.|M120 255C26 104 219 66 247 191S172 346 120 255Z M119 308L286 349L248 424L126 397Z|Side view|Picture a person facing the right edge of the page at a bus stop. Draw the chest as a tall oval. Draw a narrower box for the pelvis, slightly behind the oval’s center.|@211,209,74,113 M135 315L248 350L228 429L134 392Z
+14|Reverse the twist|Bow the upper seam toward the page’s left edge and turn the pelvic seam back to the right.|M190 120Q53 224 190 330 M190 330Q260 378 201 416|Side stretch|Let both centers face the same way. The waist bends without a twist.|M190 120Q98 254 197 332 M197 332Q162 384 202 417 M109 232Q105 301 127 335 M268 224Q260 298 278 355
 15|Build the lower legs|Wrap the shins around the walking guide. Taper each tube toward its ankle.|M121 402Q148 391 155 413L65 519L43 504Z M267 401L303 390L319 529L293 529Z|Sleeves in motion|Fit the upper and lower arm tubes to the same skeleton. Bend them separately at the elbow.|M135 145L77 225L43 303L65 312L111 232L166 163Z M230 152L277 246L344 197L328 172L288 204L264 132Z
 16|One shoulder high|Lift the collarbone and cap together. The neck gap shrinks on that side.|M200 200L99 126 M200 200L296 206 M99 126Q22 131 48 241Q119 210 128 148 M296 206Q375 211 340 329Q286 286 271 202|Reach outward|Flatten the shoulder cap along the raised arm. It turns with the upper arm.|M200 200L106 191 M200 200L299 148 M255 159Q301 95 379 152Q340 206 287 192|M159 84L141 155 M241 84L258 151 M200 202V387
 17|Overhead reach|Lift the front fold toward the upper arm and stretch the side beneath it.|M200 178L200 275Q132 272 93 135L75 92Q147 151 200 178 M93 135L87 224L126 352|Wide pull|Open both arms apart. The edges of the chest travel nearly sideways.|M199 180L198 264Q117 308 68 209L27 190 M201 180L202 264Q283 308 332 209L373 190
@@ -997,7 +997,7 @@ const applications=`
 26|Flat shoe|Leave room for the toes and put a sole below the arch.|M64 258Q127 314 182 252Q222 312 336 332Q382 346 363 401H51Z M52 382H365|Raised heel|Rotate the heel above the floor and bend the sole under the toe joints.|M79 175L145 143Q219 327 329 341L353 388L256 391L62 266Z M72 250L262 372H344|M32 403H376
 27|Thumb on top|Wrap a broad thumb across the near plane. Stop the hidden knuckle edges.|M53 298L144 218L254 249L249 296L156 278L91 359Z|Fist from below|Show the heel of the hand under the knuckles. Narrow the wrist behind it.|M64 212L144 303L272 341L329 238L285 177L94 150Z M144 303L163 431L274 447L272 341|-
 28|Fitted tee|Bring the sides close to the waist but keep the hem wrapped around the hips.|M87 194Q142 274 116 425Q198 453 284 425Q258 274 313 194|Oversized tee|Drop the shoulders and carry the sides down past the hip line.|M148 108L51 174L24 292L86 313L80 477Q203 509 320 477L314 313L376 292L349 174L252 108
-29|Shoulder pull|Aim long creases at the left shoulder. Let short folds collect just beneath it.|M125 127Q142 297 274 387 M125 127L253 254 M119 145L154 181L118 170L159 210|Two anchors|Stretch the cloth between the shoulders. Let nested arcs hang below the supports.|M113 133Q197 283 288 133 M118 173Q195 337 283 173 M134 222Q194 358 261 222
+29|Shoulder pull|Aim long creases at the right shoulder. Let short folds collect just beneath it.|M125 127Q142 297 274 387 M125 127L253 254 M119 145L154 181L118 170L159 210|Two anchors|Stretch the cloth between the shoulders. Let nested arcs hang below the supports.|M113 133Q197 283 288 133 M118 173Q195 337 283 173 M134 222Q194 358 261 222
 30|Straight trouser leg|Keep long vertical edges and bunch the material near the shoe.|M109 97L126 494L270 494L293 97 M127 414L208 445L138 471L239 489|Deeper bend|Stretch the outside over the knee. Draw short creases on the folded side.|M66 155L335 238L286 345L83 442L62 365L176 293L133 273L166 256L52 238|-
 31|Short jacket|Raise the jacket edges above the hem. Show a strip of shirt below.|M145 111L171 359L88 342L113 181 M255 111L229 359L312 342L287 181|Closed front|Overlap the front panels. The diagonal shows which side lies on top.|M143 107L253 294L249 475 M257 107L182 201 M137 119L101 199L163 204L131 245L250 294
 32|Map the shoulder line|Use the shoulder slope and hip width as two short rulers before building the dancer.|M211 154L272 231 M130 302L217 343|Build the masses|Place an egg inside the upper body, then tilt a block across the hips.|M232 163Q144 173 133 281Q206 304 265 203Z M126 282L199 299L230 348L169 382L119 346Z|dancer
@@ -1005,21 +1005,21 @@ const applications=`
 34|Braking|Throw a foot forward. Lean the chest back to oppose travel.|M121 111L192 308L322 516 M192 308L120 413L84 523 M154 174L297 250|Recover balance|Bring the head over the foot as the free knee swings in.|M235 114L222 305L247 518 M222 305L146 395L204 483 M169 181L307 191
 35|Dress the pose|Wrap a loose shirt around the tilted chest and carry the hem across the hips.|M201 137L274 215L223 263L201 316L112 280Q121 212 201 137Z M112 280L196 302|Add the legs|Place tapered leg shapes around the same gesture. Preserve the triangle between the feet.|M121 327L15 493L35 506L201 355 M173 319L304 357L267 509L232 514L260 377L157 362|dancer
 36|Chin tucked|Draw the upper band close under the jaw, as if the person is looking down at a book.|M135 289Q208 300 274 263 M134 356Q200 355 266 324|Chin lifted|Leave a taller gap between the jaw and the upper band, as if the person is looking up at a sign.|M129 212Q200 169 276 218 M134 336Q201 286 266 343|
-37|Turn left|Start behind the ear. Run one long sloping line down to the top of the chest.|M279 182Q226 308 175 403|Turn right|Start at the other ear. Curve the muscle the opposite way toward the middle of the chest.|M123 181Q159 326 236 401|
+37|Turn right|Start behind the ear. Run one long sloping line down to the top of the chest.|M279 182Q226 308 175 403|Turn left|Start at the other ear. Curve the muscle the opposite way toward the middle of the chest.|M123 181Q159 326 236 401|
 38|At rest|Use the jaw above as a ruler. Place two small bends low on the front of the throat.|M181 277L209 298L232 269 M192 320Q210 336 225 309|Swallow|Keep the jaw still. Draw the same throat marks higher, as if the person just swallowed.|M181 240L211 261L234 236 M193 271Q212 289 227 265|
 39|Centered neckline|Find the neck dip between the collarbones. Put the point of the V directly below it.|M107 168L200 332L293 168 M155 184L200 209L245 184|Chest turned|Move the neck dip toward the turned side. Bring the point of the V with it and shorten the far edge.|M100 168L247 330L302 168 M194 184L248 209L282 184|torso
 40|Left shrug|Look at the back. Lift the left shoulder toward the ear. Draw a steep slope down toward the spine on that side and a gentler one on the right.|M56 104L150 190 M335 183L247 209|Both arms forward|Imagine both arms reaching forward to grab a handle. Give each ridge a similar slope. Stop both lines farther from the spine.|M51 168L114 208 M349 168L286 208|
 41|Arms resting at the sides|Stand with shoulders relaxed and hands beside your thighs. Seen from behind, the two corners point down. Put one on each side of the spine, the line down the middle of the back.|M100 245L151 308L157 255 M243 255L249 308L300 245|Reaching forward to push|Put both palms on a door at shoulder height. Keep your hands shoulder-width apart and push straight ahead. The arms point away from us. Draw the two corners farther from the spine.|M68 221L113 289L129 229 M271 229L287 289L332 221|torso
 42|Long neck|Let the arms hang. Begin high beside the neck and draw a long shoulder slope down to each side.|M165 97Q161 169 64 195 M235 97Q239 169 336 195|Shoulders up|Lift both shoulders toward the ears. Start beside the same neck but end each shoulder slope higher.|M165 97Q141 111 64 125 M235 97Q259 111 336 125|@200,85,62,70
 43|Arm at shoulder height|Seen from behind, the right hand reaches sideways at shoulder height. Find the lower tip of the blade under the bend of the upper arm.|M242 209L334 165L372 167 M242 209L268 294L320 200|Overhead reach|Raise the hand above the head. Swing the lower tip of the blade out toward the right armpit.|M227 178L304 119L286 40 M227 178L312 245L294 151|torso
-44|Compress left|Bend left. Bring the left end of the rib arch, the curved bottom of the ribs, down toward the hip.|M178 148L159 261 M106 297L159 261L299 356|Compress right|Bend right. Lower the right end of the arch toward the hip and open up the left side.|M222 148L241 261 M101 356L241 261L294 297|
+44|Compress right|Bend right. Bring the right end of the rib arch, the curved bottom of the ribs, down toward the hip.|M178 148L159 261 M106 297L159 261L299 356|Compress left|Bend left. Lower the left end of the arch toward the hip and open up the right side.|M222 148L241 261 M101 356L241 261L294 297|
 45|Reach tall|Imagine reaching overhead. Give the two strips down the belly more length and a little less width.|M161 250Q148 391 181 516 M239 250Q252 391 219 516 M200 240V516|Curl forward|Imagine doing a sit-up. Shorten the length of both muscle strips and increase their width.|M161 308Q125 390 181 445 M239 308Q275 390 219 445 M200 308V445|torso
 46|Two divisions|Draw two lines across the stomach. Put a small center break in each where the left and right muscles meet.|M159 351L200 354L239 346 M161 411L200 418L240 405|Turn the torso|Turn the stomach away. Slide each center break toward the far edge so one half of each line is shorter.|M161 344L222 362L239 355 M165 397L219 420L237 411|
-47|Twist left|Shorten the left flank, the side between the ribs and hip. Sweep the other side inward on a long diagonal.|M97 304L139 398 M303 304Q240 389 158 427|Twist right|Squeeze the right flank toward the hip. Reverse the diagonal across the belly.|M303 304L261 398 M97 304Q160 389 242 427|torso
-48|Turn left|Turn the chest left. Move the gap between the breasts toward the left edge and make the far curve narrower.|M79 210Q96 171 151 207 M164 207Q234 134 313 219|Turn right|Turn the chest right. Shift the gap to the right and leave more room for the near curve.|M87 219Q166 134 236 207 M249 207Q304 171 321 210|@200,250,127,167
+47|Twist right|Shorten the right flank, the side between the ribs and hip. Sweep the other side inward on a long diagonal.|M97 304L139 398 M303 304Q240 389 158 427|Twist left|Squeeze the left flank toward the hip. Reverse the diagonal across the belly.|M303 304L261 398 M97 304Q160 389 242 427|torso
+48|Turn right|Turn the chest right. Move the gap between the breasts toward the left edge of the page and make the far curve narrower.|M79 210Q96 171 151 207 M164 207Q234 134 313 219|Turn left|Turn the chest left. Shift the gap toward the right edge of the page and leave more room for the near curve.|M87 219Q166 134 236 207 M249 207Q304 171 321 210|@200,250,127,167
 49|Less support|Start at the upper attachment, where the breast meets the chest. Let the lower curve hang below it.|M84 208C55 406 200 386 191 215 M209 215C200 386 345 406 316 208|More support|Keep the upper attachment in place. Draw the lower curve higher, as if a fitted garment supports it.|M84 208C69 304 176 313 191 215 M209 215C224 313 331 304 316 208|
 50|View from above|Look down at the chest. Carry the garment seam around the rounded surface like a ribbon.|M85 234Q132 206 182 241 M218 241Q268 206 315 234|View from below|Look up from below the chest. Reverse the bend of the garment seam between the same sides.|M85 261Q132 316 182 268 M218 268Q268 316 315 261|
-51|Relaxed neckline|With both hands down, draw a low neckline. Keep both ends level before trying the raised shoulder pose.|M102 148Q192 289 298 148 M84 205L109 379 M316 205L291 379|Reaching left arm|Reach up with the left arm. Pull that end of the neckline toward the raised shoulder.|M86 103Q166 257 298 148 M70 119L109 379 M316 205L291 379|@200,250,127,167
+51|Relaxed neckline|With both hands down, draw a low neckline. Keep both ends level before trying the raised shoulder pose.|M102 148Q192 289 298 148 M84 205L109 379 M316 205L291 379|Reaching right arm|Reach up with the right arm. Pull that end of the neckline toward the raised shoulder.|M86 103Q166 257 298 148 M70 119L109 379 M316 205L291 379|@200,250,127,167
 52|Wide grip|Imagine holding a wide bar. Sweep each side of the back from the armpit toward the waist.|M46 151Q127 244 157 432 M354 151Q273 244 243 432|One-arm pull|Pull with one arm. Give one armpit a longer path to the waist and shorten the opposite side.|M40 93Q167 234 187 446 M327 215Q243 282 233 415|
 53|Light from left|Imagine light coming from the left. Follow the edge of the groove, the shallow dip down the back.|M183 231L165 245 M185 254L166 272 M187 281L168 298 M191 308L171 327|Light from right|Move the light to the right. Draw the shadow on the opposite edge of the groove.|M217 231L235 245 M215 254L234 272 M213 281L232 298 M209 308L229 327|torso
 54|Low belt|Each faint arch is a crest, the top edge of a hip bone. Draw the top of the belt dipping below both arches. Then draw its lower edge, keeping the gap even.|M101 452Q202 512 298 452 M101 482Q202 542 298 482|Hip lifted|The right hip is higher. Find its crest, then draw both edges of the belt rising to the right. Keep the same space between the edges.|M102 478Q191 518 293 423 M106 505Q198 543 299 449|torso
@@ -1029,8 +1029,8 @@ const applications=`
 58|Hammer grip|Hold an imaginary hammer upright. Trace the thumb side of the forearm up to the wrist.|M178 241Q245 211 265 114L239 106Q212 217 150 287|Reaching down|Point the hand down. Sweep the thick part near the elbow down to a much narrower wrist.|M181 221Q225 273 271 421L247 436Q210 328 150 287|M128 84L135 295L166 296 M185 86L180 241
 59|Palm up|Imagine holding a bowl palm up. Run two lines beside each other from elbow to wrist. Find the thumb side.|M148 291L282 424 M184 264L303 405|Mid-turn|Turn the thumb inward as if tipping the bowl. Cross the line on its side over the other line.|M148 291Q219 339 303 405 M184 264Q229 357 282 424|
 60|Broad pelvis|Mark the hip sockets, where the thigh bones meet the hips, far apart. Angle both thighs inward toward the knees.|M85 151L45 199L146 468 M315 151L355 199L254 468|Narrow pelvis|Keep the knees where they were. Bring the hip sockets closer together and reduce the inward slant.|M139 151L105 199L146 468 M261 151L295 199L254 468|M44 135H356 M107 469H293
-61|Support on left|Put your weight on the left foot. Above the planted leg, draw a fan from the belt line to the hip bump.|M64 146Q108 113 172 142L73 234Z|Support on right|Shift onto the right foot. Move the fan over that planted leg and narrow it toward the right hip bump.|M228 142Q292 113 336 146L327 234Z|M65 151L335 151 M73 234L139 510 M327 234L261 510
-62|Crossed thigh|Cross the knee in front of the other leg. Sweep a narrow band from the outside hip to the inner knee.|M297 104Q221 254 78 409 M311 123Q233 276 97 421|Open thigh|Open the thigh to the side. Start at the outside hip again and curve the band toward the new inner knee position.|M154 109Q189 274 263 423 M169 107Q205 273 282 417|-
+61|Right leg supporting|The character stands on the right foot. Above the planted leg, draw a fan from the belt line to the hip bump.|M64 146Q108 113 172 142L73 234Z|Left leg supporting|Shift the weight to the character’s left foot. Move the fan over that planted leg and narrow it toward the left hip bump.|M228 142Q292 113 336 146L327 234Z|M65 151L335 151 M73 234L139 510 M327 234L261 510
+62|Crossed thigh|Cross the left knee in front of the right leg. Sweep a narrow band from the outside hip to the inner knee.|M297 104Q221 254 78 409 M311 123Q233 276 97 421|Open thigh|Swing that same left knee away from the body. Start at the outside hip again and curve the band toward the new inner knee position.|M297 104Q254 243 295 421 M311 123Q276 239 312 416|-
 63|Paired knees|Face both feet forward. Draw a small teardrop on the inside of each thigh just above the kneecap.|M142 262Q185 315 161 371Q102 348 142 262 M258 262Q215 315 239 371Q298 348 258 262|One leg turned|Turn one leg outward. Move the teardrop with its kneecap and narrow the part still visible.|M142 262Q185 315 161 371Q102 348 142 262 M292 271Q262 320 279 371Q317 345 292 271|@109,365,30,34 @291,365,30,34
 64|Seated knee from above|Look down at a seated knee. Show the top edge as a wide surface before turning down the front.|M107 221L268 207L290 265L193 291L122 273Z|Straight-on knee|Look straight at the knee. Narrow the top edge and give the front more height.|M134 184L258 181L248 262L196 309L143 266Z|-
 65|Straight shin|Follow the hard ridge below the knee straight toward the ankle. Leave the softer calf beside it.|M186 242L172 291L183 510 M197 253L193 452|Shin angled out|Move the ankle out to one side. Slant the shin toward it without bending the bone halfway.|M193 243L204 291L287 505 M210 249L268 439|@192,211,43,39
@@ -1050,7 +1050,7 @@ const applications=`
 79|Resting jaw|Start at the jaw hinge just in front of the ear. Bring the jaw down and forward to the chin.|M117 243L143 360L279 402L307 371|Open jaw|Keep the hinge near the ear. Swing the chin down and a little back as the mouth opens.|M117 243L109 372L231 465L267 436|@186,205,116,117 @117,243,22,37 M284 216L331 299L290 313L303 346
 80|Small lift|Lift the chin a little and show a thin strip of the underside of the jaw.|M76 239Q201 193 324 239 M104 302L200 411L296 302|Overhead glance|Look almost overhead. Open up the underside of the jaw and lift the curve through the eyes.|M77 243Q200 115 323 243 M89 285L202 351L311 285 M89 285Q200 468 311 285|
 81|Downward glance|Lower the center of the eye band, the guide through both eyes. Leave a little more room above for the crown.|M74 246Q200 293 326 246 M202 268L213 342L191 345|Deep bow|Bow the head. Drop the eye band farther and let the crown, the top of the skull, fill more of the view.|M76 245Q200 390 324 245 M200 320L214 376L187 375 M170 383H230|
-82|Lean right|Tip the head to the right. Tilt the mouth line with the eye band, as if both were painted on a ball.|M91 165L308 291 M256 118L141 351 M121 305L226 366|Lean left|Tip the left ear down. Reverse the slope of the eye band and carry the mouth line with it.|M92 291L309 165 M144 118L259 351 M174 366L279 305|
+82|Lean left|Tip the head to the left. Tilt the mouth line with the eye band, as if both were painted on a ball.|M91 165L308 291 M256 118L141 351 M121 305L226 366|Lean right|Tip the right ear down. Reverse the slope of the eye band and carry the mouth line with it.|M92 291L309 165 M144 118L259 351 M174 366L279 305|
 83|Turn away left|Look from behind and to one side. Place the ear near the turn of the head and keep a sliver of cheek in the silhouette.|M95 161L63 275L96 337L161 378 M158 253Q95 217 134 321L158 326|Turn farther|Turn the face farther away. Let the skull take up more of the silhouette and move the ear closer to the edge.|M96 180L76 283L114 350 M101 266Q64 228 86 316L107 322 M146 352L133 452|
 84|Attached lobe|Blend the lobe, the soft part below the ear, into the cheek. Smooth out the bottom join.|M122 307C37 113 252 79 288 191Q307 253 203 381Q142 439 122 365L122 307|Hanging lobe|Let the lobe hang below the bottom join. Leave a little notch where it returns to the face.|M122 307C37 113 252 79 288 191Q307 253 215 375Q215 480 138 447Q107 418 137 369|
 85|Narrow rim|Follow the outer edge closely with a second line to make a thin rolled rim.|M132 219Q140 91 264 156Q313 194 248 301|Broad rim|Pull the second curve farther from the outer edge. Keep more space between the lines near the top.|M151 251Q126 128 238 177Q273 199 223 268|
@@ -1060,7 +1060,7 @@ const applications=`
 89|Thin shelf|Draw the two lower curves close together. The space between them is the thin top of the lower lid.|M62 307Q210 391 338 282 M86 323Q211 390 321 304|Looking down at the shelf|Look down at the lid. Spread the lower curves apart so more of the top surface shows.|M62 307Q210 391 338 282 M80 342Q219 432 322 321|
 90|Resting gaze|Let the upper lid cover a little of the colored circle. Keep the pupil, the dark center, visible.|M142 252Q139 336 198 337Q261 335 258 250 @200,288,24,24|Startled gaze|Raise the lid to expose more of the circle. Leave the pupil the same size.|@200,291,48,48 @200,291,24,24|M57 291Q201 149 343 291Q201 406 57 291
 91|Outer fan|Group the long lashes near the outside of the upper lid. Fan their tips apart.|M267 248L286 216 M293 258L325 230 M314 274L351 260|Lower clusters|Along the lower lid, leave spaces between short groups. Aim them down and outward.|M253 325L263 341 M282 314L295 335 M306 301L322 315|M83 294Q184 194 317 290Q214 373 83 294
-92|Look left|Slide both irises, the colored circles, left. Check that the white gaps open on the right.|M65 281Q56 331 108 312Q132 303 113 263 M243 276Q228 318 273 315Q303 309 286 263|Look down|Lower both irises toward the bottom lids. Leave more white above them.|M91 280Q116 253 140 281L137 310L89 313Z M260 281Q284 253 309 280L309 313L263 310Z|
+92|Look right|Slide both irises, the colored circles, toward the character’s right ear. Look for more white on the opposite side.|M65 281Q56 331 108 312Q132 303 113 263 M243 276Q228 318 273 315Q303 309 286 263|Look down|Lower both irises toward the bottom lids. Leave more white above them.|M91 280Q116 253 140 281L137 310L89 313Z M260 281Q284 253 309 280L309 313L263 310Z|
 93|Far target|Imagine looking past the end of the street. Keep each pupil a similar distance from its side of the nose.|M87 266Q71 322 119 317Q149 310 134 266 M266 266Q251 310 281 317Q329 322 313 266|Close target|Look at a finger just in front of the nose. Bring both pupils toward the middle.|M115 264Q101 322 145 309Q167 299 158 278 M242 278Q233 299 255 309Q299 322 285 264|
 94|Hidden crease|Tuck most of the fold above the eye under the brow. Keep only a short piece visible.|M54 277Q94 239 132 250 M269 250Q306 239 346 277|Higher fold|Lift the fold above the lashes. Leave a wider band of skin between the two lines.|M45 266Q104 186 177 256 M223 256Q296 186 355 266|
 95|Window reflections|Place a broad patch of light on the same side of both eyes, like a window reflected in glass.|M87 275H106V292H87Z M267 275H286V292H267Z|Narrow strip light|Replace the broad reflection with a thin strip of light. Give the two strips a matching slant.|M105 268L112 301 M283 268L290 301|
@@ -1069,7 +1069,7 @@ const applications=`
 98|Near wing|Draw the two rounded sides of the nose. Make the near one wider and tuck the far one behind the tip.|M162 303Q56 313 112 382L194 381 M262 311Q300 335 273 363|Profile wing|Look from the side. Of the two wings, show only the near one clearly beside the opening.|M234 305Q115 290 134 363L211 374|M184 120L274 312L207 356
 99|Seen from above|Look down at the tip. Hide most of the nostrils and leave a short divider between them.|M131 367Q160 349 186 369 M207 369Q233 349 260 367|Seen from below|Look up under the nose. Widen both openings and show more of the divider between them.|M105 362Q155 287 185 378L197 416L220 378Q254 287 293 362|
 100|Tight seam|Press the lips together. Keep the seam, the line where they touch, almost straight.|M65 306L165 299L199 305L235 299L335 306|Resting seam|Relax the lips. Bow the seam gently down between the corners.|M62 292Q156 307 196 319Q245 304 337 292|
-101|Turn right|Turn the mouth right. Slide the dip in the top lip and the short groove under the nose together.|M64 307L217 237L249 254L270 245L333 302 M217 237L220 173 M270 245L260 181|Turn left|Turn the mouth left. Move the groove left and shorten that half of the lip.|M67 302L130 245L151 254L183 237L336 307 M130 245L140 181 M183 237L180 173|-
+101|Turn left|Turn the mouth left. Slide the dip in the top lip and the short groove under the nose together.|M64 307L217 237L249 254L270 245L333 302 M217 237L220 173 M270 245L260 181|Turn right|Turn the mouth right. Move the groove toward the left edge of the page and shorten that half of the lip.|M67 302L130 245L151 254L183 237L336 307 M130 245L140 181 M183 237L180 173|-
 102|Soft shadow|Leave a short soft shadow beneath the middle of the lower lip. Keep the chin separate.|M137 381Q204 403 264 379|Projected lip|Push the lower lip forward. Widen the shadow beneath it and give the upper edge a clearer turn.|M108 379Q198 435 292 379Q207 406 108 379Z|
 103|Quiet grin|Lift the mouth corners slightly. Leave a narrow band of teeth between the lips.|M77 300Q196 345 323 300Q196 381 77 300Z|Open laugh|Drop the lower jaw into a laugh. Keep the top teeth high and open a darker space below them.|M64 265Q199 323 336 265Q199 509 64 265Z M90 303Q202 365 310 303|-
 104|Quiet smile|Turn the mouth corners up a little and let the cheek lift the lower lid just slightly.|M112 291Q145 281 174 292 M226 292Q255 281 288 291 M151 379Q200 407 249 379|Eyes-only laugh|Imagine laughing hard. Push the cheek up until each eye is a narrow curve.|M100 284Q146 229 180 282 M220 282Q254 229 300 284 M111 311L168 301 M232 301L289 311|
@@ -1086,7 +1086,7 @@ const applications=`
 115|Fine creases|Start near the outside corner of the eye. Use a few fine marks that spread apart.|M104 281L87 279 M109 293Q138 311 169 297 M291 293Q262 311 231 297 M296 281L313 279|Folded smile|Lift the cheek into a smile. Bunch the short folds near the corner and follow the lower lid with a longer curve.|M103 278L78 262 M104 283L73 290 M103 293L82 310 M111 306Q142 329 171 305 M289 306Q258 329 229 305|
 116|Low hairline|Draw a low curve across the forehead. Compare the height of its center with both temple corners.|M84 258L118 197Q197 163 282 197L316 258|Deep temples|Take the hairline back at the temple corners. Leave a lower point at the center.|M84 258L111 157L149 124L199 188L251 124L289 157L316 258|
 117|Cropped cut|Hug the top of the skull with a short haircut. Leave a small gap above the crown.|M68 277Q57 87 198 87Q343 87 332 277|High crown|Lift the hair well above the crown. Keep the skull the same size underneath.|M39 285C-8 43 143 12 235 39Q386 45 356 274|
-118|Part on left|Start the part, where the hair separates, on the left. Sweep the larger group to the right.|M117 177Q120 109 181 79L161 119 M142 119Q203 77 294 147|Part on right|Move the part to the right. Reverse which group travels farther across the head.|M283 177Q280 109 219 79L239 119 M258 119Q197 77 106 147|face
+118|Part on right|Start the part, where the hair separates, on the right. Sweep the larger group to the left.|M117 177Q120 109 181 79L161 119 M142 119Q203 77 294 147|Part on left|Move the part to the left. Reverse which group travels farther across the head.|M283 177Q280 109 219 79L239 119 M258 119Q197 77 106 147|face
 119|Short fringe|Group the bangs into a few short spikes. End them at slightly different heights.|M113 121L112 198L153 167L161 213L209 164L242 190L268 125|Side fringe|Sweep the spikes across the forehead toward one side. Let the leading group grow longer.|M286 119Q143 107 75 281L161 216L151 249Q250 190 286 119|face
 120|Over the shoulder|Bring the hair in front of the shoulder. Keep the hair edge continuous where the two cross.|M119 72Q109 296 180 334L322 408Q169 393 128 348L74 88|Behind the shoulder|Tuck the hair behind the shoulder. Stop the lock at the shoulder edge and pick it up again below.|M119 72Q122 201 209 328 M77 88Q88 268 139 376|M61 458Q145 276 342 339
 121|Tight waves|Make several close turns along the lock. Carry the second edge around each bend.|M135 84C335 173 19 242 234 317S68 428 221 499 M209 71C389 161 106 241 280 304|Relaxed waves|Spread the turns farther apart. Give each wave a longer stretch before reversing direction.|M127 91C281 174 87 312 234 495Q209 380 258 254Q301 141 127 91|
@@ -1103,7 +1103,7 @@ const applications=`
 132|Touch index|Bring the thumb across to the index finger. Round the soft pad at its base.|M239 377Q185 298 226 206L262 202L273 321Z|Touch little finger|Reach the thumb toward the little finger. Roll its base farther across the palm.|M239 377Q146 379 100 238L136 216L261 310Z|
 133|Open hand|Open the hand flat. Round the soft pad opposite the thumb along the outer edge.|M90 229Q130 312 149 380L118 381|Cupped palm|Cup the hand as if holding water. Bring the outer pad toward the thumb.|M93 229Q191 244 172 377L121 381|
 134|Open creases|Leave broad spaces between the shallow arcs across an open palm.|M105 242Q167 234 239 279 M114 305Q178 327 228 290|Closing hand|Start closing the hand. Bring the short arcs closer together near the bending fingers.|M110 261Q165 235 228 276 M117 283Q176 303 216 274 M134 297L172 301|
-135|Flex right|Bend the hand right at the wrist. Leave a short edge on the right and a longer one on the left.|M120 380L207 492 M231 396L281 446 M146 410L233 400|Flex left|Tip the hand left. Reverse the crowded side while keeping the wrist attached to the forearm.|M120 380L64 457 M231 396L163 503 M112 397L197 417|
+135|Thumb side|Draw the wrist toward the thumb side. Keep that edge short and lengthen the opposite one.|M120 380L207 492 M231 396L281 446 M146 410L233 400|Little finger side|Tip the wrist toward the little finger. Reverse the crowded side while keeping the wrist attached to the forearm.|M120 380L64 457 M231 396L163 503 M112 397L197 417|
 136|Bent fingertip|Divide the finger into three sections. Bend just the last one, the part with the nail.|M92 439V257L175 155L271 167L269 221L212 222L173 277V439 M92 257L173 277 M175 155L212 222|Tight grip|Curl all three sections around a handle. Tuck the last one back toward the palm.|M79 445V226L221 158L301 249L266 293L201 237L155 273V445 M79 226L155 273 M221 158L201 237|
 137|Three-quarter nail|Turn the fingertip partway. Narrow the nail on its far side and keep the finger round.|M181 173Q159 93 225 122L239 182Q217 198 181 173Z|Profile nail|Look directly from the side. Reduce the nail to a thin edge above the finger pad.|M218 120Q250 137 244 180L232 182Z|
 138|Relaxed knuckle|Let the finger rest with a slight bend. Space the folds loosely across the joint.|M156 206Q195 217 239 205 M152 331Q201 341 246 331|Compressed knuckle|Bend the joint deeply. Pack the short folds close together on the inside.|M144 208Q204 237 246 209 M151 219L205 237L235 224 M165 239L202 249|
@@ -1161,7 +1161,7 @@ const applications=`
 190|Dark collar|Group the folds into one dark collar below the face. Leave a clear edge under the chin.|M101 275L172 363L148 468L41 380Z M299 275L228 363L252 468L359 380Z|One-sided shadow|Move the large dark patch to one side of the face. Leave the opposite eye in the light.|M106 220L195 279L245 422L62 335Z|@200,185,86,106
 191|One midtone|Use one middle gray beside the diagonal boundary, the slanted edge between near and far shapes.|M53 192L353 337V437H53Z|Deep foreground|Give the nearer shape a darker gray. Follow the same diagonal boundary.|M53 333L166 234L351 383V437H53Z|M53 107H353V437H53Z
 192|Vertical fall|Pull straight lines down with the falling figure. Stagger the ends so the middle stays open.|M102 87V334 M149 143V421 M232 89V271 M299 112V485|Diagonal dive|Slant the lines along the dive. Keep them parallel and vary where their ends stop.|M54 78L193 277 M96 84L315 395 M63 207L254 479 M195 143L360 372|
-193|Eye on the left|Aim each line at an invisible point over the left eye. Stop before touching the eye.|M69 91L112 206 M333 138L194 221 M341 409L189 319 M51 459L102 339|Focus high right|Move the invisible point up and right. Turn every line toward that new target.|M72 127L226 174 M341 74L297 135 M318 456L283 263 M46 413L222 249|
+193|Character’s right eye|Aim each line at an invisible point over the right eye. Stop before touching the eye.|M69 91L112 206 M333 138L194 221 M341 409L189 319 M51 459L102 339|Focus high right|Move the invisible point up and right. Turn every line toward that new target.|M72 127L226 174 M341 74L297 135 M318 456L283 263 M46 413L222 249|
 194|Swing up|Draw a clear leading end at the top of the swing. Stretch the trailing edge down behind it.|M59 428Q81 111 305 113L343 159L279 228L162 260L192 198Z|Swing down|Move the leading end to the bottom. Stretch the motion shape back upward.|M60 143Q110 412 311 449L349 386L263 318L166 291L207 352Z|
 195|Small contact|Center a small burst on the hit. Alternate a few short and long points.|M169 272L206 166L221 274L315 288L227 317L201 409L181 328L97 302Z|Side impact|Move the hit to the side and extend the spikes farther in the direction of the blow.|M160 262L68 122L229 245L303 169L266 285L374 319L240 329L198 414L169 337L39 355Z|
 196|Level crowd|Put the eyes of equally tall people on one horizon. Raise the feet of the farther people on the page.|M83 217V529 M207 217V424 M303 217V351|Shorter foreground figure|Keep the horizon and feet still. Lower the front eye marker to show a shorter person.|M83 292V529 M207 217V424 M303 217V351|M31 217H369
@@ -1265,8 +1265,8 @@ function comparison(pair){
 course[13].steps[0].why='When you draw someone standing still, the egg shows how much room the chest takes up. Later, when they lean to one side, you can tilt that same egg without making their ribs smaller.'
 course[13].steps[1].why='Try standing with your weight on one foot. Feel how one hip rises? The top of the box shows that tilt, like a belt. Now you can show which side holds the weight before you draw the legs.'
 applications[131][1].base=[head] // The front-facing jaw does not fit the talking profile.
-applications[13][0].why='Look at the space between the ribs and hips. On the left, the skin folds as the gap closes. On the right, it stretches. That’s where you’ll put the bunches and smooth areas of a shirt later.'
-applications[13][1].why='From the front, you see both hips side by side. From the side, the closer hip hides the other one. That’s why the box looks narrower. The chest sticks out farther to the right than the belt.'
+applications[13][0].why='Look at the space between the ribs and hips. On the character’s right, the skin folds as the gap closes. On their left, it stretches. That’s where you’ll put the bunches and smooth areas of a shirt later.'
+applications[13][1].why='From the front, you see both hips side by side. From the side, the closer hip hides the other one. That’s why the box looks narrower. The chest sticks out farther forward than the belt.'
 // Each row describes the two variations and then the specific comparison.
 const poseNotes=`
 0|Two bows face the same way, then the third turns back. That reversal can take you from the bulge of a calf into the ankle.|An S lets a back curve out at the ribs and in at the waist without a sharp corner.|Trace each bend in the air. Pick up the pen for separate edges, but change direction midstroke for one flowing edge.
@@ -1275,7 +1275,7 @@ const poseNotes=`
 3|The square fits into the tall shape twice. Use the same trick to compare an upper arm with a shorter hand.|Turn the measuring unit sideways to check a span, such as the distance across both shoulders.|The small square stays the ruler. Choose whether to count up or across before comparing two body parts.
 4|The corner closest to us moves left, so more of the right face comes into view. Try that when turning a blocky chest.|Imagine a box on a high shelf. The underside becomes visible and hides the top.|A sideways turn changes which wall looks wider. Moving below the box changes which end you see.
 5|A forearm narrows toward the wrist. Using different opening sizes shows that change without putting a bend in the arm.|A sleeve can point diagonally. Its openings have to turn with it or one end looks cut at an odd angle.|Check the centers first for direction. Compare the widths next for how quickly the arm narrows.
-6|On a face turned left, the nose moves toward the left edge. The crossing gives it a place on the curved surface.|Looking up lifts the front of the eye line. Its ends wrap back down toward the ears.|The crossing works like the nose on a ball. Its sideways position tells you about turning, and its height tells you about nodding.
+6|When the character turns right, the nose moves toward the left edge of the page. The crossing gives it a place on the curved surface.|Looking up lifts the front of the eye line. Its ends wrap back down toward the ears.|The crossing works like the nose on a ball. Its sideways position tells you about turning, and its height tells you about nodding.
 7|The larger rim interrupts the farther edge. That break lets a viewer tell which end of the arm is closer.|Looking almost straight into a sleeve hides most of its length behind the opening.|Check how much of the long side remains visible. Less side and more end makes the arm point toward you.
 8|A planted foot stops the sideways fall. The long back leg makes the push across the page believable.|A bent knee gives the reaching figure a base. The long sweep now carries the eye up to the hand.|Follow the line from foot to hand. Changing its destination changes the action even with the same bent knee.
 9|Moving the straight leg under the head frees the other knee to bend without tipping the person over.|A toe can skim the ground while the opposite leg carries most of the weight. That makes the stance look casual.|Hide each foot in turn. The one you need for balance tells you where the weight is.
@@ -1306,21 +1306,21 @@ const poseNotes=`
 34|A foot out in front catches a moving body. Leaning the chest back makes the stop look sudden.|The chest comes back over the feet once the person can balance again. The pose needs less backward lean.|Drop an imaginary line from the chest to the ground. Its movement toward the feet shows the character regaining control.
 35|The shirt edge wraps around the tilted hips. That gives you a place to start the legs under the cloth.|The angle at each knee should continue the pose you set up with the shirt. The feet finish the weight shift.|Check the hem against the tops of the legs. They should agree on where the hips are even when the shirt hides the belt.
 36|Looking down brings the chin over the throat. The missing piece of the upper band is hidden by the jaw.|Looking up uncovers the front of the neck. A longer gap below the chin sells the lift.|Keep the shoulders in place and compare how much throat you can see. That change comes from the head tipping.
-37|Turning left pulls a long muscle tight on the opposite side of the neck. Follow it from behind the ear to the chest.|Turn right and the clearer diagonal changes sides. Leave the other edge soft so the neck can still look round.|The lower end stays near the middle of the chest. The ear moves, changing the slant of the line between them.
+37|Turning right pulls a long muscle tight on the opposite side of the neck. Follow it from behind the ear to the chest.|Turn left and the clearer diagonal changes sides. Leave the other edge soft so the neck can still look round.|The lower end stays near the middle of the chest. The ear moves, changing the slant of the line between them.
 38|At rest the small bump in the throat sits below the jaw, leaving room for it to move.|Swallow and the voice box rises. The short marks move up together, closer to the chin.|Keep the jaw at the same height in both drawings. Moving only the throat marks can suggest a swallow between panels.
 39|Facing forward, the hollow between the collarbones sits above the point of a V-neck shirt.|When the chest turns, the hollow moves with the shirt. The farther half of the neckline looks shorter.|Imagine the person looks sideways without turning their body. The neckline should still point to the chest, even if the chin moves.
 40|Lift just the left shoulder toward the ear. The outside end of its bony ridge rises while the other shoulder stays low.|Reach both hands straight ahead as if pushing a cart. The ridges move apart as the shoulder blades slide around the ribs.|A shrug changes the height of the shoulder tips. A forward reach changes the space between the blades. Check those distances separately.
 41|With the arms hanging, the shoulder blades rest against the back of the ribs. Their tips sit fairly close to the backbone. That gives you a starting distance for the next pose.|As you push forward, each shoulder blade slides around the ribs toward an armpit. The tips move apart even if the hands stay shoulder-width apart.|Compare the space across the back between the two dots. A wider gap can show someone pushing a door even when their hands are hidden on the other side.
 42|Let your arms hang down. The long slope from neck to shoulder shows how much of the neck is visible at rest.|Shrug both shoulders toward your ears. The muscle between the neck and shoulder bunches up, hiding some of the neck.|The neck bones stay the same length. It is the rising shoulder line that makes the neck look shorter.
 43|Reach out sideways at shoulder height. The blade has already started turning to support the upper arm.|Reach for a high shelf. The bottom tip swings toward the armpit as the shallow cup holding the upper arm turns up.|Follow the bottom tip as the hand rises. Raising the arm alone would leave the shoulder joint facing the wrong way.
-44|Bend left as if picking up a bag. The lower edge of the left ribs approaches the belt.|Bend right and the opening below the breastbone tilts the other way. The left side has more room to stretch.|Find the narrow space above the hip. The next shirt fold belongs there, whichever way the chest tips.
+44|Bend right as if picking up a bag. The lower edge of the right ribs approaches the belt.|Bend left and the opening below the breastbone tilts the other way. The right side has more room to stretch.|Find the narrow space above the hip. The next shirt fold belongs there, whichever way the chest tips.
 45|Reach up and the belly stretches between ribs and belt. The paired muscle strips have more room lengthwise.|Curl toward your knees. The ends of the belly muscles move closer together and their middle looks thicker.|Compare the top and bottom of the strips before drawing any smaller bumps. Their spacing tells you how far the person has curled.
 46|The two lines across the stomach divide a long muscle into shorter sections. The break in each line marks the middle of the belly.|When the body turns, the far half looks narrower. Moving the breaks together makes the bands wrap around the belly.|Follow the breaks from top to bottom. They should travel down one curved surface instead of jumping from side to side.
-47|A turn to the left draws one side of the waist across the belly. The other side has to shorten.|Reverse the turn and the long diagonal changes direction. The shoulder now pulls toward the other hip.|Trace the longer side from ribs to belt. That diagonal shows which way the upper body is winding up.
-48|On a chest turned left, one attachment wraps out of sight. Leave less space for the far side.|Turning right brings the other side forward. The space between the breasts follows the center of the chest.|Locate the breastbone first. It explains the unequal widths better than two shapes centered on the page.
+47|A turn to the right draws one side of the waist across the belly. The other side has to shorten.|Reverse the turn and the long diagonal changes direction. The shoulder now pulls toward the other hip.|Trace the longer side from ribs to belt. That diagonal shows which way the upper body is winding up.
+48|On a chest turned right, one attachment wraps out of sight. Leave less space for the far side.|Turning left brings the other side forward. The space between the breasts follows the center of the chest.|Locate the breastbone first. It explains the unequal widths better than two shapes centered on the page.
 49|With less support, gravity pulls the lower curve farther below where the breast meets the chest.|Support from below raises the fold and changes the outline under the garment. The upper attachment stays in place.|Compare the drop from attachment to fold. That distance shows what the garment is doing to the form.
 50|From above, more of the upper surface is visible. The seam bends as it travels away around the chest.|From below, the underside comes into view. The same seam bows the other way.|Imagine a ribbon resting on the fabric. Its curve changes when your eyes pass from above the ribbon to below it.
-51|With both arms down, the neckline settles between the shoulders. Use its resting height to judge the next pull.|Raising the left arm lifts the cloth near that armpit. The pull travels into the neckline.|Follow the side seam up to the raised corner. A change at the arm can explain a fold across the chest.
+51|With both arms down, the neckline settles between the shoulders. Use its resting height to judge the next pull.|Raising the right arm lifts the cloth near that armpit. The pull travels into the neckline.|Follow the side seam up to the raised corner. A change at the arm can explain a fold across the chest.
 52|Holding a bar with both hands wide spreads the back. Both armpits help set the width above the waist.|Pulling with one arm makes the two sides unequal. Follow the long side as it wraps toward the raised arm.|Compare each armpit with the belt directly below it. The shorter distance tells you which side is bunching.
 53|Light from the left catches one bank of the shallow channel down the back. A thin shadow suggests the dip.|Move the lamp right and the shadow changes banks. The backbone itself stays put.|Leave the middle quiet. Swapping the light and dark sides is enough to show a new lamp position.
 54|A low belt leaves the bony tops of both hips visible above it. Use them to locate the waist.|Resting more weight on one leg raises one side of the belt. The bone under that side sets the slope.|Compare the high points above the belt. A clothing edge can reveal a tilted pelvis even when the bones are covered.
@@ -1330,8 +1330,8 @@ const poseNotes=`
 58|Hold a hammer with the thumb up. The ridge on the thumb side gives you a route from elbow to wrist.|Reach down and the same ridge runs at a new slant. The wrist stays much thinner than the elbow end.|Find the thumb side first. That keeps the thick forearm muscle on the correct edge as the arm moves.
 59|With the palm up, the two forearm bones run roughly beside each other. The wrist looks open.|As the hand turns down, the bone on the thumb side starts crossing the other. A diagonal shows that turn.|Hold the elbow still in both drawings. The change near the wrist tells you the hand rotated.
 60|When the hip joints start farther apart, the thighs travel farther inward to bring the knees under the body.|Closer hip joints need less inward slant to reach a similar knee spacing.|Compare hip width first. Copying the same leg angle onto both builds would put the knees in different places.
-61|Standing on the left foot makes the muscles at the outside of that hip work to keep the other hip from dropping.|Shift onto the right foot and the right outer hip now steadies the belt line.|The foot carrying the weight tells you which hip is working. Check that side before adding an outer curve.
-62|Crossing one thigh brings the knee across the body. The long strap of muscle still runs toward the inner knee.|Opening the thigh carries the knee outward. The strap takes a different route across the front.|Trace from the outer hip to the inner knee in each pose. Those endpoints keep the diagonal attached to the right leg.
+61|Standing on the right foot makes the muscles at the outside of that hip work to keep the other hip from dropping.|Shift onto the left foot and the left outer hip now steadies the belt line.|The foot carrying the weight tells you which hip is working. Check that side before adding an outer curve.
+62|Crossing one thigh brings the knee across the body. The long strap of muscle still runs toward the inner knee.|Opening the thigh carries the knee outward. The strap takes a different route across the front.|Trace from the outer hip to the inner knee in each pose. Those endpoints keep the diagonal attached to the same leg.
 63|With both knees facing us, the small teardrop bulges face each other above the kneecaps.|Turn one leg and its inner bulge moves with the knee. Part of it can disappear around the side.|Use the kneecap as a compass. The bulge belongs on its inner side regardless of where it lands on the page.
 64|Looking down at a seated person exposes the top of the bent knee. The front face looks shorter.|Facing a straight knee puts the broad front of the kneecap in view.|Check how much top surface is visible. That small shape can tell the reader whether the viewer is standing over the person.
 65|The ridge along the front of a straight shin gives you a firm edge to compare with the soft calf.|When the foot moves out, the ridge slopes from knee to ankle. The calf follows that new direction.|Join knee to ankle before rounding the outline. Otherwise the leg can appear to bend halfway down the shin.
@@ -1351,7 +1351,7 @@ const poseNotes=`
 79|With the mouth closed, the chin sits close to the upper jaw. The hinge lies just in front of the ear.|As the jaw opens, the chin swings down and usually back a little. The forehead stays still.|Watch the chin travel around the ear. Dropping the lips alone cannot show a wide yawn.
 80|A slight lift of the chin reveals a little of the underside of the nose.|Looking far upward exposes more under the jaw. The chin can block the neck.|Follow the curve through both eyes. It tells you how far the face tips before you draw the nose.
 81|Looking slightly down brings the eyebrows closer to the eyes and shows more of the crown.|A deep bow hides much of the lower face behind the forehead and nose.|Compare the visible chin with the top of the skull. Their apparent sizes trade places as the head bows.
-82|Tipping the ear toward the right shoulder lowers that end of the eye line.|Tipping the other way reverses the slope. The mouth has to follow the eyes.|Check that the eyes and mouth lean together. An upright mouth on a tilted head can look like an accidental smirk.
+82|Tipping the ear toward the left shoulder lowers that end of the eye line.|Tipping the other way reverses the slope. The mouth has to follow the eyes.|Check that the eyes and mouth lean together. An upright mouth on a tilted head can look like an accidental smirk.
 83|From just behind the head, a narrow slice of cheek remains beside the near ear.|Turn farther away and the round back of the skull hides most of the cheek.|Use the ear to judge how much face remains. Avoid squeezing a full eye into a nearly hidden slice.
 84|An attached earlobe blends directly into the side of the head. The bottom edge has little room to swing free.|A hanging lobe leaves a notch before it joins the face. That notch gives an earring somewhere to hang.|Trace the bottom edge toward the jaw. A smooth join and a free flap give different ear shapes.
 85|A thin rolled edge leaves more room for the folds inside the ear.|A thick rim covers more of the inner bowl, especially across the top.|Keep the outside height fixed. The distance between the outer and inner curves sets the rim thickness.
@@ -1361,7 +1361,7 @@ const poseNotes=`
 89|At eye level only a thin strip of the lower lid is visible between the eye and cheek.|Looking down onto the lower lid exposes its top surface. The strip becomes wider.|The width of the strip tells you where the viewer is standing relative to the eye.
 90|A relaxed lid usually hides part of the colored circle. Leaving out its upper edge softens the gaze.|A startled eye opens wider and reveals more of the circle without enlarging it.|Compare the white space above the iris. A tiny extra gap can turn calm into alarm.
 91|Longer lashes near the outer corner fan away from the nose. Their direction follows the lid.|Small gaps between the lower groups let the pale edge of the lid show through.|The upper and lower edges carry different amounts of detail. Matching every lash makes the eye look fenced in.
-92|Looking left leaves more white on the right of each colored circle.|Looking down hides more of each circle behind the lower lid. The white gap shifts upward.|Check the white spaces in both eyes. They should describe one shared target.
+92|Looking right leaves more white on the other side of each colored circle.|Looking down hides more of each circle behind the lower lid. The white gap shifts upward.|Check the white spaces in both eyes. They should describe one shared target.
 93|For a distant object, the two eyes point almost side by side.|A fingertip close to the nose makes both eyes turn inward toward it.|Notice how the distance between the pupils changes. You can suggest how close an object is even outside the picture.
 94|A fold hidden under the skin above the eye leaves just the lid edge visible.|A higher fold leaves a band of skin between the crease and the lashes.|Compare the exposed strip of skin. People can have very different lid folds while looking in exactly the same direction.
 95|A window makes a broad bright mark on each curved eye. Its placement ties both eyes to the same room.|A thin light source produces a narrower bright shape. Keep its angle consistent across both eyes.|The shape of a reflection hints at the lamp. The position of the pupils tells us where the person looks.
@@ -1370,7 +1370,7 @@ const poseNotes=`
 98|The near side of the nose overlaps the opening behind it. A short break gives it depth.|From the side only one wing needs a clear outline. The tip projects beyond it.|Count the visible openings. One may be partly or completely hidden when the head turns.
 99|Looking down at the nose lets the tip cover most of the nostrils.|Looking up reveals the openings and the strip of tissue between them.|Compare the bottom edge of the tip with the nostrils. Their overlap tells you whether the chin is raised.
 100|Pressed lips meet in a straighter line. The small change at the center suggests tension.|A relaxed mouth lets the line between the lips bow around the teeth.|Keep the corners in mind. Changing the line between them can suggest effort before the mouth opens.
-101|Turning right moves the little dip in the upper lip toward the far corner.|Turning left shortens the other half of the lip. The groove below the nose moves with the dip.|Line up the groove and the dip. They give you the center of the mouth even when its two sides look unequal.
+101|Turning left moves the little dip in the upper lip toward the far corner.|Turning right shortens the other half of the lip. The groove below the nose moves with the dip.|Line up the groove and the dip. They give you the center of the mouth even when its two sides look unequal.
 102|A soft shadow under the lip leaves the chin rounded. The viewer fills in the missing edge.|A lip that sticks farther out can cast a more distinct shadow beneath it.|Look for the gap between the shadow and chin. It shows how far the lower lip projects.
 103|A quiet grin reveals a narrow band of upper teeth. A single shape keeps them from looking separated.|In a laugh the lower jaw drops. The dark opening grows under the top teeth.|Use the upper teeth as a fixed landmark. The chin travels farther than the top lip when the mouth opens.
 104|A small smile lifts the corners of the mouth and begins to round the cheeks.|A fuller laugh raises the cheeks until they press into the lower lids. The eyes narrow.|Hide the mouth and look at the eyes. Raised cheeks can still tell the reader someone is smiling.
@@ -1387,7 +1387,7 @@ const poseNotes=`
 115|Fine short marks at the outer corners show where the skin bends repeatedly.|A full smile bunches the skin near the lower lid. The marks group around the lifted cheek.|Compare crease direction with the movement of the cheek. That tells you where to add detail and where to leave skin clear.
 116|A low center leaves a shorter visible forehead above the brows.|Corners that recede toward the crown expose more skin at the temples.|Compare the center with the two corners. Three landmarks can distinguish the hairlines even when bangs cover part of the forehead.
 117|A close cut follows the skull with only a little space for the hair.|A high crown leaves more air between skull and outline. The face underneath stays the same size.|Measure from the top of the skull to the hair. That gap controls fullness without changing the head.
-118|A part on the left gives the hair on the right a longer distance to travel.|Move the part right and the larger sweep changes sides. The hair still grows away from the dividing line.|Trace the locks back to their roots. Both sides should meet at one believable part.
+118|A part on the right gives the hair on the left a longer distance to travel.|Move the part left and the larger sweep changes sides. The hair still grows away from the dividing line.|Trace the locks back to their roots. Both sides should meet at one believable part.
 119|A short fringe ends above the eyes. Its broken edge leaves the brows easy to see.|A side fringe crosses the forehead and can hide part of one brow.|The direction of the longest group guides the viewer toward an eye. Choose which expression clues to leave visible.
 120|A lock lying in front of the shoulder interrupts the shirt outline.|Behind the shoulder, the hair stops at the shirt and continues below it.|Find the unbroken edge at the crossing. It belongs to the surface closer to the viewer.
 121|Short repeated bends pack several waves into a small length of hair.|Longer bends let the same lock fall more freely from its root.|Count the changes of direction over the same distance. More changes give a tighter wave.
@@ -1404,7 +1404,7 @@ const poseNotes=`
 132|Touching the index finger brings the thumb only partway across the palm.|Reaching the little finger rolls the thick base of the thumb farther inward.|Check the thumb pad as well as the tip. Moving the entire pad gives the thumb enough reach.
 133|A flat hand exposes the soft mound below the little finger beside the wrist.|Cupping brings that mound toward the thumb, deepening the hollow between them.|Look at the open space down the palm. Its width changes when the two sides fold together.
 134|An open palm spreads the skin, leaving shallow breaks between the main folds.|Closing the hand presses the skin together and deepens the folds near the knuckles.|Locate the bend before drawing a crease. Its depth should follow how tightly the hand closes.
-135|Bending the hand right closes the wrist on that side and lengthens the opposite edge.|Bending left reverses the short side. The forearm can stay still.|Check where the palm meets the forearm. A change there should read as a wrist bend rather than a broken finger.
+135|Bending toward the thumb closes the wrist on that side and lengthens the opposite edge.|Bending toward the little finger reverses the short side. The forearm can stay still.|Check where the palm meets the forearm. A change there should read as a wrist bend rather than a broken finger.
 136|Curling just the fingertip changes the angle of the nail while the long base stays straight.|A strong grip bends each joint and hides some of the short sections behind the longer ones.|Count the visible turns from base to nail. More joints bending gives a tighter hook.
 137|A partly turned finger shows the nail as a narrow curved plate with a visible top.|From the side the nail becomes a thin edge above the soft fingertip.|Compare nail width with finger thickness. Only the visible nail narrows as the finger turns.
 138|A relaxed knuckle leaves room between skin folds. A few short arcs suggest the joint.|A deeper bend bunches the folds on the inside of the finger.|Compare the inside and outside edges of the bend. The tight cluster belongs where skin is being squeezed.
@@ -1462,7 +1462,7 @@ const poseNotes=`
 190|A dark collar frames the face and separates a pale chin from a pale shirt.|A large shadow on one side of the head shifts attention toward the lit eye.|Look away and back. The dark shape should lead your eye to the feature you want the reader to notice.
 191|One middle gray separates a figure from white paper without filling the page with black.|A darker foreground brings the closest shape forward and leaves more distance behind it.|Compare the largest gray patches. Different tones can separate layers even when the outlines are equally thin.
 192|Straight vertical streaks give a downward fall a clear path.|Tilting every streak makes the same figure dive across the page.|Follow the longest lines. They should agree on the direction of travel instead of pointing at different targets.
-193|Lines aimed at the left eye pull attention to the character’s reaction.|Moving the point of focus high and right redirects attention across the panel.|Extend the lines in your imagination. Their meeting point should land on the detail the reader needs to see first.
+193|Lines aimed at the right eye pull attention to the character’s reaction.|Moving the point of focus high and right redirects attention across the panel.|Extend the lines in your imagination. Their meeting point should land on the detail the reader needs to see first.
 194|A stretched shape below the moving hand shows where an upward swing began.|A trail above the hand makes the swing read downward.|The crisp end marks the current position. Put the stretched part behind it to show the direction of motion.
 195|A small burst keeps the exact point of contact visible between two objects.|A hit from the side pushes the longer spikes away from the incoming force.|Start with the place the objects meet. The direction and length of the spikes describe what happens next.
 196|On level ground, people of the same height can share an eye line even when one is far away.|A shorter person can stand closer and still have eyes below that line. The feet stay planted.|Use foot position to judge depth, then eye height to compare the people. The two clues answer different questions.
@@ -1546,7 +1546,7 @@ function makeTasks(c,i){
   both.demoText='Arms resting at the sides above. Reaching forward to push below. Compare the dotted lines joining the two corners. Which gap is wider?'
  }
  if(i===13){
-  both.demoText='Side bend above. Check the small gap on the left. Side view below. Check how far the chest sticks out past the belt.'
+  both.demoText='Side bend above. Check the small gap at their right hip. Side view below. Check how far the chest sticks out past the belt.'
   both.why='Imagine two comic panels. In one, the person bends to pick up a bag. In the other, you walk around to see them from the side. For a bend, change the gap at the waist. For a new view, change how wide the hips look.'
  }
  add(both,'trace',true);add(both,'copy')
@@ -1615,9 +1615,9 @@ const projectGuides={
 const projectRows=`
 #A figure in four shapes|A head makes a handy ruler. Use its width to check the body before you worry about details.
 Standing|Draw the ~head and chest~. Make the shoulders about two heads wide.|@200,105,48,56 M98 180H302L255 334H145Z|Add the ~hips and legs~. Leave a small gap above the hips.|M144 352H256L278 415H122Z M152 415L136 555 M248 415L264 555|A narrow gap splits the big shape into two parts that can bend separately.||The head sets a scale before you decide how broad to make the shoulders.|The center of the head belongs over the space between the feet. That check keeps the upright pose steady.
-Leaning|Tip the ~upper body~ to the right. Compare the head width with the sloping shoulders.|@260,117,45,53 M125 151L318 202L226 332L129 305Z|Keep the ~lower body~ under the leaning chest. Sweep the legs apart.|M128 322L228 352L241 419L99 390Z M129 396L71 541 M211 413L254 556|Look at the outside edges. Even without arms or a face, the sloping lines show a lean.||Tipping the shoulder line carries the head sideways even before you add a spine.|Check the long edge from head to far foot. A wide stance makes room for the lean above it.
+Leaning|Lean the ~upper body~ toward the character’s left. Compare the head width with the sloping shoulders.|@260,117,45,53 M125 151L318 202L226 332L129 305Z|Keep the ~lower body~ under the leaning chest. Sweep the legs apart.|M128 322L228 352L241 419L99 390Z M129 396L71 541 M211 413L254 556|Look at the outside edges. Even without arms or a face, the sloping lines show a lean.||Tipping the shoulder line carries the head sideways even before you add a spine.|Check the long edge from head to far foot. A wide stance makes room for the lean above it.
 #Reach toward the viewer|A round head, boxy chest and tube arm can show which part is closest before you add muscles.
-Across the page|Wrap a curved guide over the ~head~. Add the two sides of the chest box.|@128,149,59,68 M144 83Q177 149 144 215 M66 247L174 259L174 408L66 383Z M174 259L219 232V376L174 408|Draw the ~arm~ out to the right. Match the two ends of the tube.|@203,265,15,37 @346,267,18,40 M203 228L346 227 M203 302L346 307|The long edges show most of the arm’s length because it points across the page.||The visible side of the box gives the arm a surface to come out of.|Compare the two oval ends. Their similar size supports a reach across the picture.
+Across the page|Wrap a curved guide over the ~head~. Add the two sides of the chest box.|@128,149,59,68 M144 83Q177 149 144 215 M66 247L174 259L174 408L66 383Z M174 259L219 232V376L174 408|Extend the left ~arm~ away from the chest. Match the two ends of the tube.|@203,265,15,37 @346,267,18,40 M203 228L346 227 M203 302L346 307|The long edges show most of the arm’s length because it points across the page.||The visible side of the box gives the arm a surface to come out of.|Compare the two oval ends. Their similar size supports a reach across the picture.
 Toward you|Turn the ~head and box~ more toward us. Keep a thin side visible.|@178,142,62,69 M185 74Q205 141 185 210 M96 243L257 250L257 416L96 407Z M257 250L287 227V393L257 416|Draw the large ~near end~ first. Stop the short side lines at its rim.|@299,329,71,72 M236 296Q217 225 278 240L327 263 M232 271L229 331|The large end hides much of the arm. Short lines can show a long reach when it comes toward you.||Turning the box toward us brings the arm socket into view on its front edge.|Look for a short sleeve beside a large round end. Together they show an arm coming out toward you.
 #Shift into a step|A walker has to shift weight before one foot can swing. Read the tilt of the shoulders against the hips.
 Front stride|Sweep a ~balance line~ from the head through the hips. Tilt the shoulders down toward the raised hip.|@173,93,34,44 M173 137Q143 229 196 312 M94 159L266 191 M141 331L245 293|Place the ~support foot~ under the head. Let the other knee swing out. Swing the arms against the legs.|M245 293L199 415L171 535H229 M141 331L92 429L123 496H160 M94 159L113 246L169 311 M266 191L301 279L281 323|Cover the bent leg. If the head still sits above the planted foot, the figure can balance on that leg.||The chest and belt tip in opposite directions to steady the body on one foot.|The arm over the swinging leg moves back. That opposite motion makes the balance feel natural.
@@ -1627,7 +1627,7 @@ Front view|Fit a ~head and rib cage~ above the halfway mark. Draw the chest line
 Three-quarter turn|Turn the ~chest~ to our right. Bow its center line to the right so we see more of one side.|@222,69,27,35 @208,193,65,78 M222 117Q277 191 222 269|Turn the ~hips~ back toward us. Add a narrow side to the box. Bring one knee forward.|M141 294L223 285L232 344L154 351Z M223 285L263 301L258 349L232 344 M147 158L105 242L148 328 M269 163L289 253L333 291 M169 350L120 436L147 554 M241 347L273 452L249 554|You can see the front and one side at once. The chest line shifts farther right than the belt center, so the person looks twisted.|M68 34H335 M68 554H335|Imagine a zipper. It slides toward the edge that turns away, leaving more shirt visible on the near side.|The narrow side of the belt box and the curved chest line tell you which part has turned farther.
 Side stride|Keep the same height. Slide the ~chest line~ to the front edge of the egg on the right.|@230,69,30,35 @213,194,51,78 M236 125Q282 194 240 259|Narrow the ~hip box~. Swing the near arm back while the near leg steps forward.|M158 288L235 302L224 356L162 345Z M191 160L119 221L67 206 M239 159L285 230L341 184 M201 350L286 435L326 554 M172 347L153 457L59 535|The far shoulder is almost hidden. The two legs separate again below the hips, so the stride stays easy to read.|M68 34H335 M68 554H335|The chest looks thinner from this side, even though its height stays the same.|Follow the opposite swings of the near arm and leg. That separation makes the side view look like a step.
 #Climb a high step|Follow the pull from a reaching shoulder down the back to the leg that pushes the body up.
-Reach right|Lift the ~shoulder~ toward the rail. Curve the chest into the armpit and bend the elbow.|M123 180L201 167L259 130 M201 167Q251 231 259 130 M259 130L308 183L356 82 M123 180Q109 257 180 313|Round the raised ~thigh~ into a hard knee. Taper the calf to the foot on the step.|M180 313Q251 257 311 295L302 325Q247 329 197 361 M302 325Q331 368 304 421H360 M185 346L121 437L75 550|The bent leg takes the load next. Align the knee with the foot so the person can stand up.|@195,101,35,44 M274 424H378 M355 55V240|The arm starts at the raised shoulder. If the shoulder stays down, the hand needs an impossibly long reach.|The planted foot and the hand on the rail are the two places holding the climber up. Build the bend between them.
+Reach with the left arm|Lift the ~shoulder~ toward the rail. Curve the chest into the armpit and bend the elbow.|M123 180L201 167L259 130 M201 167Q251 231 259 130 M259 130L308 183L356 82 M123 180Q109 257 180 313|Round the raised ~thigh~ into a hard knee. Taper the calf to the foot on the step.|M180 313Q251 257 311 295L302 325Q247 329 197 361 M302 325Q331 368 304 421H360 M185 346L121 437L75 550|The bent leg takes the load next. Align the knee with the foot so the person can stand up.|@195,101,35,44 M274 424H378 M355 55V240|The arm starts at the raised shoulder. If the shoulder stays down, the hand needs an impossibly long reach.|The planted foot and the hand on the rail are the two places holding the climber up. Build the bend between them.
 Back view|Raise the left ~arm~. Wrap the back into the armpit under the lifted shoulder.|M94 128L181 166L281 190 M94 128L58 184L41 77 M94 128Q86 237 167 304 M281 190Q250 268 235 315|Bend the near ~leg~ onto the step. Keep the other calf long above the pushing heel.|M167 304Q93 269 62 332L85 354L180 352 M85 354Q57 385 91 425H44 M235 315L263 423Q311 470 285 546|The long side of the back connects the reaching hand to the opposite foot. Try tracing that diagonal with your eye.|@197,102,36,45 M18 429H138 M41 53V235|The lifted arm pulls up one corner of the back, stretching the outline below the armpit.|Follow the outside edge from the lifted shoulder to the bent hip. It shortens as the knee comes up.
 #Spot a friend|Turn a head toward a familiar face. Keep the eyes, nose and smile on the same turn.
 Three-quarter smile|Round the ~skull and jaw~. Bend the middle line toward the right and wrap the eye guide across it.|@187,208,127,136 M65 245L107 374L243 452L303 315 M225 78Q304 221 243 452 M65 241Q194 273 312 235|Narrow the far eye. Lift both ~lower lids~ with the smile. Let the nose stick out past the middle line.|M133 253Q175 217 218 253Q175 269 133 253 M267 246Q291 222 307 244Q288 255 267 246 M253 251L282 319L245 327 M178 350Q235 395 277 348|A smile lifts the cheeks. Less white shows below the eyes, even on the narrow side.||A curved eye guide lets both eyes sit at the same height on a head that turns away.|Check the far corner of the smile against the far eye. Both have less room as the cheek turns away.
@@ -1643,16 +1643,16 @@ Waiting|Measure the ~cap and face~. The brim sticks out about a third of a head 
 Running|Tilt the ~cap and face~ into the run. Preserve the long brim.|@263,129,49,60 M216 106Q242 41 311 92L343 139L216 106 M284 134L291 150L273 148|Swing the ~bag~ behind the hips. Stretch one leg forward and fold the other back.|M211 171L293 191L199 348L92 311Z M265 188L142 268 M54 228L138 251L115 332L31 309Z M165 342L282 381L349 511 M116 325L96 450L36 406|The strap stays on the shoulder while the bag swings. That change tells us the courier just took off.||Leaning the brim into the run makes the courier look toward the destination.|The cap leads and the bag trails. Those two familiar details now tell you the direction of travel.
 #Look over a shoulder|The throat follows the head, while the hollow between the collarbones stays with the chest.
 Facing us|Join the ~neck~ to both shoulders. Dip the line in the middle.|M144 172L135 308L52 355 M256 172L265 308L348 355 M135 308L200 337L265 308|Run the ~neck muscles~ down toward the dip. Mark the throat between them.|M142 195L191 330 M258 195L209 330 M182 255L200 272L218 255|The two diagonals frame the throat. The dip below them locates the middle of the chest.|@200,133,79,97|The dip where the collarbones meet is the fixed lower end of your neck guides.|Check whether the throat sits between the two sloping muscles. That keeps the head centered over the chest.
-Looking right|Keep the ~shoulders~ still as the jaw moves right.|M144 166L135 308L52 355 M275 212L265 308L348 355 M135 308L200 337L265 308|Draw the long ~neck muscle~ from below the ear to the dip. Slide the throat right.|M151 164L198 333 M239 252L254 268L268 248|The long diagonal shows the turn even when the chin hides part of the neck.|M144 166Q99 30 242 43Q316 58 303 125L334 174L288 182L275 212L168 182|Keep the collarbones still to separate a head turn from a turn of the entire chest.|Compare the ear with the dip at the neck. Their offset tells you how far the head has turned.
+Looking left|Keep the ~shoulders~ still as the jaw moves toward the character’s left shoulder.|M144 166L135 308L52 355 M275 212L265 308L348 355 M135 308L200 337L265 308|Draw the long ~neck muscle~ from below the ear to the dip. Slide the throat right.|M151 164L198 333 M239 252L254 268L268 248|The long diagonal shows the turn even when the chin hides part of the neck.|M144 166Q99 30 242 43Q316 58 303 125L334 174L288 182L275 212L168 182|Keep the collarbones still to separate a head turn from a turn of the entire chest.|Compare the ear with the dip at the neck. Their offset tells you how far the head has turned.
 #Raise an arm from behind|Watch the shoulder blade slide over the ribs as the hand reaches up.
 Arms down|Slope the ~shoulders~ away from the neck. Mark the ridges below them.|M154 93Q157 161 58 187 M246 93Q243 161 342 187 M66 188L160 224 M334 188L240 224|Bring each ~blade~ to a low point. Leave a channel beside the spine.|M66 188L133 324L160 224 M334 188L267 324L240 224 M200 142V410|The lower points sit closer to the spine than the outer shoulders. Remember their height before lifting.|@200,301,121,158|The two ridges give the top edges of the shoulder blades a place to begin.|See how the two lower corners frame the spine. Their spacing is the starting point for an overhead reach.
 Reaching up|Lift the right ~shoulder ridge~. Shorten the slope beside the neck.|M154 93Q157 161 58 187 M246 93L289 123L328 40 M66 188L160 224 M289 123L227 206|Swing the right ~blade tip~ out and up. Keep the left low.|M66 188L133 324L160 224 M289 123L317 266L227 206 M200 142V410|The blade turns to help the arm reach overhead. Compare the distances from its tip to the spine.|@200,301,121,158|The shoulder rises to help the hand get above the head. Its ridge can no longer match the resting side.|Check the raised side from neck to armpit. The upper slope shortens as the bottom of the blade swings out.
 #Twist at the waist|The line down the belly connects the breastbone to the belt. It bends as the ribs turn.
 Front|Draw the ~breastbone~ and the arch below it. Continue down the middle.|M200 101V231 M92 279Q162 263 200 231Q238 263 308 279 M200 231V481|Place the ~belly muscles~ on either side. Sweep the sides down toward the hips.|M148 252L161 447 M252 252L239 447 M151 313H249 M157 378H243 M92 279L139 418 M308 279L261 418|The middle line splits each short band into two. Start with that line to keep the pairs aligned.||The lower end of the breastbone marks where the ribs begin to spread to either side.|Follow the middle from chest to belly. Each short band should cross it without drifting sideways.
-Turning right|Shift the ~rib arch~ right. Curve the middle back toward the belt.|M238 105L252 229 M102 275L252 229L307 281 M252 229Q258 366 200 481|Narrow the far ~belly muscles~. Pull the long side diagonally across the waist.|M191 248L161 447 M278 251L239 447 M184 309L266 323 M174 377L253 389 M102 275L158 414 M307 281L264 411|The right half turns away. Its bands look shorter even though the muscles have not shrunk.||The upper end of the middle line travels with the ribs while the lower end stays near the belt.|Look for more room between the bands and the outside edge on the side turned toward us.
+Turning left|Shift the ~rib arch~ toward the character’s left hip. Curve the middle back toward the belt.|M238 105L252 229 M102 275L252 229L307 281 M252 229Q258 366 200 481|Narrow the far ~belly muscles~. Pull the long side diagonally across the waist.|M191 248L161 447 M278 251L239 447 M184 309L266 323 M174 377L253 389 M102 275L158 414 M307 281L264 411|The left half turns away. Its bands look shorter even though the muscles have not shrunk.||The upper end of the middle line travels with the ribs while the lower end stays near the belt.|Look for more room between the bands and the outside edge on the side turned toward us.
 #Chest on a curved surface|Start where the breast attaches to the ribs. A raised arm changes that attachment and the fold below it.
 At rest|The gray oval is the rib cage. The collarbones run from the throat to the shoulders. Below them, draw two ~attachments~ where the breasts begin on the chest. Leave a gap over the breastbone in the middle.|M86 191Q134 132 191 207 M209 207Q266 132 314 191|Keep the upper curves. Add the ~lower folds~ where the breasts meet the ribs underneath. Then wrap a short guide across each breast.|M86 191Q57 332 151 323Q192 316 191 255 M314 191Q343 332 249 323Q208 316 209 255 M91 249Q137 284 186 251 M214 251Q263 284 309 249|The folds show where the weight settles with both arms down. The short lines show how a stripe on a shirt would bend over that rounded surface.|@200,251,135,169|The faint fan shapes are the chest muscles. Follow each one from the breastbone to the arm. The breast sits on top, so its outline crosses the muscle underneath. Draw only the blue curves.|Compare each short guide with the fold below it. The guide crosses the surface. The fold marks the bottom edge.
-One arm raised|Lift the right ~attachment~ toward the arm. Keep the left at rest.|M86 191Q134 132 191 207 M209 207Q255 104 301 123 M301 123L344 43|Lift and shorten the right ~fold~. Raise its curved guide too.|M86 191Q57 332 151 323Q192 316 191 255 M301 123Q346 255 271 275Q224 287 212 242 M91 249Q137 284 186 251 M217 222Q265 246 316 184|The skin stretches on the raised side. Leaving both folds level would hide the pull of the arm.|@200,251,135,169|The chest muscles connect to the upper arms. Follow the faint outline on the right to see how the raised arm stretches the muscle beneath the breast.|Look at the difference between the two lower edges. It should agree with which arm is raised.
+One arm raised|Lift the left ~attachment~ toward the arm. Keep the right at rest.|M86 191Q134 132 191 207 M209 207Q255 104 301 123 M301 123L344 43|Lift and shorten the left ~fold~. Raise its curved guide too.|M86 191Q57 332 151 323Q192 316 191 255 M301 123Q346 255 271 275Q224 287 212 242 M91 249Q137 284 186 251 M217 222Q265 246 316 184|The skin stretches on the raised side. Leaving both folds level would hide the pull of the arm.|@200,251,135,169|The chest muscles connect to the upper arms. Follow the character’s left arm outline to see how the raised arm stretches the muscle beneath the breast.|Look at the difference between the two lower edges. It should agree with which arm is raised.
 #Back into hips|Use the small triangle at the bottom of the spine to connect the turn of the back to the top of the hips.
 Standing|Sweep the ~back muscles~ from both armpits to the waist. Mark the groove between them.|M64 142Q88 312 155 357 M336 142Q312 312 245 357 M200 121V365|Join the ~hip ridges~ to the two dimples. Drop a triangle between them.|M77 406Q103 337 167 366 M323 406Q297 337 233 366 M167 366L200 429L233 366Z|The triangle points down between the hips. Its top edge gives you a short belt line to check against the shoulders.||The wide back narrows before the hip bones begin. That change tells you where the waist belongs.|Use the groove down the back to find the space between the dimples. This connects the back to the hips.
 Leaning|Stretch the left ~side~. Bend the groove toward the higher hip.|M105 85Q69 249 135 380 M356 189Q301 301 249 331 M255 115Q283 280 199 354|Tilt the ~hip ridges~ up on the right. Rotate the triangle with them.|M71 438Q94 374 166 370 M310 370Q286 303 231 340 M166 370L221 413L231 340Z|The shorter distance from armpit to hip tells you where the skin will bunch.||One side of the back gets shorter as the shoulder comes closer to the hip.|The groove bends toward the tilted triangle. They should look like two parts of one continuous spine.
@@ -1664,7 +1664,7 @@ Bearing weight|Mark the ~hip socket~ and angle the thigh bone inward. Cap the ou
 Stepping out|Spread the ~thigh~ away from the body. Keep the hip cap above the leg.|M144 111L294 132 M180 157L89 439 M144 111Q88 145 111 222L180 157|Wrap the ~diagonal~ toward the inside of the bent knee. Add the small bulge there.|M122 151Q168 270 127 427 M176 326Q180 420 127 427L110 396 M111 222Q54 348 65 434|Moving the knee changes the slant of the whole thigh. The inner bulge still belongs beside the knee.||Moving the knee outward changes the direction of the whole thigh, starting at the hip.|Compare the kneecap with the hip socket. The outer edge and inner muscle must travel with the same leg.
 #From knee to heel|A hard shin edge and a soft calf meet at a narrow ankle. Follow the heel cord to see which way the foot points.
 Three-quarter leg|Cut a flat face on the ~kneecap~ and run the shin down from its lower edge.|M177 105L247 122L238 187L204 204L172 169Z M204 204L227 476|Stagger the two ~calf curves~. Narrow them toward the heel cord.|M172 169Q80 243 155 364L168 472 M238 187Q304 308 227 476 M155 364L158 506L209 521|The two calf bulges peak at different heights. The long straight shin keeps the leg from looking like a balloon.||A kneecap has a front and a side. Their different widths help turn the shin toward us.|Compare the straight shin ridge with the long calf curve. That contrast gives the lower leg a front and a back.
-Heel raised|Point the ~kneecap~ right and slope the shin back toward the ankle.|M239 103L298 134L282 199L243 198Z M282 199L183 446|Bow the ~calf~ behind the shin. Pull a thin cord down to the lifted heel.|M239 103Q115 205 121 317L112 447 M245 195Q185 244 161 355L139 441 M112 447L155 478L284 533|The cord joins the back of the heel. Follow it to see how rising onto the toes changes the foot angle.||The shin slopes back under a knee that has moved forward over the foot.|Follow the heel cord into the sole. Its raised endpoint explains why the foot slopes down toward the toes.
+Heel raised|Point the ~kneecap~ toward the right edge of the page and slope the shin back toward the ankle.|M239 103L298 134L282 199L243 198Z M282 199L183 446|Bow the ~calf~ behind the shin. Pull a thin cord down to the lifted heel.|M239 103Q115 205 121 317L112 447 M245 195Q185 244 161 355L139 441 M112 447L155 478L284 533|The cord joins the back of the heel. Follow it to see how rising onto the toes changes the foot angle.||The shin slopes back under a knee that has moved forward over the foot.|Follow the heel cord into the sole. Its raised endpoint explains why the foot slopes down toward the toes.
 #Sit and lean|Soft tissue spreads against a chair and folds where ribs and hips move closer together.
 Sitting tall|Curve the ~belly~ out from the ribs. Draw a straighter edge over the back of the hips.|M234 124Q226 204 265 266Q286 323 236 349 M107 125Q143 245 93 338|Flatten the ~seat contact~ and tuck a short crease above the thigh.|M93 338Q59 417 142 417H289 M236 349Q277 331 341 358 M215 344L252 355|The chair presses upward. A flat patch shows weight better than a round outline touching at just one point.|M43 418H367|The belly can curve outward while the spine keeps the chest upright.|The thigh runs along the chair while the upper body rises above it. Keep the belly resting just over that join.
 Leaning forward|Tilt the ~back~ over the lap. Compress the belly against the thigh.|M241 95Q123 183 89 335 M338 173Q258 252 269 315L228 352|Bunch two ~folds~ at the bend and keep the seat flat.|M214 296L269 315L206 324 M228 352Q306 321 355 359 M89 335Q52 417 142 417H289|The skin stretches across the back while the front gets shorter. Put the folds only on the short side.|M43 418H367|Leaning reduces the space between ribs and thighs, so the belly needs somewhere to fold.|Locate the seat before adding creases. It keeps the hips from moving forward with the chest.
@@ -1686,11 +1686,11 @@ Turning away|Compress the ~outer rim~ sideways. Keep its height.|M156 318C103 31
 Open|Arc the ~lids~ between two corners. Add thickness below.|M58 288Q182 139 339 273 M58 288Q190 404 339 273 M93 326Q208 417 312 307|Stop the ~iris~ at the lids. Add the inner corner and short lashes.|M144 228Q126 308 168 343 M241 222Q269 302 226 339 M58 288L82 282L95 307 M283 235L310 208 M307 250L342 228|The top lid covers the iris. A full circle would make this relaxed eye look startled.||The upper and lower edges meet at two fixed corners. Those corners anchor the blink.|Compare the lashes with the upper edge of the iris. Both should stop where the skin covers the eye.
 Half shut|Drop the ~upper lid~ toward the lower one. Keep both corners in place.|M58 288Q191 248 339 273 M58 288Q194 376 339 273 M96 316Q200 373 298 305|Shorten the visible ~iris~. Turn the lashes down.|M140 269L148 322 M248 265L246 318 M58 288L82 285L94 304 M281 267L310 288 M307 269L337 287|The iris stays the same width. The moving lid hides its top.||Only the middle of the lid needs to travel far. The corners barely move during the blink.|The iris keeps its width while the visible strip gets shorter. That tells us the lid moved over it.
 #Follow a fingertip|Pair the direction of both eyes with one light source. Reflections and gaze give different clues.
-Looking right|Draw the ~lids~ and repeat a softer crease above each.|M39 277Q107 207 174 277Q112 336 39 277 M226 277Q293 207 361 277Q295 336 226 277 M52 243Q111 191 168 250 M237 250Q293 191 349 243|Move both ~irises~ right. Place a small light spot high on the left of each.|@131,274,24,26 @319,274,24,26 @121,264,6,6 @309,264,6,6|Both eyes leave a bigger white gap on the left. Matching highlights keep them under one lamp.||The creases follow the shape of the upper lids. They help you keep the two eyes facing one direction.|Compare the white gaps beside the irises. Both should put the target on the same side of the face.
+Looking left|Draw the ~lids~ and repeat a softer crease above each.|M39 277Q107 207 174 277Q112 336 39 277 M226 277Q293 207 361 277Q295 336 226 277 M52 243Q111 191 168 250 M237 250Q293 191 349 243|Move both ~irises~ toward the character’s left ear. Place a small light spot high on the left of each.|@131,274,24,26 @319,274,24,26 @121,264,6,6 @309,264,6,6|Both eyes leave a bigger white gap on the left. Matching highlights keep them under one lamp.||The creases follow the shape of the upper lids. They help you keep the two eyes facing one direction.|Compare the white gaps beside the irises. Both should put the target on the same side of the face.
 Near focus|Lower the ~lids~ slightly as the finger comes close.|M39 277Q107 222 174 277Q112 336 39 277 M226 277Q293 222 361 277Q295 336 226 277 M64 245Q110 218 158 251 M243 251Q293 218 336 245|Bring the ~irises~ inward. Keep the reflections on the same side.|@140,278,21,22 @260,278,21,22 @131,267,5,5 @251,267,5,5|A nearby target between the eyes makes them turn toward each other.|M187 480V389Q200 354 213 389V480|Lowering the eyelids slightly suggests attention to something close and just below the face.|The pupils move inward but the reflections still face the same lamp. Separate gaze from lighting.
 #Turn the nose|Think of the tip as a small roof over two openings. Turn the roof and the openings together.
 Front|Taper the ~bridge~ into a rounded tip.|M164 114L151 284 M236 114L249 284 M151 284Q200 245 249 284Q200 370 151 284|Wrap the ~wings~ around the openings. Drop a short divider between them.|M151 269Q64 302 124 349 M249 269Q336 302 276 349 M124 349Q143 316 181 347 M219 347Q257 316 276 349 M181 347Q200 383 219 347|Each opening sits under a wing. The divider hangs below the tip.||The bridge fixes the center of the tip, leaving room for a wing on either side.|Compare the nostrils with the divider between them. The whole nose should sit on one central line.
-Looking up and right|Push the ~tip~ right and lift it above the wings.|M178 130L192 257 M232 124L276 235 M192 257Q222 199 276 235Q277 303 192 257|Open the near ~nostril~ wider and tuck the far one behind the tip.|M190 239Q67 276 119 361 M278 252Q319 288 289 328 @167,324,46,22 @272,310,19,14 M219 276L213 348L243 357L255 281|Looking up exposes the underside. Turning right makes the far opening look narrower.||The raised tip uncovers the underside of the nose. The turn also shifts it toward the far wing.|One opening should be easier to see. If both are equal, the turn may disappear.
+Looking up and left|Push the ~tip~ toward the character’s left cheek and lift it above the wings.|M178 130L192 257 M232 124L276 235 M192 257Q222 199 276 235Q277 303 192 257|Open the near ~nostril~ wider and tuck the far one behind the tip.|M190 239Q67 276 119 361 M278 252Q319 288 289 328 @167,324,46,22 @272,310,19,14 M219 276L213 348L243 357L255 281|Looking up exposes the underside. Turning left makes the far opening look narrower.||The raised tip uncovers the underside of the nose. The turn also shifts it toward the far wing.|One opening should be easier to see. If both are equal, the turn may disappear.
 #Speak a word|Watch how opening the jaw moves the lower lip and chin while the top teeth stay with the skull.
 A small smile|Bow the ~upper lip~ above a gently curved opening.|M85 272L161 239L200 252L239 239L315 272 M85 272Q200 303 315 272|Show one thin ~teeth band~. Round the lip and chin beneath it.|M85 272Q200 333 315 272 M142 311Q200 346 258 311 M125 403Q200 446 275 403|The top teeth read as one bright strip. Separate tooth outlines would compete with the smile.||The two high points on the upper lip help center the mouth beneath the nose.|The corners stay above the lowest part of the smile. That curve matters more than outlining teeth.
 An open vowel|Narrow the ~mouth~ and keep the double peak above it.|M119 251L173 217L200 232L227 217L281 251 M119 251Q200 225 281 251|Keep the ~upper teeth~ high while dropping the lip and chin.|M126 270Q200 295 274 270 M119 251Q200 426 281 251 M154 357Q200 394 246 357 M129 467Q200 512 271 467|The chin drops with the lower jaw. Moving only the lips would make speech look stiff.||A narrower opening at the corners leaves the middle free to stretch downward.|Check the new distance from nose to chin. The jaw must make room for the open sound.
@@ -1703,10 +1703,10 @@ Sadness|Lift the inner ~brows~ and let the outer corners of the eyes droop.|M86 
 Uneasy doubt|Raise just one ~brow~. Tighten the opposite lid.|M83 173Q135 131 181 188 M219 213L309 224 M96 250Q137 217 181 250 M219 254L303 250|Wrinkle one side of the ~nose~ and lift the lip on that side.|M225 260L239 276 M218 272L232 288 M143 363Q213 374 270 334 M255 310L278 336|The high brow asks a question. A nose wrinkle adds a hint of disgust.|%face|A difference between the two brow heights suggests a question before you draw the mouth.|Look at which side of the nose wrinkles. The raised lip should join that same movement.
 Holding back tears|Stretch the ~eyes~ wide under worried brows.|M87 211L182 166 M218 166L313 211 M88 247Q132 187 179 239 M221 239Q268 187 312 247|Pool a thin ~tear line~ against the lids. Press the lips together.|M88 247Q143 274 179 239 M221 239Q269 274 312 247 M110 265L164 260 M236 260L290 265 M143 363Q197 344 257 363 M168 371H232|Wide eyes suggest fear. The thin band of water and pressed lips show the effort to stay calm.|%face|The lifted inside ends of the brows show strain even before the eyes fill.|The eyes are opening while the lips press closed. That conflict can suggest an effort to stay composed.
 #Recognize the same smile|Keep a wide jaw and one higher eye while age and expression change the skin around them.
-Relaxed|Block in the ~temples and jaw~. Keep the chin short.|M75 181L89 364L155 424H245L311 364L325 181 M75 181Q200 12 325 181|Lift the left ~eye~ slightly. Add a quiet smile.|M106 237Q146 207 181 237 M219 248Q253 218 292 248 M149 334Q202 367 251 330|A small uneven feature is easy to remember. Keep it when you draw the same person later.||The width at the temples and the angle of the jaw are useful clues to remember between portraits.|Notice which eye sits higher and which way the smile tips. Save those small differences for the older face.
+Relaxed|Block in the ~temples and jaw~. Keep the chin short.|M75 181L89 364L155 424H245L311 364L325 181 M75 181Q200 12 325 181|Lift the right ~eye~ slightly. Add a quiet smile.|M106 237Q146 207 181 237 M219 248Q253 218 292 248 M149 334Q202 367 251 330|A small uneven feature is easy to remember. Keep it when you draw the same person later.||The width at the temples and the angle of the jaw are useful clues to remember between portraits.|Notice which eye sits higher and which way the smile tips. Save those small differences for the older face.
 Years later|Repeat the wide ~jaw~ and the unequal eye heights.|M75 181L89 364L155 424H245L311 364L325 181 M75 181Q200 12 325 181 M106 237Q146 207 181 237 M219 248Q253 218 292 248|Deepen the ~smile~ and place short folds beside the eyes and mouth.|M133 323Q200 401 267 319 M165 289Q119 306 123 353 M235 289Q281 306 277 353 M105 237L86 223 M108 243L89 251 M293 248L310 232 M292 252L311 264|Put folds where the cheeks push upward. The jaw and eye heights still identify the sitter.||Keeping the skull width steady lets you age the face without turning it into a different person.|The older face still has the same uneven eye heights. Check those before deciding how many folds to keep.
 #Turn a haircut|Leave room above the skull and follow the same part down into the fringe.
-Front|Lift the ~crown~ above the skull. Place the part left of center.|M56 306Q5 28 192 38Q375 33 344 305 M156 48L141 133|Split the ~bangs~ at the part. Show two corners of the hairline.|M141 133L77 223L107 139 M141 133Q181 197 235 217L208 151L312 214 M91 189L111 173 M291 189L312 173|Hair grows away from the part. Bigger groups keep the forehead visible.|%face|Hair needs room above the skull. The part tells you where the two big groups separate.|Check that the tips lead back toward the part. That connection keeps the fringe attached to the crown.
+Front|Lift the ~crown~ above the skull. Place the part just to the character’s right of center.|M56 306Q5 28 192 38Q375 33 344 305 M156 48L141 133|Split the ~bangs~ at the part. Show two corners of the hairline.|M141 133L77 223L107 139 M141 133Q181 197 235 217L208 151L312 214 M91 189L111 173 M291 189L312 173|Hair grows away from the part. Bigger groups keep the forehead visible.|%face|Hair needs room above the skull. The part tells you where the two big groups separate.|Check that the tips lead back toward the part. That connection keeps the fringe attached to the crown.
 Profile|Carry the ~crown~ behind the ear. Slide the part toward the front.|M96 378Q4 141 157 57Q292 8 336 184 M257 65L277 140|Sweep the ~fringe~ forward. Curve the longer group behind the ear.|M277 140L354 231L307 194L322 248 M277 140Q174 186 191 285L114 361|The fringe projects beyond the forehead while the back still follows the skull.|%profile|In profile you can see how far the hair projects behind the skull.|Follow the group behind the ear and the one crossing the forehead. Their overlap locates the ear between them.
 #From smooth to coiled|Trace one path from root to tip. Compare how much length each bend uses.
 Loose lock|Start with ~straight edges~ and ease into a wide S.|M135 86V203C136 292 296 295 184 472 M219 86V181C219 269 354 323 184 472|Turn a ~curl~ over the front. Stop the hidden part where it meets the edge.|M141 234Q259 203 288 290Q314 348 233 375 M251 321Q201 332 174 296|The outside edge changes direction slowly. The crossing shows which part comes forward.||A straight start gives the broad first wave room to change direction.|Follow the outside edge into the crossing. The bend should flow into the curl without a sharp corner.
@@ -1742,7 +1742,7 @@ Landing|Pitch the ~body~ forward. Reach both arms out.|@236,204,32,43 M212 247L1
 #Where force travels|Trace the push from the ground through the trunk into the hands. Change the lean when the force reverses.
 Push|Lean the ~body~ toward the wall. Brace the back foot.|@272,140,32,43 M248 183L146 322 M146 322L51 533H108|Plant the ~palms~ against the wall. Bend the forward leg.|M238 196L355 182V147 M238 196L355 236V207 M146 322L271 378L235 533H292|The back foot and hands press in opposite directions. A diagonal connects them.|M357 60V533|A foot behind the hips helps resist the wall pushing back against the hands.|Trace the angle from the heel through the chest to the palms. The whole body contributes to the push.
 Pull|Sit the ~hips~ back behind the feet.|@104,150,32,43 M116 193L158 339 M158 339L282 397L309 533H361|Hook the ~hands~ around the rope. Brace the nearer leg.|M127 218L189 285L266 218 M127 218L251 223 M158 339L207 455L175 533H226|Leaning away makes body weight help with the pull.|M251 224L381 191|Sitting back uses the person’s weight to tension the rope.|The rope and the planted feet pull in opposite directions. Leaving either loose weakens the effort.
-Carry|Shift the ~chest~ away from the load and spread the feet.|@145,97,32,43 M154 140L211 322 M211 322L106 533 M211 322L280 533|Hang the ~case~ under a straight arm. Extend the free arm.|M229 178L292 351 M245 351H347V463H245Z M229 178L98 157L49 302|The case pulls right. Moving the chest left keeps the combined weight over the feet.||Moving the chest away from the case makes room for a heavy object on one side.|Compare the hand holding the case with the free hand. Only the loaded arm needs to hang straight beneath the shoulder.
+Carry|Shift the ~chest~ away from the load and spread the feet.|@145,97,32,43 M154 140L211 322 M211 322L106 533 M211 322L280 533|Hang the ~case~ under a straight arm. Extend the free arm.|M229 178L292 351 M245 351H347V463H245Z M229 178L98 157L49 302|The case pulls toward the character’s left. Moving the chest toward their right keeps the combined weight over the feet.||Moving the chest away from the case makes room for a heavy object on one side.|Compare the hand holding the case with the free hand. Only the loaded arm needs to hang straight beneath the shoulder.
 Punch|Turn the ~shoulders~ away from the hips. Drive off the rear foot.|@217,122,32,43 M205 165L153 325 M138 216L253 167 M109 307L197 340 M109 307L46 533|Send the ~fist~ ahead of the shoulder and fold the other arm back.|M253 167L354 146L371 174L351 184 M138 216L115 273L206 218 M197 340L294 397L275 533|The back foot starts the push. The hips turn before the shoulder delivers it.||A turn at the hips gives the shoulder room to accelerate before the elbow straightens.|Follow the rear foot up through the belt to the fist. Leaving out the turn makes the punch look arm-only.
 #Swing and settle|Trace the hand and the loose sleeve at different moments. Watch which one stops last.
 Speeding up|Draw the ~swing arc~ around the shoulder. Mark three positions with growing gaps.|M58 151Q76 484 345 283 @62,185,12,12 @74,229,12,12 @124,317,12,12|Reach the ~arm~ to the last position. Let the sleeve lag behind.|M203 181L124 317 M203 181L98 216L111 296|Wider gaps mean more distance in the same time. The cloth still points back along the arc.||A shared arc keeps the hand the same distance from the shoulder as it gathers speed.|The sleeve points back toward the closer marks. That delay shows which way the hand is accelerating.
@@ -1970,7 +1970,7 @@ const strokeRows=`
 6 V Q U|Band wrapping around the ball,Curved middle line of the face|Face center bending left,Eye line around the ball|Face center curving to the right,Eye line curving upward
 7 E|Near rim of the wrist,Visible sides and far rim behind it|Near opening at the top,Far end behind the upper rim|Large opening facing you,Sliver of the far end
 8 S|Head through hips to back toes,Raised hand across shoulders to low hand,Front thigh through knee to ankle|Upper body through the back leg,Reach between the hands,Bent leg toward the left|Head through hips to planted foot,Arm sweep to the raised hand,Free knee bending right
-9 F|Weight-bearing leg down to flat foot,Free knee to lightly resting toes|Straight support leg,Bent leg stepping left|Support leg to planted heel,Loose leg crossing inward
+9 F|Weight-bearing leg down to flat foot,Free knee to lightly resting toes|Straight support leg,Bent leg stepping out|Support leg to planted heel,Loose leg crossing inward
 10 F|Hip line from high to low,Shoulder line opposing the hips,Short side of waist on left,Long side of waist on right|Shoulders dropping right,Hips rising right,Long waist on left,Short waist on right|Gentle shoulder tilt,Small opposite hip tilt,*waist curve
 11 S|Back leg rolling off the toes,Front leg landing on the heel,Arm swinging back,Arm swinging forward|Planted leg under the hips,Passing leg with lifted foot,Arm bent behind,Arm reaching ahead|Leading leg reaching forward,Rear leg pushing off,Forward arm swing,Backward arm swing
 12 F|Head height from crown to chin,Hip level near halfway,Chest center to hips,Shoulder width,*arm to wrist,*leg through knee to ankle|Larger head,Center of the shorter torso,Shoulder span,*arm down to wrist,Lower hip line,*leg down to floor|Smaller head,Center of the torso,Shoulder span,*arm down to wrist,Raised hip line,*long leg to floor
@@ -2023,12 +2023,12 @@ const strokeRows=`
 59 F P Q|*forearm bone guide|*bone running to wrist|Bone turning across forearm,Second bone beneath crossing
 60 F|Hip socket through outer thigh to knee|*thigh angling in from wide hip|*thigh below narrower hip
 61 F|Fan of muscle above outer thigh|Muscle supporting left hip|Muscle supporting right hip
-62 F|*edge of diagonal thigh muscle|*edge of band across crossed thigh|*edge of band over open thigh
+62 F|Inner edge of sartorius,Outer edge of sartorius|Inner edge of crossed ribbon,Outer edge of crossed ribbon|Inner edge of open ribbon,Outer edge of open ribbon
 63 F F Q|Inner thigh bulge above kneecap|*inner bulge beside kneecap|Forward-facing knee bulge,Turned knee bulge on right
 64 F A F|Flat front and lower point of kneecap|Shortened top view of bent knee|Tall front face of kneecap
 65 F|Shin ridge below kneecap|Long shin line to ankle,Short edge beside ridge|Shin slanting outward,Second edge along tilted shin
-66 B|*bulge of calf|Outer left calf,Inner left calf,Inner right calf,Outer right calf|Raised outer left calf,Raised inner left calf,Raised inner right calf,Raised outer right calf
-67 B B T|*edge of cord behind ankle|Cord curving around grounded heel|Cord wrapping raised heel,Foot sloping down to toes
+66 B|Outer calf head,Inner calf head|Outer left calf,Inner left calf,Inner right calf,Outer right calf|Raised outer left calf,Raised inner left calf,Raised inner right calf,Raised outer right calf
+67 B B T|Outer tendon edge,Inner tendon edge|Cord curving around grounded heel|Cord wrapping raised heel,Foot sloping down to toes
 68 F|Lower curve of belly|Belly hanging evenly|Belly shifted toward bent side
 69 F S F|Upper crease in compressed skin,Short crease below it|Top fold above seated thigh,Lower fold against thigh|Upper fold on bent side,Shorter fold at waist
 70 B|Body flattening against seat,Straight seat surface|Body sinking into cushion,Compressed cushion edge|Body spread over stool,Hard surface of stool
@@ -2079,7 +2079,7 @@ const strokeRows=`
 115 F|*lower eye fold,Upper left corner crease,Lower left corner crease,Upper right corner crease,Lower right corner crease|Outer left crease,Left lower fold,Right lower fold,Outer right crease|High crease on left,Middle crease on left,Low crease on left,*fold over smiling cheek
 116 F|Hairline across both temples|Low forehead hairline|Hairline receding at temples
 117 F|Crown above the skull|Close haircut outline|Full lifted crown
-118 F|Part from hairline toward crown|Part left of center,Hair sweeping right|Part right of center,Hair sweeping left
+118 F|Part from hairline toward crown|Part on character’s right,Sweep across to the left|Part on character’s left,Sweep across to the right
 119 F|Grouped bangs across forehead|Short uneven fringe|Long fringe swept sideways
 120 V Q Q|Outline of straight hair lock,Inside strand following its fall|Lock passing in front of shoulder|Hair above shoulder,Lock emerging below shoulder
 121 V|Outer and returning edges of S wave|Tight repeating wave,Outer edge following upper turns|Wide relaxed S wave
@@ -2096,7 +2096,7 @@ const strokeRows=`
 132 P|Thumb pad at base of palm|Thumb pad reaching toward index|Thumb pad rolling across palm
 133 P|Fleshy pad below little finger|Outer pad of open hand|Outer pad curving inward
 134 P|Upper palm crease,Lower fold around thumb|Upper crease across open palm,Lower palm crease|Upper closing crease,Middle fold,Short crease below fingers
-135 P|*edge joining palm to wrist,Fold across wrist|*edge of wrist bending right,Crease inside right bend|*edge of wrist bending left,Crease inside left bend
+135 P|*edge joining palm to wrist,Fold across wrist|*edge of wrist bending toward thumb,Crease at thumb side|*edge of wrist bending toward little finger,Crease at little finger side
 136 D S S|Outline of finger from base to tip,Joint beneath nail,Joint above finger base|Outline with curled fingertip,Lower finger hinge,Bend nearest nail|Finger wrapped in grip,Base section bending inward,Tip tucked into grip
 137 D Q S|Curved nail plate|Nail narrowed on far side|Thin nail edge in profile
 138 D|Upper knuckle crease,Fold below upper crease,Lower knuckle crease,Fold below lower crease|First relaxed joint fold,Second relaxed joint fold|Top fold of bent joint,Middle compressed crease,Short crease inside bend
@@ -2105,7 +2105,7 @@ const strokeRows=`
 141 P|*side of handle,Upper finger wrapping handle,Middle finger around grip,Lower finger around grip|*side of thin handle,Top curled finger,Lower curled finger|*side of thick handle,Upper finger around wide grip,Lower finger around wide grip
 142 E E Q|Outer knuckles and folded fingers,Thumb across fist|Front of knuckle block,Left slant of thumb,Right slant of thumb,Lower thumb edge,Upper thumb edge|Knuckles seen at angle,Top edge of thumb,Bottom edge of thumb,Left side of thumb,Right side of thumb
 143 P|Spread fingers around palm|Wide fan of fingertips|Fingers drawn together
-144 F F Q|*ankle bone landmark|Outer left ankle,Inner left ankle,Inner right ankle,Outer right ankle|Left outer bump turning,Left inner bump turning,Right inner ankle,Right outer ankle
+144 F F Q|Inner ankle bump,Outer ankle bump|Outer left ankle,Inner left ankle,Inner right ankle,Outer right ankle|Left outer bump turning,Left inner bump turning,Right inner ankle,Right outer ankle
 145 A|Toe group from big toe to outside,Gap next to big toe,Second toe gap,Third toe gap,Gap next to little toe|Arc peaking at second toe|Flatter row of toe tips
 146 S|Foot landing on heel,Floor under heel|Foot rolling toward toes,Floor beneath rolling foot|Foot fully planted,Ground under whole sole
 147 S|Shoe tipping onto toes,Sole bend at ball of foot,Floor under toe|Flexible shoe outline,Fold at push-off|Rigid boot rocking forward
@@ -2648,7 +2648,7 @@ M41 53V235|Wall on left
 M38 391H247|Chair seat
 M68 391V553|Chair leg
 M200 36a79 97 0 1 1 0 194a79 97 0 1 1 0 -194|Head oval
-M144 166Q99 30 242 43Q316 58 303 125L334 174L288 182L275 212L168 182|Head turned right
+M144 166Q99 30 242 43Q316 58 303 125L334 174L288 182L275 212L168 182|Head facing the page’s right edge
 M200 143a121 158 0 1 1 0 316a121 158 0 1 1 0 -316|Rib cage from behind
 M200 82a135 169 0 1 1 0 338a135 169 0 1 1 0 -338|Rib cage oval
 M330 246L374 222L386 249L340 276|Hand at wrist
@@ -2763,8 +2763,8 @@ function teachingContext(i,s){
  }
  if(i===216||i>=48&&i<=51){
   const raised=label==='One arm raised'||i===51&&s.original===0
-  const liftLeft=label==='Reaching left arm'
-  const x=label==='Turn left'?158:label==='Turn right'?242:200
+  const liftLeft=label==='Reaching right arm'
+  const x=label==='Turn right'?158:label==='Turn left'?242:200
   const y=s.viewpoint==='From above'?143:s.viewpoint==='From below'?109:128
   const l=liftLeft?69:126,r=raised?70:126
   paired('neck to shoulder','M'+(x-32)+' 28L'+(x-37)+' 76L55 '+l,'M'+(x+32)+' 28L'+(x+37)+' 76L345 '+r)
@@ -2831,7 +2831,7 @@ function teachingContext(i,s){
    }
   }
  }else if(i===215){
-  const turn=label==='Turning right'
+  const turn=label==='Turning left'
   chestMuscles(turn?238:200,117,218,147)
   add('Rib cage oval',oval(200,220,124,148))
   paired('collarbone','M'+(turn?238:200)+' 105Q142 66 53 103','M'+(turn?238:200)+' 105Q295 82 347 103')
@@ -2911,18 +2911,8 @@ function teachingContext(i,s){
     include(56);include(57)
     add('Elbow joint',oval(156,277,20,19))
     break
-   case 61:
-    paired('hip joint',oval(73,234,19,18),oval(327,234,19,18))
-    add('Pelvis between hips','M65 151L73 234Q200 281 327 234L335 151')
-    break
-   case 62:
-    add('Hip socket',second?oval(161,110,18,17):oval(304,113,18,17))
-    add('Knee',second?oval(271,420,33,27):oval(88,415,33,27))
-    add('Thigh bone',second?'M161 110L271 420':'M304 113L88 415')
-    add('Fan of muscle above outer hip',second?'M161 110Q201 52 281 77L258 157Z':'M304 113Q256 52 174 72L204 157Z')
-    break
    case 63:
-    paired('thigh axis to knee','M81 105L109 365',second?'M229 105L291 365':'M319 105L291 365')
+    paired('thigh axis to knee','M81 105L109 365','M319 105L291 365')
     paired('diagonal thigh muscle','M35 122Q71 221 162 318',second?'M291 122Q244 217 266 318':'M365 122Q329 221 238 318')
     break
    case 77:
@@ -3006,9 +2996,97 @@ function teachingContext(i,s){
   add('Elbow joint',oval(157,269,18,17))
   add('Upper arm bone','M160 82L157 269')
  }
- if(i>=60&&i<=63&&body.includes('M115 86L273')){
-  add('Hip socket',oval(264,182,20,20))
-  add('Knee joint',oval(203,459,37,31))
+ // Keep the socket inside the pelvis. The lateral bump is on the
+ // femur, not the socket. All three variations use the same landmarks.
+ if(i>=60&&i<=63){
+  if(variant<0){
+   paired('waist above the pelvis','M19 21L22 92','M217 21L242 98')
+   add('Pelvis · upper rim (iliac crest)','M17 105Q63 71 124 101Q205 60 265 112')
+   add('Pelvis · lower edge','M17 105L42 170L124 214L190 165L232 145L265 112')
+   add('Center of pelvis','M124 101L124 214')
+   add('Hip socket · ball of the thigh bone',oval(190,144,17,17))
+   add('Outside hip bump · greater trochanter',oval(264,182,10,10))
+   add('Kneecap',oval(203,459,27,27))
+   add('Shin below knee','M203 486L198 565')
+  }else if(i===60){
+   const narrow=variant===1
+   add('Pelvis · upper rim',narrow?'M103 91Q148 69 200 110Q252 69 297 91':'M36 91Q109 57 200 110Q291 57 364 91')
+   add('Pelvis · lower edge',narrow?'M103 91L139 151L200 206L261 151L297 91':'M36 91L85 151L200 206L315 151L364 91')
+   add('Center of pelvis','M200 110V206')
+   paired('waist',narrow?'M143 24L121 86':'M98 24L77 78',narrow?'M257 24L279 86':'M302 24L323 78')
+   paired('outside hip bump',oval(narrow?105:45,199,10,10),oval(narrow?295:355,199,10,10))
+  }else if(i===61){
+   paired('waist',variant?'M146 34Q142 83 88 135':'M86 34Q95 83 88 135',variant?'M314 34Q305 83 312 135':'M254 34Q258 83 312 135')
+   paired('pelvis rim · iliac crest','M64 146Q108 113 172 142L200 157','M336 146Q292 113 228 142L200 157')
+   add('Pelvis · lower edge','M64 146L123 201L200 251L277 201L336 146')
+   add('Center of pelvis','M200 157V251')
+   paired('hip socket',oval(123,201,17,17),oval(277,201,17,17))
+   paired('neck of thigh bone','M123 201L73 234','M277 201L327 234')
+   paired('outside hip bump',oval(73,234,10,10),oval(327,234,10,10))
+   paired('kneecap',oval(139,510,28,27),oval(261,510,28,27))
+   paired('outer thigh','M64 146Q27 277 112 510','M336 146Q373 277 288 510')
+   paired('inner thigh','M200 251Q171 323 166 510','M200 251Q229 323 234 510')
+  }else if(i===62){
+   const open=variant===1
+   add('Pelvis · upper rim','M62 101Q118 74 185 103Q245 62 304 113')
+   add('Pelvis · lower edge','M62 101L126 147L185 201L252 152L304 113')
+   add('Center of pelvis','M185 103V201')
+   paired('waist','M112 24L94 91','M253 24L273 97')
+   add('Right hip socket',oval(252,152,16,16))
+   add('Right thigh bone',open?'M252 152L287 186L334 443':'M252 152L287 186L120 443')
+   add('Right side hip muscle','M304 113Q264 82 224 91L287 186Z')
+   add('Right kneecap',oval(open?334:120,443,31,27))
+   add('Right shin',open?'M334 470L306 555':'M120 470L165 555')
+   add('Left hip socket',oval(126,147,16,16))
+   add('Left thigh bone','M126 147L86 184L187 460')
+   add('Left kneecap',oval(187,460,30,26))
+  }else{
+   add('Pelvis · upper rim','M35 68Q104 32 200 79Q296 32 365 68')
+   add('Pelvis · lower edge','M35 68L81 105L200 158L319 105L365 68')
+   add('Center of pelvis','M200 79V158')
+   paired('waist','M99 18L76 56','M301 18L324 56')
+   paired('side hip muscle','M35 68L108 52L46 144Z','M365 68L292 52L354 144Z')
+   paired('outer thigh','M46 144Q30 227 79 365','M354 144Q370 227 321 365')
+   paired('inner thigh','M200 158L161 371','M200 158L239 371')
+   paired('shin','M109 399L106 539',variant?'M291 399L353 512':'M291 399L294 539')
+  }
+ }
+ if(i>=64&&i<=67){
+  const rear=i>=66
+  const pair=variant>=0&&i===66
+  const y=pair?153:i===67&&variant>=0?132:208
+  for(const x of pair?[112,288]:[i===64&&variant===0?198:194]){
+   const name=pair?(x<200?'Left ':'Right '):''
+   const w=pair?43:61
+   add(name+'thigh above knee','M'+(x-w-25)+' 25L'+(x-w)+' '+y)
+   add(name+'opposite thigh edge','M'+(x+w+25)+' 25L'+(x+w)+' '+y)
+   add(name+'lower thigh bone','M'+x+' 29V'+(y-15))
+   add(name+'knee joint',oval(x,y,w,31))
+   if(!rear)add(name+'ankle',oval(i===65&&variant===1?287:x,510,32,16))
+   if(i===66&&pair)add(name+'calf attachment','M'+(x-44)+' '+(variant?194:210)+'L'+(x-38)+' 153L'+(x+37)+' 153L'+(x+45)+' '+(variant?194:210))
+  }
+  if(variant<0&&rear)add('Heel below tendon','M179 511Q192 548 206 511')
+  if(i===64&&variant>=0)add('Shin below kneecap',variant?'M196 309L188 494':'M193 291L168 452')
+  if(i===65&&variant>=0)add('Patellar tendon below kneecap','M174 239L182 271L205 270L210 244')
+  if(i===67&&variant>=0)add('Heel bone',oval(variant?206:197,variant?444:497,29,17))
+ }
+ if(i===219){
+  const open=label==='Stepping out'
+  paired('waist',open?'M175 26L144 111':'M128 31L97 113',open?'M294 132L302 44':'M245 96L237 27')
+  add('Pelvis · opposite hip',open?'M294 132Q342 101 386 147L329 184L279 231L180 157':'M245 96Q303 55 367 92L314 146L252 218L136 149')
+  add('Center of pelvis',open?'M294 132L279 231':'M245 96L252 218')
+  add('Hip socket',oval(open?180:136,open?157:149,16,16))
+  add('Opposite hip socket',oval(open?329:314,open?184:146,16,16))
+  add('Opposite thigh bone',open?'M329 184L364 207L317 452':'M314 146L352 187L309 445')
+  add('Kneecap',oval(open?89:224,open?439:445,29,27))
+  add('Shin',open?'M89 466L141 567':'M224 472L213 570')
+ }
+ if(i===220){
+  const up=label==='Heel raised'
+  add('Thigh above kneecap',up?'M72 31L239 103':'M126 20L177 105')
+  add('Other edge of thigh',up?'M190 16L298 134':'M272 29L247 122')
+  add('Knee joint',oval(up?239:204,up?151:155,46,38))
+  add('Ankle joint',oval(up?147:195,up?443:476,36,19))
  }
  if(i===65&&s.original===0)include(64,[0])
  if(i===67&&s.original===0)include(66,[0,1])
@@ -3132,7 +3210,7 @@ function teachingContext(i,s){
     paired('knee',oval(146,468,29,24),oval(254,468,29,24))
     break
    case 62:
-    paired('thigh edge',second?'M115 112Q137 306 238 420':'M241 81Q176 135 55 414',second?'M212 109Q290 285 304 420':'M339 167Q259 333 121 415')
+    paired('thigh edge',second?'M225 173Q244 309 303 443':'M225 173Q166 263 89 443',second?'M304 113Q379 310 365 443':'M304 113Q259 338 151 443')
     break
    case 63:paired('hip socket',oval(81,105,19,18),oval(319,105,19,18));break
    case 64:
@@ -3351,6 +3429,127 @@ function prepareLineKeys(){
 }
 prepareLineKeys()
 
+// Path pairs in the source are ordered by page position. Resolve them
+// after constructing each pose, before reusing a line in a recap.
+function characterLabel(i,s,variant){
+ const view=s.viewpoint
+ if(i===205)return 'Left arm'
+ if(i===158)return 'Left arm carrying'
+ if(i===159||(i===243&&s.view==='Punch'))return 'Left arm striking'
+ if(i===8||([32,35].includes(i)&&s.photo))return variant===0?'Left leg forward':'Right leg forward'
+ if([11,148,149,150,151,152,153,154,155,156,157,206,207,241,242,243,244].includes(i)&&view==='Side view')return 'Right side near'
+ if(i===19)return variant===1?'':variant===0?'Right leg':'Left leg'
+ if(i===17&&variant===0)return 'Right arm'
+ if(i===17&&s.original!==undefined)return s.original?'Left arm':'Right arm'
+ if([18,56,57,58,59,260].includes(i))return 'Right arm'
+ if([24,25,27,132,133,134,135,136,137,138,139,140,141,142,143,237,238,239].includes(i))return 'Left hand'
+ if([26,146,147,240].includes(i))return 'Right foot'
+ if((i===144&&variant<0)||i===145)return 'Left foot'
+ if(([60,63].includes(i)&&variant<0)||[62,64,65].includes(i)||(i===220&&view==='Three-quarter view'))return 'Left leg'
+ if(i===61)return variant===0?'Right hip':'Left hip'
+ if(i===219||i===220)return 'Right leg'
+ if((i===66&&variant<0)||i===67)return 'Left leg'
+ if(i===208)return 'Left arm & leg'
+ if(i===51&&variant===1)return 'Right arm raised'
+ if(i===216&&s.view==='One arm raised')return 'Left arm raised'
+ if(i===214&&s.view==='Reaching up')return 'Right arm raised'
+ if(i===43)return 'Right shoulder'
+ if(i===9)return variant<0?'Right leg planted':'Left leg planted'
+ return ''
+}
+function sidedName(i,s,name,variant){
+ const back=/^(Back|Rear)/.test(s.viewpoint)
+ const frontal=/^(Front|Three-quarter|From above|From below)/.test(s.viewpoint)
+ // Two contours of a single limb are not two separate limbs.
+ if([56,57,58,260,146].includes(i)&&/^(Left|Right) /.test(name))return name.replace(/^Left /,'Back ').replace(/^Right /,'Front ')
+ if(i===59&&/^(Left|Right) /.test(name))return name.replace(/^Left /,'Outer ').replace(/^Right /,'Inner ')
+ if(i===62&&name.endsWith('thigh edge'))return name.startsWith('Left')?'Inner thigh edge':'Outer thigh edge'
+ if(i===64||i===65||i===67||i===220){
+  if(/^(Left|Right) (leg contour|shin contour|calf muscle|calf edge)/.test(name)){
+   return name.replace(/^(Left|Right)/,d=>(d==='Left')!==back?'Inner':'Outer')
+  }
+ }
+ if(i===150&&variant>=0&&/leg|shin/.test(name))return (/planted|supporting/i.test(name)?'Right':'Left')+' · '+name
+ if(i===159||(i===243&&s.view==='Punch')){
+  if(/striking arm|punching arm|arm drawn back|driving fist|front leg/i.test(name))return 'Left · '+name
+  if(/rear leg|rear foot|guard arm/i.test(name))return 'Right · '+name
+ }
+ if(i===243&&s.viewpoint==='Side view'){
+  if(/upper .*arm|braced/.test(name.toLowerCase()))return 'Right · '+name
+  if(/lower .*arm|other leg|front leg/.test(name.toLowerCase()))return 'Left · '+name
+ }
+ if(i===242&&/^(Front leg|Rear leg|Arm swing)$/.test(name))return (name==='Rear leg'?'Left':'Right')+' · '+name
+ if(i===154&&/front leg|back leg|rear foot/.test(name))return (name.includes('front leg')?'Right':'Left')+' · '+name
+ if(i===158&&/arm/i.test(name))return 'Left · '+name
+ if(i===214&&name==='Resting shoulder')return 'Left shoulder at rest'
+ if(i===214&&name==='Raised shoulder')return 'Right shoulder raised'
+ if([25,27,135,139,142,237,238].includes(i)&&/^(Left|Right) /.test(name)){
+  const thumbOnRight=s.viewpoint!=='Back of hand'
+  return name.replace(/^(Left|Right) /,d=>(d==='Right ')===thumbOnRight?'Thumb side · ':'Little finger side · ')
+ }
+ if(i>=60&&i<=67&&variant<0&&/^(Left|Right) leg contour/.test(name)){
+  return (name.startsWith('Left')!==back?'Inner':'Outer')+' leg contour'
+ }
+ if(i===17&&name==='Front fold of the armpit')return 'Right armpit · front fold'
+ if(i===17&&name==='Back fold running into the waist')return 'Left armpit · back fold to waist'
+ if(i===16&&name==='Shoulder wrapping over lifted arm')return 'Left shoulder wrapping over lifted arm'
+ if(i===206&&s.viewpoint==='Front view'&&/^(Planted leg|Free leg)$/.test(name))return name.startsWith('Planted')?'Left leg planted':'Right leg swinging'
+ if(i===243&&name==='Loaded arm')return 'Left arm carrying case'
+ if(i===243&&name==='Free arm')return 'Right arm reaching out'
+ if(i===63&&variant>0&&name==='Turned knee bulge on right')return 'Left knee · turned outward'
+ if(i===63&&variant>0&&name==='Forward-facing knee bulge')return 'Right knee · facing forward'
+ if(i===19&&variant===1&&/straight|bent/i.test(name))return /straight/i.test(name)?'Right leg · straight':'Left leg · bent'
+ if(i===61&&variant<0&&name==='Fan of muscle above outer thigh')return 'Left gluteus medius · pelvis rim to outer hip bump'
+ if(i===61&&variant>=0&&name.startsWith('Muscle supporting'))return variant===0?'Right gluteus medius · over the planted leg':'Left gluteus medius · over the planted leg'
+ if(i===9&&/support|free knee|bent leg|loose leg|weight-bearing/i.test(name)){
+  const support=/support|weight-bearing/i.test(name)
+  return (support===(variant<0)?'Right':'Left')+' · '+name
+ }
+ if(i===208&&/arm|thigh|shin|leg/i.test(name))return /other|trailing/i.test(name)?'Right leg':'Left '+name.toLowerCase().replace(/ reaching (left|right)/,' reaching')
+ if(i===214&&/blade/.test(name)&&!/^(Left|Right)/.test(name))return (/resting|level/i.test(name)?'Left':'Right')+' · '+name
+ if(s.frame!==undefined&&/leg|arm|foot|elbow|knee|heel|thigh/i.test(name))return (name.startsWith('Far')?'Left':'Right')+' · '+name
+ if([11,148,149,150,151,206,207,241].includes(i)&&s.viewpoint==='Side view'){
+  if(/leading|planted|front leg|front knee|support(ing)? leg|arm swinging back|backward arm swing|arm bent behind|rear arm/i.test(name))return 'Right · '+name
+  if(/trailing|passing|back leg|rear (leg|foot)|free leg|swinging knee|arm swinging forward|arm reaching ahead|forward arm/i.test(name))return 'Left · '+name
+ }
+ if(!frontal||[118,0,1,3,4,5,6,7,27,59,64,65,86,135,142,165,166,167,168,169,170,171,172,173,174,175,192,193,194,195,199,200,201,202,245,246,247,252,253,254].includes(i))return name
+ if(/panel|hatch|lamp|ray|speaker|streak|diagonal line|light source|edge of (box|case|strip)|divider/i.test(name))return name
+ if(!/hip|arm|torso|shoulder|clavicle|collarbone|chest|breast|attachment|fold|rib|waist|pelvi|hand|leg|elbow|wrist|shin|knee|ankle|bump|thigh|foot|shoe|sleeve|seam|side of (neck|head|face)|neck|jaw|brow|eye|temple|cheek|ear|nose|nostril|lip|mouth|chin|hair|beard|mustache|muscle|socket|trouser|armpit|guide wrapping|surface guide|lower curve|teardrop|bulge|neckline|flank|forehead|pupil|iris|dimple|strap|side of body/i.test(name))return name
+ return name.replace(/\b(left|right)\b/gi,d=>({Left:'Right',Right:'Left',left:'right',right:'left'})[d])
+}
+for(const [i,list] of sets.entries()){
+ const sources=new Map()
+ for(const t of list){
+  const s=t[2],variant=applications[i].findIndex(a=>a.label===s.label)
+  if(s.label==='Compare both'){
+   const pair=applications[i].map(a=>sources.get(a.label))
+   for(const field of ['strokeNames','guides','context']){
+    const names=pair.flatMap((a,k)=>a[field].map(x=>(k?'Bottom · ':'Top · ')+(field==='strokeNames'?x:x[0])))
+    if(field==='strokeNames')s[field]=names
+    else s[field]=s[field].map(([n,d],k)=>[names[k-Number(field==='guides')]||n,d])
+   }
+   const [top,bottom]=pair.map(a=>a.side)
+   s.side=top===bottom?top:top&&bottom?top+' / '+bottom:''
+  }else{
+   s.side=characterLabel(i,s,variant)
+   const label=n=>sidedName(i,s,n,variant)
+   s.strokeNames=s.strokeNames.map(label)
+   for(const field of ['guides','context'])s[field]=s[field].map(([n,d])=>[label(n),d])
+   sources.set(s.label,s)
+  }
+  if(t[4]==='memory')t[1]=memoryPrompt(i,s)
+ }
+}
+function viewText(s){
+ if(s.side)return s.viewpoint+' · Their '+s.side.toLowerCase()
+ if(!s.viewpoint||!s.strokeNames)return s.viewpoint
+ const names=s.strokeNames.join(' ')+' '+(s.context||[]).map(x=>x[0]).join(' ')
+ if(!/arm|leg|foot|shoulder|hip|ankle|collarbone|thigh|calf|knee|breast|blade|waist|eye|elbow|hand|sleeve|shin/i.test(names))return s.viewpoint
+ if(['Front view','Three-quarter view'].includes(s.viewpoint))return 'Their right · '+s.viewpoint+' · Their left'
+ if(['Back view','Rear three-quarter view'].includes(s.viewpoint))return 'Their left · '+s.viewpoint+' · Their right'
+ return s.viewpoint
+}
+
 // Each pose owns a single set of joints. Details are attached to those
 // joints, never pasted in from another lesson's coordinate system.
 const reviewStart=course.length
@@ -3359,17 +3558,17 @@ function memorySet(pos){
  const poses=[
   ['Male · standing at rest','Front','rest','Both feet are planted. Hang both arms beside the hips.'],
   ['Male · standing at rest','Back','rest','Turn the same man away. Keep his shoulders level and show the backs of his heels.'],
-  ['Male · standing at rest','Side','rest','Face right. The near arm hangs over the ribs. Set the far foot slightly forward.'],
-  ['Female · weight on one leg','Three-quarter','shift','Turn toward the right. Support her on the straight leg at the left of the page. Let the other knee bend.'],
+  ['Male · standing at rest','Side','rest','Face the page’s right edge. The near arm hangs over the ribs. Set the far foot slightly forward.'],
+  ['Female · weight on one leg','Three-quarter','shift','Turn toward the right. Support her on her straight right leg. Let the other knee bend.'],
   ['Female · standing at rest','Front','rest','Keep her shoulders relaxed, hips level and hands open.'],
-  ['Female · reaching up','Back','reach','Lift the arm on the right of the page above her head. Raise that shoulder and let the other arm hang.'],
-  ['Male · pointing','Three-quarter','point','Face right. Extend one arm at shoulder height and look along it. Let the other arm hang.'],
-  ['Female · taking a step','Side','walk','Face right. Swing the near arm back and step forward with the near leg.']
+  ['Female · reaching up','Back','reach','Lift her right arm above her head. Raise that shoulder and let the other arm hang.'],
+  ['Male · pointing','Three-quarter','point','Face the page’s right edge. Extend his left arm at shoulder height and look along it. Let the other arm hang.'],
+  ['Female · taking a step','Side','walk','Face the page’s right edge. Swing the near arm back and step forward with the near leg.']
  ]
- if(learned.has(18))poses.push(['Male · older adult with cane','Three-quarter','elder','Lean forward slightly. Set the hips left of the ribs. Bend the arm on the right of the page to rest the hand on a vertical cane.'])
+ if(learned.has(18))poses.push(['Male · older adult with cane','Three-quarter','elder','Lean forward slightly. Set the hips left of the ribs. Bend his left arm to rest the hand on a vertical cane.'])
  if(learned.has(37))poses.push(['Male · running','Side','run','Lean toward the right. Drive one knee forward, fold the trailing leg and pump the opposite arm forward.'])
  if(learned.has(38))poses.push(['Female · jumping','Front','jump','Reach both arms up in a V. Bend both knees out and lift both feet clear of the ground.'])
- if(learned.has(39))poses.push(['Male · pushing','Side','push','Face right. Plant both palms on the wall. Bend the front knee and drive from the straight back leg.'])
+ if(learned.has(39))poses.push(['Male · pushing','Side','push','Face the page’s right edge. Plant both palms on the wall. Bend the front knee and drive from the straight back leg.'])
  return poses.map(([label,view,pose,direction],index)=>{
   const side=view==='Side',back=view==='Back',turn=view==='Three-quarter',female=label.startsWith('Female')
   const shift=pose==='shift',reach=pose==='reach',point=pose==='point',walk=pose==='walk',run=pose==='run',jump=pose==='jump',push=pose==='push',elder=pose==='elder'
@@ -3424,7 +3623,7 @@ function memorySet(pos){
   function body(name,d){add(name,d.replace(/(-?\d+) (-?\d+)/g,(_,x,y)=>pt(cx+Number(x),cy+Number(y))))}
   function face(name,d){add(name,d.replace(/(-?\d+) (-?\d+)/g,(_,x,y)=>pt(hx+Number(x),hy+Number(y))))}
   const sides=side&&pose==='rest'?[0]:[0,1]
-  const sideName=k=>side?(k?'Far':'Near'):(k?'Page right':'Page left')
+  const sideName=k=>side?(k?'Left (far)':'Right (near)'):back?(k?'Right':'Left'):(k?'Left':'Right')
   section('Place the figure','Start with the biggest shapes. Keep a small gap between the ribs and the belt so the waist can bend.')
   ring('Head oval',hx,hy,side?28:26,33)
   if(has(2))add('Action from head through spine to pelvis','M'+pt(hx,hy+30)+'Q'+pt(cx-(side?23:9),cy)+' '+pt(bx,by))
@@ -3432,7 +3631,7 @@ function memorySet(pos){
   ring('Rib cage',cx,cy,rw,61)
   const top=by-35,bottom=by+16,slope=shift?9:side?6:0
   const belt=[[bx-pw,top-slope],[bx+pw,top+slope],[bx-pw+6,bottom-slope],[bx+pw-6,bottom+slope]]
-  for(const [name,a,b] of [['Belt top',0,1],['Belt bottom',2,3],['Left edge of pelvis',0,2],['Right edge of pelvis',1,3]])line(name,belt[a],belt[b])
+  for(const [name,a,b] of [['Belt top',0,1],['Belt bottom',2,3],[sideName(0)+' edge of pelvis',0,2],[sideName(1)+' edge of pelvis',1,3]])line(name,belt[a],belt[b])
   if(has(1)){
    const off=side?rw-6:turn?18:0
    add(back?'Back center':'Turn of chest','M'+pt(cx+off,cy-60)+'Q'+pt(cx+off*1.65,cy)+' '+pt(cx+off*.65,cy+56))
@@ -3633,7 +3832,7 @@ function lineKey(s,back=null,focus=[]){
  }).join('')
  const drawing='<svg viewBox="0 0 400 600" aria-label="Labeled drawing">'+studyUnderlay(s)+
   '<g class="currentLines">'+art(s.paths,'#3058e8',4)+'</g>'+badges(paths,false,symbols,active)+'</svg>'
- popup('Line labels · '+s.viewpoint,'<div class="lineKey"><div class="keyDrawing">'+drawing+'</div><div class="keyRows">'+rows+'</div></div>',
+ popup('Line labels · '+viewText(s),'<div class="lineKey"><div class="keyDrawing">'+drawing+'</div><div class="keyRows">'+rows+'</div></div>',
   [[back?'Back':'Close',back]])
  const key=modal.querySelector('.lineKey')
  const buttons=[...key.querySelectorAll('[data-line]')]
@@ -3699,9 +3898,9 @@ function memoryPrompt(i,s){
  const total=count+' stroke'+(count===1?'':'s')
  if(i===216){
   const up=s.view==='One arm raised'
-  const pose=up?'Right arm raised':'Both arms down'
+  const pose=up?'Left arm raised':'Both arms down'
   if(s.parts)return pose+'. Draw both upper attachments'+(up?', the lifted arm':'')+', both lower breast folds and both surface guides ('+total+').'
-  if(s.term.startsWith('attach'))return pose+'. Draw the two upper breast curves across the upper half of the rib cage oval'+(up?' and the raised arm on the right':'')+'. Leave the lower folds out.'
+  if(s.term.startsWith('attach'))return pose+'. Draw the two upper breast curves across the upper half of the rib cage oval'+(up?' and the raised left arm':'')+'. Leave the lower folds out.'
   return pose+'. Keep the upper attachments. Add both lower breast folds and a curved surface guide across each breast ('+total+').'
  }
  if(s.label==='Compare both'){
@@ -3724,7 +3923,7 @@ function recallList(s){
  for(const [k,name] of s.strokeNames.entries())rows+='<li>'+name+'</li>'
  const given=[...s.guides,...s.context].map(([name])=>name).join(' · ')
  const background=given?'<details><summary>Already drawn</summary><p>'+given+'</p></details>':'<p>'+(s.photo?'Use the photo underneath.':'Blank canvas. Draw at any size.')+'</p>'
- popup('From memory · '+s.viewpoint,'<div class="recallList"><h3>'+c.name+' · '+s.label+'</h3><h3>Draw these strokes</h3><ol>'+rows+'</ol>'+background+'</div>',[['Close']])
+ popup('From memory · '+viewText(s),'<div class="recallList"><h3>'+c.name+' · '+s.label+'</h3><h3>Draw these strokes</h3><ol>'+rows+'</ol>'+background+'</div>',[['Close']])
 }
 
 // Keep original scores and map in-progress drawings to matching exercises.
@@ -4126,10 +4325,28 @@ function overview(){
  by('nextLesson').onclick=()=>course.every((_,i)=>isDone(i))?home():openLesson(nextId())
  icons()
 }
+// Keep orientation labels outside the paths used for tracing and scoring.
+function sideMarks(s){
+ if(!s||s.label==='Compare both')return ''
+ const flip=/^(Back|Rear)/.test(s.viewpoint)
+ const pair=viewText(s).startsWith('Their ')||id===61&&s.original===undefined
+ const tag=(x,y,name)=>'<text class="sideMark" x="'+x+'" y="'+y+'">'+name+'</text>'
+ let html=pair?tag(36,24,flip?'Left':'Right')+tag(364,24,flip?'Right':'Left'):''
+ if(id===61){
+  const main=s.original!==undefined,right=s.side==='Right hip'
+  const mark=(name,x,y,tx,ty)=>'<g class="hipLandmark"><line x1="'+x+'" y1="'+y+'" x2="'+tx+'" y2="'+(ty-4)+'"/><circle cx="'+x+'" cy="'+y+'" r="4"/>'+tag(tx,ty,name)+'</g>'
+  if(main){
+   html+=mark('Pelvis rim',194,84,128,44)+mark('Socket',190,144,52,253)+mark('Hip bump',264,182,346,119)
+  }else{
+   html+=mark('Socket',right?123:277,201,200,309)+mark('Hip bump',right?73:327,234,right?56:344,297)
+  }
+ }
+ return html?'<g class="sideMarks" pointer-events="none">'+html+'</g>':''
+}
 function picture(paths,base=c.base,animate=false){
- if(c.cumulative)return '<span class="figure"><svg viewBox="0 0 400 600"><g class="ink">'+art(paths,'#376be3',2.4)+'</g></svg></span>'
+ if(c.cumulative)return '<span class="figure"><svg viewBox="0 0 400 600"><g class="ink">'+art(paths,'#376be3',2.4)+'</g>'+sideMarks(task?.[2])+'</svg></span>'
  const image=(task?task[2].photo:[8,32,35].includes(id))?'<img src="pose.png" style="opacity:.76" alt="Dancer in a lunge">':''
- return `<span class="figure">${image}<svg viewBox="0 0 400 600"><g transform="${task?.[6]?'translate(400 0) scale(-1 1)':''}">${task?.[2].extra?'':toneExample()}${studyUnderlay(task?.[2],base)}${animate?art(paths,'#b6c5f5',4):''}<g class="ink">${art(paths.flatMap(path=>path.split(/(?=M)/)),'#2554f6',5)}</g></g>${badges(paths,task?.[6])}</svg></span>`
+ return `<span class="figure">${image}<svg viewBox="0 0 400 600"><g transform="${task?.[6]?'translate(400 0) scale(-1 1)':''}">${task?.[2].extra?'':toneExample()}${studyUnderlay(task?.[2],base)}${animate?art(paths,'#b6c5f5',4):''}<g class="ink">${art(paths.flatMap(path=>path.split(/(?=M)/)),'#2554f6',5)}</g></g>${badges(paths,task?.[6])}${sideMarks(task?.[2])}</svg></span>`
 }
 // Number the start of each continuous path. Search nearby space for the label
 // so paths sharing a corner can still be identified separately.
@@ -4186,7 +4403,7 @@ const studyLinks=`
 9 hip:172,278|planted foot:163,529|support:1
 9.1 other knee:294,411|toe contact:282,532
 10 two points:1|supporting leg:145,275
-10.1 shoulder line:1|left:2|opposite side:3
+10.1 shoulder line:1|right:2|opposite side:3
 11 leading heel:2|trailing toes:1|floor:189,532
 11.1 opposite arm:2|elbows:96,227
 12 head:1|soles:164,555|hip joint:2
@@ -4209,7 +4426,7 @@ const studyLinks=`
 20.1 jaw corners:1|chin:200,451|middle line:2
 21 eyes:1-2
 21.1 nose base:1|lip seam:2|chin:200,451
-22 center:1|nose:2|cheek on the left:141,319
+22 center:1|nose:2|cheek on the right:141,319
 22.1 far eye:2|bridge of the nose:271,294
 23 upper and lower lid:1|iris:2
 23.1 inner end:309,225|lower lid:2
@@ -4223,7 +4440,7 @@ const studyLinks=`
 27.1 two short edges:1-2|knuckles:184,276
 28 neck opening:199,143|sleeve:1-2
 28.1 sides:1|armpits:122,220|bottom:200,477
-29 right waist:288,363|long creases:1-2
+29 left waist:288,363|long creases:1-2
 29.1 pull:288,363|small zigzags:1
 30 long outer edge:1|knee:322,290
 30.1 inside edge:1|small folds:2|cuff:152,496
@@ -4262,7 +4479,7 @@ const studyLinks=`
 58 thumb side:247,331|bridge:1
 59 two guide lines:1-2
 60 pelvis:190,144|bony bump:264,182|knee:203,459
-61 fan:1|outside hip bump:264,182
+61 fan:1|rim of the pelvis:194,83|outside hip bump:264,182|round socket:190,144
 62 narrow ribbon:1-2|inner knee:159,470
 63 teardrop:1|kneecap:210,461
 64 broad upper edge:1|bottom point:194,242
@@ -4426,7 +4643,7 @@ const variantLinks={
  7:['large opening:1|far rim:2','small end:2|large one:1'],
  8:['back foot:378,512|planted knee:3','long sweep:1|bent leg:3'],
  9:['straight leg:1|free knee:2','loose foot:2|support leg:1'],
- 10:['right shoulder:283,188|waist:3-4','slopes:1-2'],
+ 10:['left shoulder:283,188|waist:3-4','slopes:1-2'],
  11:['one ankle:187,528|free foot:2','leading leg:1|opposite arm:3'],
  12:['larger ruler:1|hips:6','head unit:1|hips:6'],
  13:['egg:1|high hip:119,308','pelvis:2|chest:1'],
@@ -4445,7 +4662,7 @@ const variantLinks={
  26:['toes:336,332|sole:2','heel:79,175|sole:2'],
  27:['thumb:1|knuckle edges:156,278','heel of the hand:1|wrist:2'],
  28:['sides:1|hem:200,439','shoulders:51,174|sides:1'],
- 29:['long creases:1-2|left shoulder:125,127|short folds:3','shoulders:113,133|nested arcs:1-3'],
+ 29:['long creases:1-2|right shoulder:125,127|short folds:3','shoulders:113,133|nested arcs:1-3'],
  30:['vertical edges:1|material:2','outside:1|folded side:166,256'],
  31:['jacket edges:1-2|hem:200,477','diagonal:1'],
  32:['shoulder slope:1|hip width:2','egg:1|block:2'],
@@ -4482,7 +4699,7 @@ const comparisonPoints=`
 59 thumb:303,405/282,424
 60 knees:146,468|hip sockets:85,151/139,151
 61 planted leg:100,353/300,353|hip bump:73,234/327,234
-62 outside hip:297,104/154,109|inner knee:78,409/263,423
+62 outside hip:297,104/297,104|inner knee:78,409/295,421
 63 kneecap:291,365
 64 top edge:188,215/195,183
 65 ankle:183,510/287,505
@@ -4930,7 +5147,7 @@ function highlight(root,i){
  const label=task[2].strokeNames[i]
  const dir=path.getPointAtLength(Math.min(12,path.getTotalLength()*.15)),from=path.getPointAtLength(0)
  const angle=Math.atan2(dir.y-from.y,(dir.x-from.x)*(task?.[6]?-1:1))
- const direction=['right','down-right','down','down-left','left','up-left','up','up-right'][(Math.round(4*angle/Math.PI)+8)%8]
+ const direction=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(4*angle/Math.PI)+8)%8]
  root.querySelectorAll('.strokeList button,.badge').forEach(el=>{
   const match=+(el.dataset.number||el.textContent)===i+1
   el.classList.toggle('currentStroke',match)
@@ -5033,7 +5250,7 @@ function projectPreview(s){
  const views=tasks.filter(t=>t[2].teach&&t[2].parts).map(t=>t[2])
  strip.innerHTML=views.map(v=>`<span class="${v.label===s.view?'present':''}"><svg viewBox="0 0 400 600">${studyUnderlay(v)}${art(v.paths,'currentColor',11)}</svg>${v.label}</span>`).join('')
  strip.onclick=()=>{
-  popup(c.name,'<div class="projectGallery">'+views.map(v=>`<div><b>${v.label}</b>${v.label===v.viewpoint?"":" · "+v.viewpoint}<svg viewBox="0 0 400 600">${studyUnderlay(v)}${art(v.paths,'#2451d9',5)}</svg><button class="referenceLabels">Line labels</button><p>${v.why}</p></div>`).join('')+'</div>',[['Close']])
+  popup(c.name,'<div class="projectGallery">'+views.map(v=>`<div><b>${v.label}</b>${v.label===viewText(v)?"":" · "+viewText(v)}<svg viewBox="0 0 400 600">${studyUnderlay(v)}${art(v.paths,'#2451d9',5)}${sideMarks(v)}</svg><button class="referenceLabels">Line labels</button><p>${v.why}</p></div>`).join('')+'</div>',[['Close']])
   modal.querySelectorAll('.referenceLabels').forEach((button,k)=>button.onclick=()=>{
    modal.close()
    lineKey(views[k],strip.onclick)
@@ -5058,7 +5275,7 @@ function render(){
  if(!teaching)return load()
  const examples=tasks.filter(t=>t[2].teach)
  const why=reasonFor(s)
- by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${s.viewpoint}</div>${picture(s.paths,s.base,true)}<button id="replay">${icon('rotate-ccw')}Replay</button><button id="labels">${icon('tags')}Line labels</button></div>
+ by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${viewText(s)}</div>${picture(s.paths,s.base,true)}<button id="replay">${icon('rotate-ccw')}Replay</button><button id="labels">${icon('tags')}Line labels</button></div>
  <div class="notes"><div class="tag">${lessonLabel(id)} · Example ${examples.indexOf(task)+1} of ${examples.length}</div><h2>${s.label}</h2><p>${s.demoText||s.text}</p><h3>Why it matters</h3><p>${why}</p><div class="row"><button id="outline">${icon('book-open')}Studio notes</button><button id="try" class="primary">Try it ${icon('arrow-right')}</button></div></div>`
  by('try').onclick=()=>{state.phase='draw';restoreDraft();render()}
  if(s.frame!==undefined)$('#teach .notes h2').insertAdjacentHTML('afterend',strideStrip(s.frame))
@@ -5084,7 +5301,7 @@ function figureParts(reveal){
   '<details><summary>'+(j+1)+'. '+name+(scores?' · '+scores[j].value+'%':'')+'</summary><p>'+why+'</p>'+
   s.strokeNames.slice(start,start+count).map((n,k)=>'<button data-line="'+(k+start)+'">'+(k+start+1)+'. '+n+'</button>').join('')+'</details>').join('')
  const preview=reveal?'<div><svg viewBox="0 0 400 600">'+art(s.paths,'currentColor',2.3)+'</svg><button id="wholePose">Whole pose</button></div>':''
- popup(s.label+' · '+s.viewpoint,'<div class="poseParts">'+preview+'<div class="poseSteps">'+sections+'</div></div>',[[reveal?'Back to drawing':'Close']])
+ popup(s.label+' · '+viewText(s),'<div class="poseParts">'+preview+'<div class="poseSteps">'+sections+'</div></div>',[[reveal?'Back to drawing':'Close']])
  const list=modal.querySelector('.poseSteps')
  if(!reveal){
   list.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.toggle('marked')})
@@ -5128,7 +5345,7 @@ function reference(){
 }
 by('memoryHint').onclick=by('ref').onclick=()=>{
  if(task[2].groups)return figureParts(true)
- popup('','<div class="viewLabel">'+task[2].viewpoint+'</div>'+picture(task[3],task[2].base),[['Close']])
+ popup('','<div class="viewLabel">'+viewText(task[2])+'</div>'+picture(task[3],task[2].base),[['Close']])
  strokeControls(modal)
  const key=document.createElement('button')
  key.textContent='Line labels'
@@ -5139,7 +5356,7 @@ by('memoryHint').onclick=by('ref').onclick=()=>{
 function load(){
  lines=state.draft?.lines||[];future=[];active=null;activeType=null;graded=false
  const s=task[2]
- by('mode').textContent=s.heading+' · '+s.viewpoint
+ by('mode').textContent=s.heading+' · '+viewText(s)
  by('title').textContent=s.label
  by('instruction').textContent=task[1]
  by('recallList').hidden=task[4]!=='memory'
@@ -5147,7 +5364,7 @@ function load(){
  by('recallList').onclick=()=>s.groups?figureParts(false):recallList(s)
  reference()
  by('guide').style.transform=''
- by('scaffold').innerHTML=studyUnderlay(s)
+ by('scaffold').innerHTML=studyUnderlay(s)+(task[4]==='memory'?'':sideMarks(s))
  by('underlay').hidden=!s.photo
  by('guide').innerHTML=task[4]==='trace'?graphic('trace')+badges(task[3]):''
  by('result').textContent='';by('retry').hidden=true

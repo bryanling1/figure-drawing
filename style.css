@@ -335,3 +335,9 @@ dialog:has(.referenceLabels) .figure{max-height:49dvh}
  .stage #labels{right:6px;padding:0 9px}
  .stage #replay{left:6px;padding:0 9px}
 }
+
+.sideMark{font:700 17px system-ui;text-anchor:middle;fill:#2e5079;stroke:white;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.hipLandmark{stroke:#547493;stroke-width:1.6;fill:#547493}
+.dark .sideMark{fill:#a8c5e8;stroke:#111724}
+#ref .sideMarks{display:none}
+@media(max-width:760px){.stage .viewLabel{font-size:12px;padding:5px 8px}}
