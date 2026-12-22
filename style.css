@@ -341,3 +341,33 @@ dialog:has(.referenceLabels) .figure{max-height:49dvh}
 .dark .sideMark{fill:#a8c5e8;stroke:#111724}
 #ref .sideMarks{display:none}
 @media(max-width:760px){.stage .viewLabel{font-size:12px;padding:5px 8px}}
+
+.fullReference{display:flex;flex-direction:column;float:right;border:1px solid var(--edge);border-radius:14px;color:var(--blue);padding:4px;margin:2px 0 8px 12px;height:auto;font-size:13px;gap:2px}
+.fullReference svg,.bigReference svg{color:#7387a3;opacity:.72;width:82px;height:123px}
+.bigReference{text-align:center}
+.bigReference svg{width:min(100%,320px);height:min(54dvh,470px);opacity:1}
+#brief .fullReference{margin:0 0 3px 5px;padding:0;border:none}
+#brief .fullReference svg{width:46px;height:69px}
+#brief .fullReference small{display:none}
+.completionLines{opacity:.24;color:#6580a2;pointer-events:none}
+.dark .completionLines{color:#bdd3ff}
+#scaffold .completionLines{opacity:.46}
+.notes p.ratioNote{border-left:3px solid var(--edge);padding-left:12px;margin-top:14px;font-size:15px}
+.ratioNote b{display:block;margin-bottom:4px}
+#starRecall{padding:4px 9px;margin-right:5px;color:var(--blue);min-height:40px}
+#starRecall[aria-pressed=true]{background:#ffe4a1;color:#673d00}
+#stars button{width:100%;height:auto;justify-content:flex-start;text-align:left;padding:12px 6px}
+
+.contextRail{float:right;display:flex;flex-direction:column;gap:5px;align-items:stretch;margin:0 0 7px 12px}
+.contextRail button{float:none;margin:0;max-width:98px}
+@media(min-width:901px){
+ #teach:not([hidden]){grid-template-rows:minmax(0,1fr)}
+ #teach .notes{max-height:100%;overflow:auto;padding:6px 8px 8px 0;scrollbar-width:thin}
+ .notes .row{position:sticky;bottom:-8px;background:var(--panel,white);z-index:3;padding-top:6px;margin-top:12px}
+ #teach h2{margin:9px 0}
+ .notes h3{margin-top:15px}
+}
+
+#regionPicker{color:var(--blue);padding:4px 8px;min-height:40px}
+.poseParts .fullReference{display:none}
+#stars{max-height:50dvh;overflow:auto}

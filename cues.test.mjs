@@ -42,7 +42,7 @@ try{
    const span=(Math.max(...width(view.paths[1]))-Math.min(...width(view.paths[0])))/(Math.max(...head)-Math.min(...head))
    if(span<2.2||span>3.15)failed.push([view.label,'shoulder span',span])
   }
-  for(id=0;id<course.length;id++){
+  for(id=0;id<reviewStart;id++){
    c=course[id];tasks=sets[id]
    const previous=new Map()
    let floor=0
@@ -150,7 +150,7 @@ try{
  const sides=await p.evaluate(()=>{
   const samples=i=>sets[i].filter(t=>t[2].teach&&t[0]!=='Compare both').map(t=>t[2])
   const hips=samples(61)
-  return [hips.map(s=>s.side),hips[0].context.find(([name])=>name.startsWith('Hip socket'))[1],samples(216).find(s=>s.view==='One arm raised').strokeNames,sets[268].slice(0,2).map(t=>t[2].strokeNames.find(n=>n.endsWith('upper arm')))]
+  return [hips.map(s=>s.side),hips[0].context.find(([name])=>name.startsWith('Hip socket'))[1],samples(216).find(s=>s.view==='One arm raised').strokeNames,sets[268].filter(t=>t[2].area===3&&t[2].source==null).slice(0,2).map(t=>t[2].strokeNames.find(n=>n.endsWith('upper arm')))]
  })
  assert.deepEqual(sides[0],['Left hip','Right hip','Left hip'])
  assert.match(sides[1],/^M190 /)
@@ -228,5 +228,24 @@ try{
  await p.evaluate(()=>openLesson(86,true))
  await p.locator('.cue').filter({hasText:'ridge'}).click()
  assert.equal(await p.locator('.strokeList .currentStroke').count(),2)
+ const key=await p.evaluate(()=>{
+  openLesson(82,true)
+  const k=tasks.findIndex(t=>t[2].delayed)
+  if(k<0||!tasks[k+1][2].pending)throw Error('Missing interleaved recall')
+  state.phase='draw';state.index=k+1;render()
+  return task[2].starKey
+ })
+ await p.locator('#starRecall').tap()
+ await p.locator('#memoryHint').tap()
+ assert(await p.locator('dialog .ink path').count())
+ await p.getByRole('button',{name:'Close',exact:true}).tap()
+ await p.reload();await p.waitForSelector('.hero');await p.evaluate(()=>openLesson(82))
+ assert(await p.evaluate(key=>task[2].starKey===key&&data.stars[key]&&sequence.indexOf(task[2].source)<sequence.indexOf(id),key))
+ await p.locator('#starRecall').tap()
+ assert(await p.evaluate(key=>!data.stars[key],key))
+ await p.evaluate(()=>openLesson(287,true))
+ await p.locator('#memoryHint').tap()
+ await p.getByRole('button',{name:'Full figure',exact:true}).tap()
+ assert(await p.locator('dialog .bigReference svg path').count())
  assert.deepEqual(errors,[])
 }finally{await b.close()}

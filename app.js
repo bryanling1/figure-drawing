@@ -833,19 +833,21 @@ function dueStudies(now=Date.now()){
  const day=86400000
  return sequence.filter(isDone).map(i=>{
   const index=sets[i].length-1
-  const attempts=data.lessons[i].history.filter(a=>a.i===index||a.previous&&!a.self)
+  const at=data.lessons[i].mixed?lessonPlan(i,data.lessons[i]).findLastIndex(t=>!t[2].starKey&&!t[2].pending):index
+  const attempts=data.lessons[i].history.filter(a=>a.i===at||a.previous&&!a.self)
   let streak=0
   for(const a of attempts)streak=a.value>=85?streak+1:0
   const last=attempts.at(-1)
   const days=[1,3,7,14,30][Math.min(streak,4)]
   const due=(last?.date||0)+days*day
-  return {i,index,due,priority:(now-due)/day+((100-(last?.value||0))/10)}
+  return {i,index,at,due,priority:(now-due)/day+((100-(last?.value||0))/10)}
  }).filter(a=>a.due<=now).sort((a,b)=>b.priority-a.priority).slice(0,3)
 }
+let dailyIndex
 function nextDaily(){
  const entry=daily.shift()
  if(!entry){home();return}
- id=entry.i;c=course[id];tasks=sets[id];review=false
+ id=entry.i;c=course[id];tasks=sets[id];review=false;dailyIndex=entry.at
  state={phase:'draw',index:entry.index,history:[]}
  by('home').hidden=true;by('studio').hidden=false
  render()
@@ -931,7 +933,7 @@ function fieldNotes(){
 }
 let shadeSerial=0
 function toneExample(){
- const name=c.name
+ const name=course[task?.[2].source??id].name
  const fills={
  'Light and dark families':'<path d="M200 169H330V431H200Z" fill="#494949"/>',
  'Five-step scale':Array.from({length:5},(_,k)=>'<rect x="'+(50+60*k)+'" y="215" width="60" height="150" fill="rgb('+[255-60*k,255-60*k,255-60*k]+')"/>').join(''),
@@ -1530,6 +1532,13 @@ function makeTasks(c,i){
   practice(a);practice(b)
   recall(frames[1]);recall(frames[3]);recall(frames[0])
   return result
+ }
+ if([76,77,78,79].includes(i)){
+  const paths=['M200 98V451','M84 269H316']
+  const guide={label:'Set the facial cross',text:'Join crown to chin with the center line. Halfway down the head, draw the eye line across it. Use the chin, not the bottom of the skull oval.',
+   why:['Use the eye line to leave room for the brow above it. A heavy shelf can sit closer to the eyes.','Center the two sockets around this line. It passes through the eyes, below the brow shelf.','Find eye height before you turn the cheek under the outer corner of each socket.','The jaw starts near ear height. This cross helps you compare the two hinge points before you draw the chin.'][i-76],
+   base:[head,jaw],paths,strokeNames:['Center of face','Eye level'],viewpoint:'Front view',cues:'center line:1|eye line:2',setup:true}
+  add(guide,'trace',true);add(guide,'copy')
  }
  for(const s of steps){add(s,'trace',true);add(s,'copy')}
  if(steps.length>1)add(whole,'copy')
@@ -2478,6 +2487,42 @@ const skull='M276 115C176 35 45 130 100 292L132 362 M132 362L165 426L277 457Q317
    studyPart('shirt front','Let the ~ fall from the farthest point. Aim a small fold back toward the waist.','A loose shirt hangs across the space below the breast. A tight shirt would return toward the ribs sooner.',[['Fabric over bust to hem','M225 156Q305 226 300 285L292 488'],['Fold drawn toward waist','M293 451L260 430']]),
    'Compare the larger air gap below the chest with the first shirt. The same cut hangs differently on each body.'))
 }
+// Rotate the features and the construction together around the eye midpoint.
+function rollStudy(degrees){
+ const a=degrees*Math.PI/180,C=Math.cos(a),S=Math.sin(a)
+ const point=(x,y)=>[Math.round(200+x*C-y*S),Math.round(249+x*S+y*C)].join(' ')
+ const path=d=>d.replace(/(-?\d+) (-?\d+)/g,(_,x,y)=>point(+x,+y))
+ const features=[]
+ const add=(name,d)=>features.push([name,path(d)])
+ for(const k of [-1,1]){
+  const side=k<0?'Right':'Left'
+  const mirror=d=>d.replace(/(-?\d+) (-?\d+)/g,(_,x,y)=>k*x+' '+y)
+  add(side+' brow',mirror('M24 -25Q54 -40 87 -24'))
+  add(side+' eye opening',mirror('M24 0Q50 -23 76 0Q50 19 24 0Z'))
+  add(side+' iris',mirror('M41 0C41 -12 59 -12 59 0C59 12 41 12 41 0Z'))
+  add(side+' ear rim',mirror('M109 -25C142 -44 130 40 107 57L98 58'))
+  add(side+' ear fold',mirror('M115 -11Q126 3 110 21'))
+ }
+ add('Nose bridge and tip','M5 8L14 54Q6 66 -10 58')
+ add('Nose wings','M-23 53Q-30 63 -12 62L0 67L13 62Q27 63 23 53')
+ add('Upper lip','M-37 99Q-9 88 0 94Q10 88 37 99')
+ add('Lower lip','M-37 99Q0 126 37 99')
+ const jaw=path('M-112 8L-95 83L-29 150Q0 164 29 150L95 83L112 8')
+ const mouth=path('M-40 99Q0 104 40 99')
+ return {features,jaw,mouth,paths:[path('M0 -141L0 156'),path('M-110 0L110 0'),degrees===32?jaw:mouth]}
+}
+const rolls=[32,23,-23].map(rollStudy)
+;[course[82].steps[0],...applications[82]].forEach((s,k)=>{
+ const r=rolls[k]
+ s.paths=r.paths
+ s.strokeNames=['Skull center through nose and chin','Eye band across both pupils',k?'Lip seam parallel to eye band':'Jaw from ear to chin and back']
+ s.text=[
+ 'Start with the center line through the nose. Cross it at a right angle with the eye band. Join the jaw to the chin on that first line. Both ears tilt with the eyes.',
+ 'Tip the head toward the character’s left shoulder. Draw the center line, then the eye band. Keep the mouth line parallel to the eyes.',
+ 'Lower the character’s right ear. Reverse the center line and eye band together. Put the mouth line across the lips, parallel to the eyes.'
+ ][k]
+ s.cues='center line:1|eye band:2|'+(k?'mouth line':'jaw')+':3'
+})
 const sets=course.map(makeTasks)
 // Construction lines are identified by their exact paths. Completed strokes from
 // previous steps inherit their names. Extra context never enters drawing or grading.
@@ -2741,6 +2786,11 @@ function teachingContext(i,s){
  const variant=applications[i].findIndex(example=>example.label===s.label)
  const body=s.base.join(' ')
  const paired=(name,left,right)=>{add('Left '+name,left);add('Right '+name,right)}
+ if(i===223){
+  const turned=s.paths.join(' ').includes('M90 205')||s.base.join(' ').includes('M90 205')||/quarter/i.test(label)
+  add('Face center',turned?'M200 73Q269 198 248 443':'M200 73V443')
+  add('Eye level',turned?'M80 257L322 228':'M71 244H329')
+ }
  // Draw through the foreground. Reuse the complete muscle from Chest & back,
  // mirroring it about the breastbone and fitting it to the current shoulders.
  function chestMuscles(center,top,bottom,width,leftLift=false,rightLift=false){
@@ -2954,6 +3004,19 @@ function teachingContext(i,s){
    case 170:include(168);include(169);break
    case 171:include(168);include(169);include(170);break
   }
+ }
+ if(i===82){
+  const roll=rolls[variant+1]
+  add('Skull oval',head)
+  add(variant<0?'Lip seam':'Jaw and chin',variant<0?roll.mouth:roll.jaw)
+  for(const [name,d] of roll.features)add(name,d)
+  return context
+ }
+ if(i>=76&&i<=79&&front){
+  add('Skull oval',head)
+  add('Jaw and chin',jaw)
+  add('Center of face','M200 98V451')
+  add('Eye level','M84 269H316')
  }
  if(body.includes('M200 97a128')&&front&&i>=76){
   add('Center of face','M200 98V451')
@@ -3396,7 +3459,7 @@ function prepareLineKeys(){
    if(!poses.has(key))poses.set(key,{targets:new Set(),lines:new Map()})
    const {targets,lines}=poses.get(key)
    for(const d of s.paths)targets.add(d.trim())
-   if(s.teach)for(const entry of teachingContext(i,s))lines.set(entry[1].trim(),entry)
+   if(s.teach&&!s.setup)for(const entry of teachingContext(i,s))lines.set(entry[1].trim(),entry)
   }
   for(const [, ,s] of list){
    const comparison=s.label==='Compare both'
@@ -3553,7 +3616,7 @@ function viewText(s){
 // Each pose owns a single set of joints. Details are attached to those
 // joints, never pasted in from another lesson's coordinate system.
 const reviewStart=course.length
-function memorySet(pos){
+function figureReferences(pos){
  const learned=new Set(order.slice(0,pos+1))
  const poses=[
   ['Male · standing at rest','Front','rest','Both feet are planted. Hang both arms beside the hips.'],
@@ -3692,6 +3755,19 @@ function memorySet(pos){
     body('Shoulder blade in profile','M-31 -39L-6 -31L-29 0')
     if(has(12))body('Chest in profile',female?'M24 -40Q57 -2 29 4':'M24 -40Q41 -10 30 0')
    }
+   if(has(11)&&!back&&!side){
+    const x=cx+(turn?15:0)
+    line('Sternum', [x,cy-43],[x,cy+14])
+    for(const sign of [-1,1]){
+     add((sign<0?'Right':'Left')+' abdominal wall','M'+pt(x+sign*15,cy+12)+'L'+pt(bx+sign*13,top+4))
+     add((sign<0?'Right':'Left')+' oblique muscle','M'+pt(cx+sign*rw,cy+6)+'Q'+pt(x+sign*21,cy+27)+' '+pt(bx+sign*19,top))
+    }
+    for(const y of [25,41,54])line('Abdominal band '+y,[x-14,cy+y],[x+14,cy+y])
+   }
+   if(back&&has(10)){
+    for(const k of [0,1])add(sideName(k)+' trapezius','M'+pt(hx+(k?9:-9),hy+28)+'L'+pt(...shoulders[k])+'L'+pt(cx,cy+30))
+    line('Spinal groove',[cx,cy+30],[bx,top])
+   }
    if(has(9))line(back?'Nape':'Neck muscle',[hx-10,hy+22],[cx+(turn?13:0),cy-44])
    if(has(17))add('Fold at the waist','M'+pt(bx-23,top-7)+'q20 7 38 2')
   }
@@ -3708,6 +3784,12 @@ function memorySet(pos){
     ring(sideName(k)+' shoulder cap',...a,r,r+1)
     outline(sideName(k)+' upper arm',a,b,r,7,2)
     outline(sideName(k)+' forearm',b,c,7,5,4)
+    const bow=(name,u,v,offset,sign)=>add(sideName(k)+' '+name,'M'+pt(...along(u,v,.08))+'Q'+pt(...along(u,v,.45,sign*offset))+' '+pt(...along(u,v,.93)))
+    if(!back)bow('biceps',a,b,14,k?1:-1)
+    if(back||side)bow('triceps tendon',a,b,14,k?-1:1)
+    bow('brachioradialis · forearm',b,c,10,k?-1:1)
+    line(sideName(k)+' radius',along(b,c,.05,3),along(b,c,.96,-2))
+    line(sideName(k)+' ulna',along(b,c,.05,-3),along(b,c,.96,2))
    }
    if(has(15))for(const k of [0,1]){
     const [a,b,c]=legs[k]
@@ -3715,9 +3797,22 @@ function memorySet(pos){
     const outer=along(a,b,0,-sign*(side?18:20))
     add(sideName(k)+' hip to outer thigh','M'+pt(...belt[k])+'Q'+pt(bx+sign*(pw+4),by-6)+' '+pt(...outer))
     outline(sideName(k)+' thigh',a,b,side?18:20,12,5)
+    const bump=along(a,b,.12,-sign*17)
+    ring(sideName(k)+' hip socket',...a,6,6)
+    line(sideName(k)+' thigh bone neck',a,bump)
+    add(sideName(k)+' gluteus medius','M'+pt(...belt[k])+'Q'+pt(bx+sign*pw,by-18)+' '+pt(...bump)+'L'+pt(bx+sign*8,top)+'Z')
+    if(!back){
+     add(sideName(k)+' sartorius','M'+pt(...belt[k])+'Q'+pt(...along(a,b,.45,sign*4))+' '+pt(...along(a,b,1,sign*11)))
+     add(sideName(k)+' inner quad','M'+pt(...along(a,b,.65,sign*6))+'Q'+pt(...along(a,b,.85,sign*24))+' '+pt(...along(a,b,.95,sign*7))+'Z')
+    }
     if(has(16)){
      ring(sideName(k)+(back?' knee crease':' kneecap'),...b,11,9)
      outline(sideName(k)+' calf',b,c,12,7,8)
+     if(!back)line(sideName(k)+' tibial crest',along(b,c,.09,4),along(b,c,.93,4))
+     if(side||back){
+      for(const edge of [-1,1])add(sideName(k)+(edge===sign?' inner':' outer')+' calf head','M'+pt(...along(b,c,.08,edge*5))+'Q'+pt(...along(b,c,.25,edge*18))+' '+pt(...along(b,c,edge===sign?.66:.55,edge*3)))
+      line(sideName(k)+' Achilles tendon',along(b,c,.61),c)
+     }
     }
    }
   }
@@ -3726,9 +3821,18 @@ function memorySet(pos){
    if(!back){
     face('Jaw and chin',side?'M-12 12L9 32L23 23L23 13':'M-24 8L-18 22Q0 44 19 20L24 7')
     if(has(19))face('Cheek plane',side?'M-7 6L12 10':'M-21 6L-12 10')
-    if(has(20))face('Eye level',side?'M-13 -1L24 -2':'M-24 0Q0 4 24 0')
+    if(has(5))face('Eye level',side?'M-13 -1L24 -2':'M-24 0Q0 4 24 0')
     const mid=side?22:turn?10:0
-    for(const k of side?[1]:[0,1]){
+    face('Face center',side?'M16 -26Q27 -3 17 27':turn?'M6 -31Q17 -4 8 32':'M0 -32L0 32')
+    if(has(19))for(const k of side?[0]:[0,1]){
+     const x=side?14:turn?k?18:-4:k?11:-11
+     const w=side||turn&&k?6:9
+     const place=(dx,dy)=>pt(hx+x+dx*w,hy+dy)
+     add(sideName(k)+' brow shelf','M'+place(-1,-7)+'Q'+place(0,-12)+' '+place(1,-7))
+     add(sideName(k)+' socket opening','M'+place(-1,-5)+'L'+place(.95,-5)+'L'+place(.77,6)+'L'+place(-.8,6)+'Z')
+     add(sideName(k)+' cheekbone arch','M'+place(k?1:-1,1)+'L'+place(k?.65:-.65,9)+'L'+place(0,10))
+    }
+    for(const k of side?[0]:[0,1]){
      const sign=k?1:-1,x=side?14:turn?k?18:-4:sign*11,w=side||turn&&k?4:6
      add(sideName(k)+' upper eyelid','M'+pt(hx+x-w,hy)+'q'+w+' -5 '+2*w+' 0')
      if(has(22))add(sideName(k)+' lower lid','M'+pt(hx+x-w,hy)+'q'+w+' 5 '+2*w+' 0')
@@ -3741,7 +3845,12 @@ function memorySet(pos){
     if(has(28)&&(point||elder))face('Cheek crease','M-11 7L-6 9')
    }
    if(has(21))for(const k of side?[0]:[0,1])ring(sideName(k)+' ear',hx+(side?-9:k?25:-25),hy+5,4,8)
-   if(back)face('Nape line','M-14 23Q0 28 14 23')
+   if(back){
+    face('Nape line','M-14 23Q0 28 14 23')
+    face('Skull center at back','M0 -32L0 25')
+    face('Right skull base','M0 12Q16 13 23 4')
+    face('Left skull base','M0 12Q-16 13 -23 4')
+   }
   }
   if(has(29)){
    section('Hair silhouette','Leave room over the skull. Group the locks and follow the turn of the head.')
@@ -3803,23 +3912,269 @@ function memorySet(pos){
    if(has(50)&&point)add('Emphasis at the pointing finger','M381 129L389 121')
    if(has(8))body('Costume badge','M-15 -23L-7 -29L1 -23L-7 -16Z')
   }
-  const prompt='Draw the whole figure from memory. '+direction+' '+(has(7)?'Add a T-shirt and shorts. ':'')+(has(41)?'Light it from the upper left. ':'')+'Use Parts for the drawing order.'
-  const info={label,viewpoint:view+' view',text:prompt,paths,strokeNames,groups,base:[],guides:[],context:[],heading:'Memory',teach:false,delayed:true}
+  const prompt='Pose reference. '+direction+' '+(has(7)?'Add a T-shirt and shorts. ':'')+(has(41)?'Light it from the upper left. ':'')+'Use Parts for the drawing order.'
+  const info={label,poseIndex:index,viewpoint:view+' view',text:prompt,paths,strokeNames,groups,base:[],guides:[],context:[],heading:'Memory',teach:false,delayed:true}
   return [label,prompt,info,paths,'memory']
  })
 }
+// The full figures are location maps only. Grading uses one enlarged region.
+const bodyMaps=figureReferences(order.length-1)
+const areas=['Head & face','Upper body','Lower body','Arms & hands']
+function region(i,s){
+ const ch=chapterOf(i)
+ if([18,24,25,27,56,57,58,59,205,218,237,238,239,260].includes(i)||[33,34,35].includes(ch))return 3
+ if([19,26,30,219,220,240,261].includes(i)||[15,16,36].includes(ch))return 2
+ if([5,19,20,21,22,23,24,25,26,27,28,29,30,31,32,44].includes(ch))return 0
+ if([9,10,11,12,13,14,17,7].includes(ch)||[13,14,16,17,207,208].includes(i))return 1
+ const names=s.strokeNames.join(' ')
+ if(/skull|chin|face|brow|mouth|nose|hair|cheek|iris|ear rim|eyelid/i.test(names))return 0
+ if(/sleeve|forearm|finger|fist|elbow|hand|thumb/i.test(names))return 3
+ if(/knee|leg|toe|foot|ankle|heel|thigh/i.test(names))return 2
+ return 1
+}
+function mapPose(s){
+ const text=(s.view||s.label)+' '+(s.side||'')
+ if(/running|sprint|jog|flight/i.test(text))return 9
+ if(/jump|takeoff|landing/i.test(text))return 10
+ if(/push/i.test(text)&&s.viewpoint==='Side view')return 11
+ if(/Back view|Rear three/.test(s.viewpoint))return /reach|raised|lifted/i.test(text)?5:1
+ if(s.viewpoint==='Side view')return /step|walk|stride|pass/i.test(text)?7:2
+ if(s.viewpoint==='Three-quarter view')return /arm|point|punch|reach/i.test(text)?6:3
+ return /female/i.test(text)&&!/male only/i.test(text)?4:0
+}
+function regionStudy(area,label,viewpoint,blocks,meta={}){
+ const groups=[],paths=[],strokeNames=[],used=new Set()
+ for(const [name,why,lines] of blocks){
+  const start=paths.length
+  for(const [part,d] of lines){
+   if(!d||used.has(d.trim()))continue
+   used.add(d.trim());strokeNames.push(part);paths.push(d)
+  }
+  if(paths.length>start)groups.push({name,why,start,count:paths.length-start})
+ }
+ if(!paths.length)return null
+ const prompt='Draw '+label.toLowerCase()+' from memory. '+groups.map(g=>g.name).join(' → ')+'. Open Parts for each line.'
+ const info={label,area,viewpoint,text:prompt,paths,strokeNames,groups,base:[],guides:[],context:[],heading:areas[area],teach:false,delayed:true,...meta}
+ return [label,prompt,info,paths,'memory']
+}
+// Isotropic fit preserves the proportions and the common coordinate
+// system of every bone and muscle in a view.
+function fitRegion(lines){
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+ let x=Infinity,y=Infinity,r=-Infinity,b=-Infinity
+ for(const [,d] of lines){
+  path.setAttribute('d',d)
+  const n=path.getTotalLength()
+  for(let k=0;k<=24;k++){
+   const p=path.getPointAtLength(n*k/24)
+   x=Math.min(x,p.x);y=Math.min(y,p.y);r=Math.max(r,p.x);b=Math.max(b,p.y)
+  }
+ }
+ const factor=Math.min(345/Math.max(1,r-x),501/Math.max(1,b-y),6)
+ return lines.map(([name,d])=>[name,d.replace(/([a-z])([^a-z]*)/gi,(_,cmd,args)=>{
+  const type=cmd.toUpperCase()
+  return cmd+(args.match(/-?(?:\d*\.)?\d+/g)||[]).map((v,k)=>{
+   const arc=type==='A',slot=k%7
+   if(arc&&slot>=2&&slot<=4)return v
+   const vertical=type==='V'||type!=='H'&&(arc?slot===6:k%2)
+   const shift=cmd!==type||arc&&slot<2?0:vertical?300-factor*(y+b)/2:200-factor*(x+r)/2
+   return Math.round((+v*factor+shift)*100)/100
+  }).join(' ')
+ })])
+}
+const construction=/axis|center|eye (line|level|band)|eye guide|horizon|joint|skull|cranium|head oval|ground|height|tilt|line of action|spine|rib cage|pelvis|socket to knee|hinge|knuckle arc|wrist block|thigh bone|shoulder line|ankle joint|hip socket|top of head/i
+function orderedBlocks(lines){
+ const stages=[
+  ['Place the guides','Locate the big shapes and center lines. Compare heights before adding detail.'],
+  ['Connect the forms','Attach each part to its neighbors. Check where the bone or joint changes direction.'],
+  ['Add internal detail','Fit the smaller forms inside the guides. Keep the construction visible for grading.']
+ ]
+ const sets=stages.map(([name,why])=>[name,why,[]])
+ for(const line of lines){
+  const name=line[0]
+  const slot=construction.test(name)&&!/eye socket|eyeball/.test(name)?0:/iris|pupil|eyelid|lip|nose|crease|seam|fold|shadow|hatch|hair|tendon|muscle|biceps|triceps|abdominal|sartorius|fan of|eyebrow/i.test(name)?2:1
+  sets[slot][2].push(line)
+ }
+ const priority=n=>/skull|cranium|head oval|height|horizon/.test(n)?0:/center|axis|spine/.test(n)?1:/eye (line|level|band)|eye guide/.test(n)?2:3
+ sets[0][2].sort((a,b)=>priority(a[0].toLowerCase())-priority(b[0].toLowerCase()))
+ return sets
+}
+// An entire taught variant becomes a blank-paper study, including the
+// earlier anatomy that used to be given to the student as a template.
+const variantStudies=sets.map((list,i)=>{
+ const seen=new Set(),out=[]
+ for(const [,,s] of list){
+  if(s.label==='Compare both'||s.setup||s.photo||s.term&&!s.parts)continue
+  if(!s.teach&&s.original===undefined&&s.label!==course[i].name)continue
+  if(!s.extra&&!s.view&&s.original!==undefined&&course[i].steps.length>1)continue
+  if(seen.has(s.label))continue
+  seen.add(s.label)
+  const lines=[...s.guides,...s.context,...s.paths.map((d,k)=>[s.strokeNames[k],d])].filter(([name],k,a)=>name!=='Eye level'||a.findIndex(([n])=>n===name)===k)
+  const label=s.label===course[i].name?s.label:course[i].name+' · '+s.label
+  out.push(regionStudy(region(i,s),label,s.viewpoint,orderedBlocks(lines),{source:i,side:s.side,pose:mapPose(s)}))
+ }
+ return out.filter(Boolean)
+})
+
+const focusedCache=new Map()
+function focusPose(info,area){
+ const mask=[
+  /head oval|jaw|ear$|nape|cheek|lip|shine across hair|hair|eye|brow|iris|mouth|nose|socket opening|skull|face center/i,
+  /rib cage|belt|edge of pelvis|neck slope|shoulder tilt|turn of chest|back center|blade|back muscle|chest muscle|breast|collarbone|rib arch|waist|abdomen|abdominal|belly|throat|sternum|spinal|sacrum|trapezius|oblique/i,
+  /belt|pelvis|hip|thigh|shin|foot|calf|knee|heel|ankle|toe|sartorius|quad|glute|tibial|achilles/i,
+  /shoulder|elbow|forearm|wrist|palm|finger|thumb|upper arm|hand|biceps|triceps|radius|ulna/i
+ ][area]
+ const lines=info.paths.flatMap((d,k)=>mask.test(info.strokeNames[k])?[[info.strokeNames[k],d]]:[])
+ if(lines.length<2)return null
+ const key=area+JSON.stringify(lines)
+ if(!focusedCache.has(key))focusedCache.set(key,orderedBlocks(fitRegion(lines)))
+ return regionStudy(area,areas[area]+' · '+info.label,info.viewpoint,focusedCache.get(key),{pose:info.poseIndex})
+}
+const localChapters=new Set([4,5,6,7,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,44])
+function chapterStudies(pos){
+ const learned=order.slice(0,pos+1),current=order[pos]
+ const plates=figureReferences(pos).map(t=>t[2])
+ const list=[]
+ const byRegion=[0,1,2,3]
+ const available=learned.flatMap(ch=>chapterIds(ch).filter(i=>i<reviewStart&&
+  (localChapters.has(ch)||[13,14,15,184,185,186,248,249,251].includes(i))))
+ const focus=region(current*4,sets[current*4][0][2])
+ // Lead with the chapter just practiced. Then work around the body.
+ for(const area of [focus,...byRegion.filter(n=>n!==focus)]){
+  const studies=available.flatMap(i=>variantStudies[i]).filter(t=>t[2].area===area)
+  const core=studies.filter(t=>chapterOf(t[2].source)===current)
+  const regional=plates.filter((p,k)=>k<4||area===1&&[4,5,8].includes(k)||area===2&&[7,9,10].includes(k)||area===3&&[5,6,11].includes(k)||area===0&&k===8)
+   .map(p=>focusPose(p,area)).filter(Boolean)
+  list.push(...core,...regional,...studies.filter(t=>chapterOf(t[2].source)!==current))
+ }
+ if(!pos)list.unshift(...variantStudies[0],...variantStudies[1])
+ return list
+}
+
 for(let chapter=0;chapter<chapters.length;chapter++){
- const pos=order.indexOf(chapter),list=memorySet(pos),last=list.at(-1)[2]
+ const pos=order.indexOf(chapter),list=chapterStudies(pos),last=list.at(-1)[2]
  const name='Memory review · '+(pos?'Chapters 1–'+(pos+1):'Chapter 1')
- course.push({chapter,cumulative:true,name,why:list.length+' whole figures. Draw each pose on one canvas, from construction to the details you’ve learned so far.',steps:[last],base:last.base,viewpoint:last.viewpoint})
+ course.push({chapter,cumulative:true,name,why:list.length+' regional studies. Build the guides, bones and muscles from memory. Use Parts to check each step.',steps:[last],base:last.base,viewpoint:last.viewpoint})
  applications.push(list.map(t=>t[2]))
  sets.push(list)
 }
 const sequence=order.flatMap(chapterIds)
 
-function studyUnderlay(s,base){
+// Pale completion lines are illustrative only. They never enter score(),
+// which reads the ink layer and the assigned target paths.
+function extraContext(i,s){
+ const layer=[]
+ const used=new Set([...s.paths,...s.context.map(e=>e[1]),...s.guides.map(e=>e[1])])
+ const add=(name,d)=>{if(!used.has(d)){layer.push([name,d]);used.add(d)}}
+ const front=s.viewpoint==='Front view'
+ if(i===82){
+  const k=applications[i].findIndex(a=>a.label===s.label)+1
+  const r=rolls[k]
+  for(const [name,d] of r.features)if(!used.has(d))add(name,d)
+  const x=[92,108,156][k]
+  add('Right neck edge','M'+x+' 323Q145 425 155 466L66 511')
+  add('Left neck edge','M'+(k===2?292:246)+' 322Q247 420 245 466L338 511')
+  add('Shoulders','M66 511Q200 551 338 511')
+ }else if(front&&(used.has(head)||i>=76&&i<=78)){
+  // The shared skull template uses the same midline across chapters.
+  if(![76,77,78,79].includes(i)||s.setup===undefined){
+   add('Skull dome',head);add('Jaw',jaw)
+   for(const [side,x] of [['Right',140],['Left',260]]){
+    if(i!==77||s.label!=='Lids in the sockets'){
+     add(side+' visible eye','M'+(x-29)+' 270q29 -20 58 0q-29 17 -58 0')
+     add(side+' iris',oval(x,270,9,9))
+    }
+   }
+   if(![21,96,97,98,99,185].includes(i))add('Nose','M197 280L184 337Q200 352 217 337')
+   if(i<100||i>=116&&i!==186)add('Lips','M159 387Q185 377 200 384Q215 377 241 387Q200 412 159 387')
+   add('Right ear','M76 249Q36 224 64 317L90 341')
+   add('Left ear','M324 249Q364 224 336 317L310 341')
+   add('Right neck to shoulder','M136 417L130 487L30 540')
+   add('Left neck to shoulder','M264 417L270 487L370 540')
+  }
+ }else if([80,81].includes(i)){
+  const variant=applications[i].findIndex(t=>t.label===s.label)
+  const d=s.paths[0].match(/-?\d+/g).map(Number)
+  if(d.length===6){
+   const [x,y,u,v,z,w]=d
+   for(const f of [.27,.73]){
+    const m=1-f,X=Math.round(m*m*x+2*m*f*u+f*f*z),Y=Math.round(m*m*y+2*m*f*v+f*f*w)
+    add('Eye on curved band',oval(X,Y,24,10));add('Iris',oval(X,Y,7,8))
+   }
+   add('Right ear',oval(70,y+18,11,32));add('Left ear',oval(330,w+18,11,32))
+   const base=Math.round((y+2*v+w)/4)
+   if(i===80||variant<0)add('Nose bridge','M200 '+base+'l-16 45q16 16 32 0')
+   if(variant!==1||i===80)add('Lip seam','M164 '+(base+77)+'q36 '+(i===80?-14:12)+' 72 0')
+  }
+ }else if(used.has('M150 77L139 123L63 160L97 310L121 427L95 521')){
+  add('Base of head',front?'M134 39L150 77L200 104L250 77L266 39':'M135 20Q141 80 200 78Q259 80 265 20')
+  add('Right arm silhouette','M63 160Q19 180 38 325L58 497L82 496L77 334L95 298')
+  add('Left arm silhouette','M337 160Q381 180 362 325L342 497L318 496L323 334L305 298')
+  add('Base of pelvis','M95 521L200 568L305 521')
+ }
+ return layer
+}
+for(const [i,list] of sets.entries()){
+ if(course[i].cumulative)continue
+ const examples=new Map()
+ for(const [,,s] of list){
+  if(s.label==='Compare both'){
+   s.light=applications[i].flatMap((a,k)=>(examples.get(a.label)||[]).map(([n,d])=>[n,comparisonPath(d,k)]))
+  }else{
+   s.light=extraContext(i,s)
+   examples.set(s.label,s.light)
+  }
+ }
+}
+function fullReference(s){
+ const i=s.source??id,pose=bodyMaps[s.pose??mapPose(s)][2],area=s.area??region(i,s)
+ const words=[/head oval|jaw|cheek|eye|iris|nose|ear$|skull|brow|hair|mouth|nape|lip|face center/i,
+  /rib|neck|trapezius|chest|waist|spine|sternum|shoulder|collarbone|abdominal|back muscle|blade|breast|oblique/i,
+  /hip|pelvis|belt|thigh|calf|shin|foot|toe|ankle|heel|knee|quad|sartorius|gluteus|achilles/i,
+  /shoulder cap|arm|elbow|wrist|palm|finger|thumb|hand|triceps|biceps|radius|ulna/i][area]
+ const side=s.side?.split(' ')[0]
+ const tilt=i===82?({'Head roll':32,'Lean left':23,'Lean right':-23}[s.label]||0):0
+ const base=[],focus=[],head=[]
+ pose.paths.forEach((d,k)=>{
+  const n=pose.strokeNames[k]
+  if(/^(Horizon|Motion streak|Ground)/.test(n))return
+  const match=words.test(n)&&!(side==='Right'&&n.startsWith('Left')||side==='Left'&&n.startsWith('Right'))
+  if(tilt&&(match||/socket opening|lid|lash|pupil/i.test(n)))head.push(d)
+  else (match?focus:base).push(d)
+ })
+ const svg='<svg viewBox="0 0 400 600" aria-label="Full figure · '+pose.viewpoint+'">'+art(base,'currentColor',2.8)+art(focus,'var(--blue)',4.2)+
+  (tilt?'<g transform="rotate('+tilt+' 200 76)">'+art(head,'var(--blue)',4.2)+'</g>':'')+'</svg>'
+ const button=document.createElement('button')
+ button.type='button';button.className='fullReference'
+ button.setAttribute('aria-label','Locate on full figure · '+areas[area])
+ button.innerHTML=svg+'<small>Full figure</small>'
+ button.onclick=()=>popup(areas[area]+' · '+pose.viewpoint,'<div class="bigReference">'+svg+'</div><p>The blue lines show the region. This is a placement guide. Draw only the assigned strokes.</p>',[['Close']])
+ return button
+}
+function proportions(i,s){
+ if(s.label==='Compare both')return ''
+ const ch=chapterOf(i)
+ if(i===82)return 'The eyes sit about halfway from crown to chin. Measure along the tilted center line. The nose is about halfway from eyes to chin. The lip seam is roughly one third of the way from nose to chin. Tilt changes the angle, not those distances.'
+ if(i===77)return 'Across a straight-on face, try five eye widths. Leave about one eye width between the visible eyes. Each bony socket is wider than its eye. For a wide-eyed character, enlarge the eyes together and check the remaining gap.'
+ if(i===76)return 'Divide hairline to chin into three similar lengths. Mark brow, then nose base. The crown sits above the hairline. Moving the hairline changes the forehead without moving the eyes.'
+ if(i===78||i===79)return 'Use the eye line and the nose base to bracket the ears. The jaw turns just in front of the ear. A wider jaw keeps its corners farther apart. A narrower chin does not require smaller sockets.'
+ if([20,21,22,223,224].includes(i)||ch===20)return 'Start with eyes halfway down the whole head. Divide hairline to chin into thirds at brow and nose base. Turning hides some of the far side. Looking down shortens the visible lower face.'
+ if(ch===21)return 'In a level profile, start the ear near brow height and finish near the nose base. Let the lobe vary. Look up or down and those two guides curve around the head.'
+ if(ch===22||ch===23||i===23)return 'Use one eye width for the gap between eyes in front view. Narrow the far eye as the head turns. For larger stylized eyes, keep both pupils on the same curved band.'
+ if(ch===24||ch===25||ch===26||ch===27||ch===28)return 'Try the nose wings under the inner eye corners and the mouth corners below the pupils. These are checks for a relaxed front view. Smiling widens the mouth. Design a wider nose without moving the eyes.'
+ if(ch>=29&&ch<=32)return 'Mark the hairline about one face third above the brows. The crown sits higher. Change the space above the skull for tight hair or loose volume.'
+ if([12,15,204,207,255].includes(i)||ch===18)return 'Use the head from crown to chin as one unit. Try 7½ heads for an adult or 8 for a longer design. The crotch falls near half the standing height. A child has a larger head compared with the body.'
+ if(i===18||i===218||ch===14)return 'Compare shoulder to elbow with elbow to wrist. They are close, with the upper arm usually longer. With the arm hanging, the elbow reaches the waist and the wrist sits near the crotch. An arm pointing at you looks shorter.'
+ if([24,25,27].includes(i)||ch>=33&&ch<=35)return 'From the wrist crease to the middle fingertip, try half palm and half fingers. The little finger is shorter. Curled fingers overlap, so compare the visible sections individually.'
+ if([19,219,220,261].includes(i)||ch===15||ch===16)return 'Compare hip joint to knee with knee to ankle. Start near 1 to 1, then allow a slightly longer thigh. The socket lies inside the outer hip bump. A bent leg pointing toward you will look shorter.'
+ if(ch===36||i===26)return 'Compare heel to longest toe with elbow to wrist. They are often close in length. A shoe adds depth under the heel and extra length beyond the toes.'
+ if([13,14,16,17,28,29].includes(i)||ch>=9&&ch<=13)return 'Start with shoulders about two head widths across, then adjust for build. Compare the hip width with that span. Turning brings the far shoulder closer to the center line.'
+ return ''
+}
+
+function studyUnderlay(s,base,extra=false){
  if(!s)return art(base,'#758194',2.8)
- return '<g class="priorLines">'+art(s.context.map(x=>x[1]),'#8290a6',2.2)+'</g><g class="givenLines">'+art(s.guides.map(x=>x[1]),'#758194',2.8)+'</g>'
+ return (extra&&s.light?.length?'<g class="completionLines">'+art(s.light.map(e=>e[1]),'currentColor',2.5)+'</g>':'')+'<g class="priorLines">'+art(s.context.map(x=>x[1]),'#8290a6',2.2)+'</g><g class="givenLines">'+art(s.guides.map(x=>x[1]),'#758194',2.8)+'</g>'
 }
 function lineKey(s,back=null,focus=[]){
  const layers=[...s.strokeNames.map((name,k)=>[name,s.paths[k]]),...s.guides,...s.context]
@@ -4025,8 +4380,8 @@ async function importProgress(file){
   const {format,data:incoming,preferences}=backup
   if(format!=='figure-studio-1'||!Number.isInteger(incoming.last)||!sets[incoming.last]||!incoming.lessons||Array.isArray(incoming.lessons)||typeof incoming.lessons!=='object')throw Error()
   for(const [key,s] of Object.entries(incoming.lessons)){
-   const list=sets[key]
-   const oldReview=course[key]?.cumulative&&!s.wholeFigures&&s.index>=0&&s.index<110
+   const list=s.mixed&&!course[key].cumulative?lessonPlan(+key,s):sets[key]
+   const oldReview=course[key]?.cumulative&&!s.regions&&s.index>=0&&s.index<110
    if(!Array.isArray(list)||!Number.isInteger(s.index)||(!list[s.index]&&!oldReview)||!Array.isArray(s.history)||!Array.isArray(s.queue)||!['graded','teach','draw','done'].includes(s.phase))throw Error()
    if(!s.history.every(a=>Number.isInteger(a.i)&&Number.isFinite(a.value)))throw Error()
    for(const drawing of [s.draft,s.project,...Object.values(s.parked||{})]){
@@ -4192,12 +4547,32 @@ function home(){
  order.map((j,pos)=>`<details data-chapter="${j}" ${chapterOf(n)===j?'open':''}><summary><svg viewBox="0 0 400 600">${art(thumbs[j]||[...course[j*4+3].base,...pathsOf(course[j*4+3])],'#3655b0',14)}</svg><div><div class="tag">Chapter ${pad(pos)}</div>${chapters[j]}</div><small>${chapterIds(j).filter(isDone).length} / ${chapterIds(j).length}</small>${icon('chevron-down')}</summary>`+
  chapterIds(j).map(i=>{
   const l=course[i],s=data.lessons[i]
-  const status=isDone(i)?'Complete':s&&(!l.cumulative||s.wholeFigures)?new Set(s.history.filter(a=>!a.oldReview).map(a=>a.i)).size+' / '+sets[i].length:l.cumulative?sets[i].length+' figures':i===n?'Up next':''
+  const status=isDone(i)?'Complete':s&&(!l.cumulative||s.regions)?new Set(s.history.filter(a=>!a.oldReview).map(a=>a.i)).size+' / '+(sets[i].length+(pools.get(i)?sets[i].filter(t=>t[2].delayed).length:0)):l.cumulative?sets[i].length+' studies':i===n?'Up next':''
   return `<button class="item ${i===n?'current':''}" data-id="${i}"><span>${l.views&&l.chapter==null?"★":numberOf(i)}</span>${l.views&&l.chapter==null?"Chapter project · ":""}${l.name}<small>${status}</small>${icon(isDone(i)?'circle-check':'chevron-right')}</button>`
  }).join('')+'</details>').join('')
  by('home').insertAdjacentHTML('afterbegin','<a href="./" style="display:inline-block;padding:12px 0 20px;color:inherit;text-decoration:none;font-weight:600">‹ &nbsp; Learn Everything</a>')
  deviceMenu()
  by('library').onclick=studyLibrary
+ const favorites=Object.keys(data.stars||{}).filter(k=>recallBank.has(k)&&data.stars[k])
+ if(favorites.length){
+  const stars=document.createElement('button')
+  stars.className='daily';stars.textContent='★ Starred recall · '+favorites.length
+  stars.onclick=()=>{
+   popup('Starred recall','<p>Each starred exercise has five times its usual chance of appearing. Tap to unstar.</p><div id="stars"></div>',[['Close']])
+   for(const key of favorites){
+    const b=document.createElement('button')
+    b.textContent='★ '+revisit(key)[0]
+    b.onclick=()=>{
+     delete data.stars[key]
+     localStorage.setItem('drawingCourse',JSON.stringify(data,db?progressOnly:null))
+     b.remove();stars.textContent='★ Starred recall · '+by('stars').childElementCount
+     if(!by('stars').childElementCount){modal.close();stars.remove()}
+    }
+    by('stars').append(b)
+   }
+  }
+  $('.hero').append(stars)
+ }
  const due=dueStudies()
  if(due.length){
   const button=document.createElement('button')
@@ -4282,17 +4657,124 @@ by('sections').onclick=()=>{
  icons()
  modal.querySelector('[aria-current]')?.scrollIntoView({block:'center'})
 }
+// A memory task can appear more than once in one lesson. Give identical
+// targets a single stable key so repeats do not bias the sample.
+const recallBank=new Map(),pools=new Map()
+const earlier=[]
+for(const i of sequence){
+ if(course[i].cumulative)continue
+ pools.set(i,earlier.length)
+ const seen=new Set()
+ sets[i].forEach((t,k)=>{
+  if(t[4]!=='memory'||t[2].label==='Compare both')return
+  const sig=t[3].join('|')
+  if(seen.has(sig))return
+  seen.add(sig)
+  const key=i+'-'+k
+  earlier.push(key);recallBank.set(key,{i,t})
+ })
+}
+function chooseRecall(i,previous,random=Math.random){
+ const pool=earlier.slice(0,pools.get(i))
+ const choices=pool.filter(key=>!previous.includes(key))
+ const keys=choices.length?choices:pool
+ const weight=k=>data.stars?.[k]?5:1
+ let n=random()*keys.reduce((sum,k)=>sum+weight(k),0)
+ return keys.find(k=>(n-=weight(k))<0)||keys.at(-1)
+}
+function revisit(key){
+ const {i,t}=recallBank.get(key)
+ const s=t[2],label=course[i].name===s.label?s.label:course[i].name+' · '+s.label
+ const prompt=(s.text&&s.text.length<170?s.text+' ':'')+t[1]
+ return [label,prompt,{...s,source:i,starKey:key,label,teach:false,delayed:false,heading:'Earlier lesson'},t[3],'memory']
+}
+function lessonPlan(i,record){
+ if(!pools.get(i))return sets[i]
+ const result=[],indices=[]
+ const previous=record.picks||{}
+ sets[i].forEach((t,k)=>{
+  indices[k]=result.length
+  result.push(t)
+  if(!t[2].delayed)return
+  const key=previous[result.length]
+  result.push(recallBank.has(key)&&earlier.indexOf(key)<pools.get(i)?revisit(key):
+   ['From an earlier lesson','Random recall',{heading:'Mixed recall',pending:true},[],'memory'])
+ })
+ if(!record.mixed){
+  // Old indices describe the core lesson before insertion of new slots.
+  const map=k=>indices[k+([76,77,78,79].includes(i)?2:0)]??0
+  record.index=map(record.index)
+  for(const a of record.history)a.i=map(a.i)
+  record.queue=record.queue.map(map)
+  if(record.parked)record.parked=Object.fromEntries(Object.entries(record.parked).map(([k,v])=>[map(+k),v]))
+  if(record.unlocked){
+   const old=indices.filter((_,k)=>![76,77,78,79].includes(i)||k>=2)
+   const nav=old.flatMap(k=>result[k][2].teach?[k,k]:[k])
+   const index=nav[record.unlocked]
+   record.unlocked=index==null?0:record.unlocked+index-old.indexOf(index)
+   if([76,77,78,79].includes(i)&&index!=null)record.unlocked+=1
+  }
+ }
+ record.mixed=true
+ record.picks=previous
+ return result
+}
+function resolveRecall(){
+ if(!tasks[state.index]?.[2].pending)return
+ const key=chooseRecall(id,Object.values(state.picks))
+ state.picks[state.index]=key
+ tasks[state.index]=revisit(key)
+}
+function paintStar(){
+ const b=by('starRecall'),key=task[2].starKey
+ b.hidden=!key
+ if(!key)return
+ const on=!!data.stars?.[key]
+ b.textContent=on?'★ Starred':'☆ Star'
+ b.setAttribute('aria-pressed',String(on))
+ b.title=on?'Return to normal frequency':'Show five times as often'
+ b.onclick=()=>{
+  data.stars??={}
+  if(data.stars[key])delete data.stars[key]
+  else data.stars[key]=true
+  paintStar();save()
+ }
+}
+function arrangeRegion(){
+ const start=state.index+Number(graded||lines.length>0||state.history.some(a=>a.i===state.index&&!a.oldReview))
+ const done=new Set(state.history.filter(a=>!a.oldReview).map(a=>a.i))
+ const html=areas.map((name,area)=>{
+  const ids=tasks.flatMap((t,k)=>t[2].area===area?[k]:[])
+  if(!ids.length)return ''
+  const next=ids.find(k=>k>=start&&!done.has(k))
+  return '<button data-region="'+area+'" '+(next==null?'disabled':'')+'>'+name+' · '+ids.filter(k=>done.has(k)).length+' / '+ids.length+'</button>'
+ }).join('')
+ popup('Choose the next region','<p>Move a region to the front of your remaining studies. Your current drawing and scores stay in place.</p><div class="sectionList">'+html+'</div>',[['Close']])
+ for(const button of modal.querySelectorAll('[data-region]'))button.onclick=()=>{
+  modal.close()
+  const area=+button.dataset.region
+  const rest=tasks.slice(start)
+  tasks=[...tasks.slice(0,start),...rest.filter(t=>t[2].area===area),...rest.filter(t=>t[2].area!==area)]
+  state.regionalOrder=tasks.map(t=>sets[id].indexOf(t))
+  if(start===state.index)render()
+  else{save();by('result').textContent=areas[area]+' follows this study.'}
+ }
+}
 function openLesson(i,restart=false){
  id=data.last=i;c=course[i];tasks=sets[i]
  const phase=tasks[0][2].teach?'teach':'draw'
- state=data.lessons[i]??={index:0,phase,history:[],queue:[]}
- if(c.cumulative&&!state.wholeFigures){
+ state=data.lessons[i]??={index:0,phase,history:[],queue:[],mixed:true}
+ if(restart)state.picks={}
+ tasks=lessonPlan(i,state)
+ if(restart)delete state.regionalOrder
+ if(c.cumulative&&Array.isArray(state.regionalOrder)&&new Set(state.regionalOrder).size===tasks.length&&state.regionalOrder.length===tasks.length&&state.regionalOrder.every(n=>Number.isInteger(n)&&tasks[n]))tasks=state.regionalOrder.map(n=>tasks[n])
+ if(c.cumulative&&!state.regions){
   // Old review indices identify isolated drills. Archive those drawings
   // under nonnumeric keys so they never appear on a new pose.
   const old=Object.fromEntries(Object.entries(state.parked||{}).map(([k,v])=>['old'+k,v]))
   if(state.draft)old['old'+state.index]=state.draft
   for(const entry of state.history)entry.oldReview=true
-  Object.assign(state,{wholeFigures:true,index:0,phase,unlocked:0,queue:[],parked:old,draft:null,review:false})
+  Object.assign(state,{regions:true,index:0,phase:state.complete?'done':phase,unlocked:0,queue:[],parked:old,draft:null,review:false})
  }
  if(restart){Object.assign(state,{index:0,phase,queue:[],draft:null,parked:{},review:false})}
  review=!!state.review
@@ -4306,12 +4788,12 @@ function overview(){
  state.phase='done';syncNav();save()
  by('work').hidden=true;by('teach').hidden=false
  by('progress').innerHTML='<small>'+c.name+'</small>Complete'+meter(1,1)
- const avg=state.history.filter(a=>!a.self)
+ const avg=state.history.filter(a=>!a.self&&!a.oldReview)
  const score=avg.length?Math.round(avg.reduce((sum,a)=>sum+a.value,0)/avg.length):0
  by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${c.views?.at(-1).viewpoint||c.viewpoint}</div>${picture(c.views?.at(-1).paths||pathsOf(c),c.views?.at(-1).base||c.base)}</div><div class="notes"><div class="tag">${lessonLabel(id)} complete</div><h2>${c.name}</h2><p>${score}% average on graded drills</p><h3>${course.every((_,i)=>isDone(i))?'Course complete':'Next up · '+course[nextId()].name}</h3><p>Review your lowest scores whenever you like.</p><div class="row"><button id="review">Review drills</button><button class="primary" id="nextLesson">Next lesson ${icon('arrow-right')}</button></div></div>`
  if(c.cumulative&&state.parked){
   const button=document.createElement('button')
-  button.textContent='Your figures'
+  button.textContent='Your studies'
   button.onclick=reviewGallery
   by('teach').querySelector('.notes h3').before(button)
  }
@@ -4332,7 +4814,7 @@ function sideMarks(s){
  const pair=viewText(s).startsWith('Their ')||id===61&&s.original===undefined
  const tag=(x,y,name)=>'<text class="sideMark" x="'+x+'" y="'+y+'">'+name+'</text>'
  let html=pair?tag(36,24,flip?'Left':'Right')+tag(364,24,flip?'Right':'Left'):''
- if(id===61){
+ if((s.source??id)===61){
   const main=s.original!==undefined,right=s.side==='Right hip'
   const mark=(name,x,y,tx,ty)=>'<g class="hipLandmark"><line x1="'+x+'" y1="'+y+'" x2="'+tx+'" y2="'+(ty-4)+'"/><circle cx="'+x+'" cy="'+y+'" r="4"/>'+tag(tx,ty,name)+'</g>'
   if(main){
@@ -4346,7 +4828,7 @@ function sideMarks(s){
 function picture(paths,base=c.base,animate=false){
  if(c.cumulative)return '<span class="figure"><svg viewBox="0 0 400 600"><g class="ink">'+art(paths,'#376be3',2.4)+'</g>'+sideMarks(task?.[2])+'</svg></span>'
  const image=(task?task[2].photo:[8,32,35].includes(id))?'<img src="pose.png" style="opacity:.76" alt="Dancer in a lunge">':''
- return `<span class="figure">${image}<svg viewBox="0 0 400 600"><g transform="${task?.[6]?'translate(400 0) scale(-1 1)':''}">${task?.[2].extra?'':toneExample()}${studyUnderlay(task?.[2],base)}${animate?art(paths,'#b6c5f5',4):''}<g class="ink">${art(paths.flatMap(path=>path.split(/(?=M)/)),'#2554f6',5)}</g></g>${badges(paths,task?.[6])}${sideMarks(task?.[2])}</svg></span>`
+ return `<span class="figure">${image}<svg viewBox="0 0 400 600"><g transform="${task?.[6]?'translate(400 0) scale(-1 1)':''}">${task?.[2].extra?'':toneExample()}${studyUnderlay(task?.[2],base,true)}${animate?art(paths,'#b6c5f5',4):''}<g class="ink">${art(paths.flatMap(path=>path.split(/(?=M)/)),'#2554f6',5)}</g></g>${badges(paths,task?.[6])}${sideMarks(task?.[2])}</svg></span>`
 }
 // Number the start of each continuous path. Search nearby space for the label
 // so paths sharing a corner can still be identified separately.
@@ -4500,7 +4982,7 @@ const studyLinks=`
 79 hinge:96,293|corner:118,369|chin:200,431
 80 eye line:1|plane underneath the jaw:2-3
 81 eye band:1|crown:200,97
-82 eye band:1|center line:2
+82 eye band:2|center line:1
 83 front edge:1|near ear:2
 84 outer rim:1|lobe:178,436
 85 inner edge:1|upper rim:189,117
@@ -4719,7 +5201,7 @@ const comparisonPoints=`
 79 hinge:117,243|chin:279,402/231,465
 80 underside:200,392/200,381
 81 eye band:200,270/200,317|crown:200,97
-82 mouth line:174,336/227,336|eye band:200,228
+82 mouth line:3|eye band:2
 83 ear:131,282/88,279|silhouette:91,213/80,244
 84 bottom join:122,365/137,369
 85 outer edge:189,117
@@ -5194,25 +5676,25 @@ function bodyGuide(s){
  else if(id===15)key='ribs'
  else if(id===19)key=s.original===1?'shin':'thigh'
  else if([10,16,40,41,42,43].includes(id))key='shoulder'
- else if([14,45,46,47,56,57,68,69].includes(id))key='waist'
+ else if([14,45,46,47,68,69].includes(id))key='waist'
  else if([17,28,39,44,48,49,50,51].includes(id))key='ribs'
- else if([58,59,61,70].includes(id))key='pelvis'
+ else if([54,55,61,70].includes(id))key='pelvis'
  else if([36,37,38].includes(id))key='neck'
- else if([18,54,55].includes(id))key=id===18&&!s.original?'elbow':'forearm'
- else if([52,53].includes(id))key='arm'
+ else if([18,58,59].includes(id))key=id===18&&!s.original?'elbow':'forearm'
+ else if([56,57].includes(id))key='arm'
  else if([60,62,63].includes(id))key='thigh'
  else if([30,64].includes(id))key='knee'
  else if([65,66,67].includes(id))key='shin'
  else if([24,25,27].includes(id)||/\b(palm|knuckles?|fingers?|thumb|wrist)\b/i.test(c.name))key='hand'
  else if(id===26||/\b(foot|toes?|ankle)\b/i.test(c.name))key='foot'
- else if([20,21,22,76,77,78,79].includes(id))key='skull'
+ else if([20,21,22,76,77,78,79,80,81,82,83].includes(id))key='skull'
  if(!key)return
  const [name,x,y,rx,ry,description]=bodyRegions[key]
  const figure=`<span class="bodyMap"><span style="left:${100*x/436}%;top:${100*y/842}%;width:${200*rx/436}%;height:${200*ry/842}%"></span></span>`
  const button=document.createElement('button')
  button.className='bodyGuide'
  button.setAttribute('aria-label','Locate on the body · '+name)
- button.innerHTML=figure+name
+ button.textContent=name
  button.onclick=()=>popup(name,`<div class="bodyDetail">${figure}<div><p>${description}</p><small>Front view · <a href="https://commons.wikimedia.org/wiki/File:Human_skeleton_front_en.svg" target="_blank" rel="noopener">Mariana Ruiz Villarreal</a> · Public domain</small></div></div>`,[['Close']])
  by('teach').querySelector('.notes p').before(button)
 }
@@ -5262,6 +5744,7 @@ function reasonFor(s){
  return s.why||(s.original?connections[id]:c.why)
 }
 function render(){
+ resolveRecall()
  task=tasks[state.index]
  syncNav()
  by('teach').scrollTop=0
@@ -5284,6 +5767,15 @@ function render(){
  strokeControls(by('teach'))
  connectText(s)
  bodyGuide(s)
+ const note=by('teach').querySelector('.notes p')
+ const rail=document.createElement('div')
+ rail.className='contextRail'
+ rail.append(fullReference(s))
+ const locator=by('teach').querySelector('.bodyGuide')
+ if(locator)rail.append(locator)
+ note.before(rail)
+ const ratio=proportions(id,s)
+ if(ratio){const p=document.createElement('p');p.className='ratioNote';p.innerHTML='<b>Size & placement</b> '+ratio;by('teach').querySelector('.notes .row').before(p)}
  if(introductions[id]&&(s.original===0||s.frame===0)){
   const lead=document.createElement('span')
   lead.className='definition'
@@ -5300,9 +5792,10 @@ function figureParts(reveal){
  const sections=s.groups.map(({name,why,start,count},j)=>
   '<details><summary>'+(j+1)+'. '+name+(scores?' · '+scores[j].value+'%':'')+'</summary><p>'+why+'</p>'+
   s.strokeNames.slice(start,start+count).map((n,k)=>'<button data-line="'+(k+start)+'">'+(k+start+1)+'. '+n+'</button>').join('')+'</details>').join('')
- const preview=reveal?'<div><svg viewBox="0 0 400 600">'+art(s.paths,'currentColor',2.3)+'</svg><button id="wholePose">Whole pose</button></div>':''
+ const preview=reveal?'<div><svg viewBox="0 0 400 600">'+art(s.paths,'currentColor',2.3)+'</svg><button id="wholePose">Full study</button></div>':''
  popup(s.label+' · '+viewText(s),'<div class="poseParts">'+preview+'<div class="poseSteps">'+sections+'</div></div>',[[reveal?'Back to drawing':'Close']])
  const list=modal.querySelector('.poseSteps')
+ if(reveal){const locate=document.createElement('button');locate.textContent='Full figure';locate.onclick=()=>{modal.close();fullReference(s).click()};modal.querySelector('.poseParts>div').append(locate)}
  if(!reveal){
   list.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.toggle('marked')})
   return
@@ -5313,7 +5806,7 @@ function figureParts(reveal){
   paths.forEach((p,i)=>{
    p.style.stroke=k===i?'#ec7835':group&&nodes.includes(p)?'var(--blue)':'currentColor'
    p.style.opacity=nodes.includes(p)?1:.22
-   p.style.strokeWidth=k===i?3.5:group?1.7:i<s.groups[1].start+s.groups[1].count&&s.groups.length>3?1:2.5
+   p.style.strokeWidth=k===i?3.5:group?1.7:s.groups.length>3&&i<s.groups[1].start+s.groups[1].count?1:2.5
   })
   list.querySelectorAll('button').forEach(b=>b.classList.toggle('marked',+b.dataset.line===k))
   svg.setAttribute('viewBox','0 0 400 600')
@@ -5337,7 +5830,8 @@ function figureParts(reveal){
 }
 function reference(){
  const ref=by('ref')
- by('memoryHint').hidden=!c.cumulative||graded
+ paintStar()
+ by('memoryHint').hidden=(!c.cumulative&&!task[2].starKey)||graded
  ref.hidden=task[4]==='memory'&&!graded
  ref.innerHTML=ref.hidden?'':picture(task[3],task[2].base)+icon('expand')
  const count=ref.querySelectorAll('.ink path').length
@@ -5359,12 +5853,16 @@ function load(){
  by('mode').textContent=s.heading+' · '+viewText(s)
  by('title').textContent=s.label
  by('instruction').textContent=task[1]
+ document.querySelector('#brief .fullReference')?.remove()
+ if(!s.groups)by('mode').before(fullReference(s))
+ by('regionPicker').hidden=!s.groups||!!daily||review||state.index>=tasks.length-1||state.index<state.unlocked
+ by('regionPicker').onclick=arrangeRegion
  by('recallList').hidden=task[4]!=='memory'
  by('recallList').textContent=s.groups?'Parts':'Stroke list'
  by('recallList').onclick=()=>s.groups?figureParts(false):recallList(s)
  reference()
  by('guide').style.transform=''
- by('scaffold').innerHTML=studyUnderlay(s)+(task[4]==='memory'?'':sideMarks(s))
+ by('scaffold').innerHTML=studyUnderlay(s,null,true)+(task[4]==='memory'?'':sideMarks(s))
  by('underlay').hidden=!s.photo
  by('guide').innerHTML=task[4]==='trace'?graphic('trace')+badges(task[3]):''
  by('result').textContent='';by('retry').hidden=true
@@ -5393,12 +5891,13 @@ function atEnd(){
 function record(value,tip,parts){
  graded=true;state.draft=null
  const attempt={i:state.index,value,date:Date.now()}
+ if(task[2].starKey)attempt.recall=task[2].starKey
  if(parts){
   attempt.parts=parts
   if(!daily)(state.parked??={})[state.index]={lines:lines.map(({samples,...l})=>l)}
  }
  state.history.push(attempt)
- if(daily)data.lessons[id].history.push({...attempt,daily:true})
+ if(daily)data.lessons[id].history.push({...attempt,i:dailyIndex,daily:true})
  if(!daily&&atEnd())state.complete=true
  state.phase=atEnd()?'done':'graded'
  syncNav()
@@ -5427,13 +5926,13 @@ function progress(){
  popup(c.name,(state.complete?'<p>Lesson complete · All further practice is optional.</p>':'<p>Latest scores</p>')+tasks.map(([name,,info],i)=>{
   const a=state.history.findLast(x=>x.i===i&&!x.oldReview)
   return '<section><b>'+(a?a.value+'%':state.complete?'Optional':'—')+'</b>'+info.heading+' · '+name+'</section>'
- }).join(''),[['Restart lesson',()=>openLesson(id,true)],...(c.cumulative&&state.parked?[['Your figures',reviewGallery]]:[]),...(state.project?[['View saved project',()=>showArtwork(state.project.lines)]]:[]),['Close']])
+ }).join(''),[['Restart lesson',()=>openLesson(id,true)],...(c.cumulative&&state.parked?[['Your studies',reviewGallery]]:[]),...(state.project?[['View saved project',()=>showArtwork(state.project.lines)]]:[]),['Close']])
 }
 function reviewGallery(){
  const drawings={...state.parked}
  if(state.draft?.lines?.length)drawings[state.index]=state.draft
  const saved=Object.entries(drawings).filter(([,d])=>d?.lines?.length)
- popup('Your figures',saved.length?'':'<p>No drawings saved yet.</p>',[['Close']])
+ popup('Your studies',saved.length?'':'<p>No drawings saved yet.</p>',[['Close']])
  saved.forEach(([key,d])=>{
   const button=document.createElement('button')
   button.textContent=tasks[key]?tasks[key][0]+' · '+tasks[key][2].viewpoint:'Earlier drill '+(Number(key.slice(3))+1)

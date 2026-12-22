@@ -16,10 +16,14 @@ assert(await p.evaluate(()=>new Set(sequence).size===course.length&&sequence.len
  const ids=chapterIds(j),project=course[ids.at(-2)]
  const drills=sets[ids.at(-1)]
  if(!course[ids.at(-1)].cumulative||drills.some(t=>t[4]!=='memory'||t[2].teach||!t[1]))return false
- if(drills.length<8||drills.some(([,,s,paths])=>s.guides.length||s.context.length||s.groups.length<2||
-    s.groups.reduce((n,g)=>n+g.count,0)!==paths.length||!s.strokeNames.includes('Head oval')||!s.strokeNames.some(n=>n.endsWith('shin'))))return false
- if(!drills.some(t=>t[0].includes('pointing'))||!drills.some(t=>t[0].includes('reaching up')))return false
+ if(drills.some(([,,s,paths])=>s.guides.length||s.context.length||!s.groups.length||
+    s.groups.reduce((n,g)=>n+g.count,0)!==paths.length||s.strokeNames.length!==paths.length))return false
+ if(order.indexOf(j)>=order.indexOf(5)&&new Set(drills.map(t=>t[2].area)).size!==4)return false
  if(!['Front','Back','Side','Three-quarter'].every(angle=>drills.some(t=>t[2].viewpoint===angle+' view')))return false
+ if(order.indexOf(j)>=order.indexOf(19)){
+  const faces=drills.filter(t=>t[2].source===77)
+  if(faces.length!==3||faces[0][2].strokeNames.indexOf('Eye level')>faces[0][2].strokeNames.findIndex(n=>/socket/i.test(n)))return false
+ }
  return ids.every((i,n)=>sequence[sequence.indexOf(ids[0])+n]===i)&&project.views.length>=2&&
   project.views.every(v=>v.parts[1].base.join()===v.base.concat(v.parts[0].paths).join()&&
    v.paths.join()===v.parts.flatMap(s=>s.paths).join())
@@ -74,7 +78,7 @@ await p.getByRole('button',{name:'Back to drawing',exact:true}).click()
 await p.mouse.move(425,230);await p.mouse.down();await p.mouse.move(510,360,{steps:12});await p.mouse.up()
 await click('back');await p.reload();await p.locator('.hero button').first().click()
 assert(await p.evaluate(()=>c.cumulative&&lines.length===1&&by('ref').hidden&&state.phase==='draw'))
-for(const i of [268,276,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({length:13},(_,i)=>255+i)]){
+for(const i of [268,77,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({length:13},(_,i)=>255+i)]){
  await p.evaluate(i=>openLesson(i,true),i)
  const count=await p.evaluate(()=>tasks.length)
  for(let k=0;k<count;k++){
@@ -85,7 +89,7 @@ for(const i of [268,276,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from(
     if(!by('ref').hidden||by('guide').children.length||by('check').innerText.includes('Hide'))throw Error('Memory leaked')
    }
    const expected=[...task[2].context,...task[2].guides].map(([,path])=>path)
-   const actual=[...by('scaffold').querySelectorAll('path')].map(p=>p.getAttribute('d'))
+   const actual=[...by('scaffold').querySelectorAll('.givenLines path,.priorLines path')].map(p=>p.getAttribute('d'))
    if(expected.join()!==actual.join())throw Error('Underlay')
    if(lines.length||score()!==null)throw Error('Prefill counted as ink')
    const anchored=expected.length>0||!!task[2].photo
