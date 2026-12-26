@@ -469,18 +469,19 @@ function make(lesson){
 }
 // Interleave earlier skills after some unrelated practice. These start
 // in recall mode with separate drafts, without replaying a demonstration.
+function recallTask(l,build,title,id=l.id){
+ const {i,target,kind,param}=make(l)
+ return {...l,id,sourceId:l.id,checkpoint:true,build,pattern:0,title,i,target,kind,param}
+}
 function checkpoint(j,number,indices){
  const id=j+'-c'+number
- const tasks=indices.map((k,build)=>{
-  const l=chapters[j].lessons[k],{i,target,kind,param}=make(l)
-  return {...l,id:id+'-'+k,checkpoint:true,build,pattern:0,title:'Recall '+number,i,target,kind,param}
- })
+ const tasks=indices.map((k,build)=>recallTask(chapters[j].lessons[k],build,'Recall '+number,id+'-'+k))
  return {j,id,name:'Recall '+number+' · '+tasks.map(t=>t.name).join(' / '),review:true,tasks}
 }
 const sequence=chapters.flatMap(({lessons},j)=>[
  ...lessons.slice(0,3),checkpoint(j,1,[0,1]),
  ...lessons.slice(3,5),checkpoint(j,2,[2,0,3]),
- lessons[5],{name:'Memory review · '+(j+1),id:j+'-r',j,review:true}
+ lessons[5]
 ])
 // A review is a single multitrack song. Each task owns one channel in
 // one section, one mixer control, the tempo or the shared bar order.
@@ -690,5 +691,5 @@ function syncBuild(p,j,task,through){
   if(!built.some(l=>l.kind==='notes'&&l.pattern===k&&l.i===i))p.patterns[k][i]=p.patterns[0][i].map(n=>({...n}))
  }
 }
-return {chapters,sequence,make,review,startBuild,syncBuild}
+return {chapters,sequence,make,review,startBuild,syncBuild,recallTask}
 })()

@@ -2,23 +2,13 @@
 
 [Open Learn Everything](https://bryanling1.github.io/figure-drawing/)
 
-Choose **Figure drawing**, **Digital painting** or **Music production**. All three share the same offline installation. Each studio saves progress separately on the device.
-
-## Digital painting
-
-Start with the foundation lessons or search for a specific feature. Each lesson focuses on one paint pass. The illustration underneath comes from the course, so practicing shadows never depends on your last attempt at the flats. Review the demonstration, copy the pass and try again from memory. Use the [studio guide](paint-guide.html) to isolate a pass, compare its effect at different strengths and check the values in grayscale.
-
-The exercises teach a workflow you can carry into Clip Studio Paint. The brushes and blend modes are browser approximations. A match score measures how closely your paint fits the exercise, not the quality of your style.
-
-### Adding a painting study
-
-Keep chapter and lesson identifiers stable so existing progress continues to work. Each exercise has a fixed palette, a tool and a blend mode. The artwork renderer supplies four equally sized transparent canvases. The base holds completed earlier passes, the mask defines the paintable silhouette, the target contains the current pass alone and the lines stay on top. A correction drill may also supply a starting paint layer. Never bake answers into the base. The live canvas, demonstration and guide must composite these surfaces in the same order.
+Choose **Figure drawing** or **Music production**. Both studios share the offline installation and save progress separately.
 
 List all new runtime assets in `assets.mjs` for both the development server and the offline release. Run `npm run build` after changing any runtime file.
 
 ## Music production
 
-Music has 51 chapters with six lessons and a cumulative review in each. Play the demonstration, rebuild it and recall it. The first recall check determines the saved grade. Complete each correction before continuing. The independent songwriting briefs are open-ended.
+Music has 51 chapters with six lessons and two recall checkpoints in each. Play the demonstration, rebuild it and recall it. The first recall check determines the saved grade. Complete each correction before continuing. The independent songwriting briefs are open-ended.
 
 In Free studio choose a track and note length before tapping the grid. One pattern is one bar of 4/4. Middle C is labeled C5. Use Playlist to chain up to 64 bars from 26 patterns. Choose Pattern or Song before exporting. WAV includes effects and a four-second tail. MIDI preserves notes and tempo, with approximate instrument assignments. Recreate the mixer settings in FL Studio. The sampler plays a generated phrase and the Voice channel is a vowel synth. Use FL Studio for real recording, audio editing and final mastering.
 
@@ -60,7 +50,7 @@ The numbers mark stroke starts. Tap any number below a demo or enlarged study to
 
 On iPad the canvas defaults to Pencil only. Change this in brush settings to allow finger drawing. The app saves the switch on that device. Entering immersive mode on iPad uses the available viewport and moves the exit button over the canvas. For a window without Safari toolbars use Share → Add to Home Screen → Open as Web App. The operating system retains control of system gestures.
 
-The drawing course has 268 lessons plus 51 cumulative chapter reviews. Plan roughly 5–10 minutes per lesson, with no time limits. Each example pairs a demonstration with graded drawing. New subjects return after intervening exercises. The two contrasting applications also appear together at a smaller scale, one above the other. The running lesson follows all eight poses of a stride and compares jogging with sprinting.
+The drawing course has 229 lessons, including 12 advanced illustration studies. Plan roughly 5–10 minutes per lesson, with no time limits. Each example pairs a demonstration with graded drawing. New subjects return after intervening exercises. The two contrasting applications also appear together at a smaller scale, one above the other. The running lesson follows all eight poses of a stride and compares jogging with sprinting.
 
 Only draw the blue strokes. Gray construction and faint reference art sit beneath the ink and survive erasing, clearing and undo. Memory and recall open with the answer hidden. Grading compares geometry, not artistic quality. Trace exercises use the guide position. Only blank exercises align the drawing and rescale it uniformly before comparison.
 

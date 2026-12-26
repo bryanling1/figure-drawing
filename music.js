@@ -1,9 +1,11 @@
 (()=>{
 'use strict'
-const $=id=>document.getElementById(id),S=Sound,{chapters,sequence,review,make}=MusicCourse
+const $=id=>document.getElementById(id),S=Sound,{chapters,sequence,review,make,recallTask}=MusicCourse
 const plan=l=>l.tasks||review(l.j)
 const copy=object=>JSON.parse(JSON.stringify(object)),letter=i=>String.fromCharCode(65+i)
 const db=JSON.parse(localStorage.productionV1||'null')||{done:{},runs:{},stats:{},saved:null,last:null}
+const originals=new Map(chapters.flatMap(ch=>ch.lessons).map(l=>[l.id,l]))
+db.stars??={}
 // Old drill snapshots have no common clock, pattern or instrument map.
 // Keep them in the device backup instead of merging incompatible parts.
 for(const [id,r] of Object.entries(db.runs))if(id.endsWith('-r')&&!r.builds){
@@ -35,21 +37,48 @@ function dialog(title,content){
  d.innerHTML='<h2>'+title+'</h2>'+content+btn('close','Close','primary')
  if(!d.open)d.showModal()
 }
+function starredLessons(){
+ return [...originals.values()].filter(l=>db.stars[l.id])
+}
+function starredPractice(){
+ const lessons=starredLessons()
+ const list=lessons.map(l=>'<div class="star-row">'+btn('practice:'+l.id,l.name+'<small>Chapter '+(l.j+1)+'</small>','item')+btn('unstar:'+l.id,'Unstar','','aria-label="Unstar '+l.name+'"')+'</div>').join('')
+ dialog('Starred recall',list||'<p>Star an exercise during recall to practice it again here.</p>')
+}
+function savedSongTitle(id){
+ const match=/^(\d+)-r$/.exec(id)
+ return match&&chapters[Number(match[1])]?.title
+}
+function savedSongs(){
+ const rows=Object.keys(db.mixes||{}).flatMap(id=>{
+  const title=savedSongTitle(id)
+  return title?[btn('listen:'+id,'▶ '+title,'item')]:[]
+ })
+ dialog('Saved songs',rows.join(''))
+}
+function bonusRecall(lesson){
+ const fixed=new Set(lesson.tasks.map(t=>t.sourceId))
+ const candidates=[...originals.values()].filter(l=>l.j<lesson.j&&(db.done[l.id]||db.stars[l.id])&&!fixed.has(l.id))
+ const weight=l=>db.stars[l.id]?5:1
+ let pick=Math.random()*candidates.reduce((sum,l)=>sum+weight(l),0)
+ return candidates.find(l=>(pick-=weight(l))<0)?.id??null
+}
 function home(){
  item=null;free=false
  $('editor').hidden=true;$('course').hidden=false
- const count=Object.keys(db.done).length
+ const count=sequence.filter(l=>db.done[l.id]).length
  const next=sequence.find(l=>l.id===db.last&&!db.done[l.id])||sequence.find(l=>!db.done[l.id])||sequence[0]
- $('course').innerHTML=`<div class="top"><a href="./">‹ &nbsp; Learn Everything</a><div class="wrap">${btn('sources','Study guide')}${btn('free','Free studio ↗','primary')}</div></div>
- <h1>Music production</h1><p>FL Studio practice · 51 chapters · 306 lessons · 102 recall breaks · 51 memory reviews</p>
+ $('course').innerHTML=`<div class="top"><a href="./">‹ &nbsp; Learn Everything</a><div class="wrap">${btn('starred','☆ Starred recall'+(starredLessons().length?' · '+starredLessons().length:''))}${btn('sources','Study guide')}${btn('free','Free studio ↗','primary')}</div></div>
+ <h1>Music production</h1><p>FL Studio practice · 51 chapters · 306 lessons · 102 recall breaks</p>
  <progress value="${count}" max="${sequence.length}"></progress><div class="stat"><small>${count} of ${sequence.length} complete</small><small>${Math.round(count*100/sequence.length)}%</small></div>
- <div class="hero"><div><div class="eyebrow">Chapter ${next.j+1} &nbsp; / &nbsp; ${chapters[next.j].title}</div><h2>${next.name}</h2><p>${next.tasks?'Recreate earlier lessons from memory. Listen only if you need a reminder.':next.review?'Recall all six skills. Build the parts by ear, then play them together.':'Listen, rebuild, then recreate from memory.'}</p></div>${btn('lesson:'+next.id,db.runs[next.id]?'Resume →':'Start lesson →','primary')}</div>
+ <div class="hero"><div><div class="eyebrow">Chapter ${next.j+1} &nbsp; / &nbsp; ${chapters[next.j].title}</div><h2>${next.name}</h2><p>${next.tasks?'Recreate earlier lessons from memory. Listen only if you need a reminder.':'Listen, rebuild, then recreate from memory.'}</p></div>${btn('lesson:'+next.id,db.runs[next.id]?'Resume →':'Start lesson →','primary')}</div>
  <div class="split"><h2>Course outline</h2><input id="search" type="search" placeholder="Find a topic" aria-label="Find a topic"></div>
+ ${Object.keys(db.mixes||{}).length?btn('savedSongs','Saved songs'):''}
  ${chapters.map((ch,j)=>{
  const lessons=sequence.filter(l=>l.j===j),score=lessons.filter(l=>db.done[l.id]).length
  return (starts.includes(j)?'<h3>'+group(j)+'</h3>':'')+'<details '+(next.j===j?'open':'')+'><summary><small>'+score+' / '+lessons.length+'</small>'+String(j+1).padStart(2,'0')+' &nbsp; '+ch.title+'</summary>'+lessons.map(l=>{
  const r=db.runs[l.id],done=db.done[l.id]
- const status=done?'✓ '+done.score+'%':r?(l.review?(r.index+1)+' / '+plan(l).length:['Listen','Build','Recall'][r.stage]):l.review?plan(l).length+' parts':''
+ const status=done?'✓ '+done.score+'%':r?(l.review?(r.index+1)+' / '+(plan(l).length+Number(Boolean(r.bonusId))):['Listen','Build','Recall'][r.stage]):l.review?plan(l).length+' parts':''
  return btn('lesson:'+l.id,(l.review?'↻ &nbsp; ':l.k+1+' &nbsp; ')+l.name+'<small>'+status+'</small>','item'+(l.review?' end':''))+(db.mixes?.[l.id]?btn('listen:'+l.id,'▶ Listen to your song','savedMix'):'')
  }).join('')+'</details>'
  }).join('')}`
@@ -67,7 +96,11 @@ function home(){
 function enter(id,restart=false){
  halt()
  if(!$('course').hidden)storedScroll=scrollY
- free=id==='free';item=sequence.find(l=>l.id===id)
+ const original=id.startsWith('star-')?originals.get(id.slice(5)):null
+ const courseItem=sequence.find(l=>l.id===id)
+ if(id!=='free'&&!original&&!courseItem)return
+ free=id==='free'
+ item=original?{id,j:original.j,review:true,practice:true,tasks:[recallTask(original,0,'Starred recall')]}:courseItem
  $('course').hidden=true;$('editor').hidden=false;window.scrollTo(0,0)
  if(free){
   const saved=db.saved
@@ -75,8 +108,14 @@ function enter(id,restart=false){
   pattern=saved?.pattern||0;channel=saved?.channel??4
   song=saved?.song??false;lesson=exercise=run=null
  }else{
-  db.last=id
-  run=(!restart&&db.runs[id])||{stage:item.review?2:0,index:0,scores:[],used:false,builds:item.review?{}:null}
+  if(!item.practice)db.last=id
+  const previous=restart?null:db.runs[id]
+  run=previous||{stage:item.review?2:0,index:0,scores:[],used:false,builds:item.review?{}:null}
+  if(item.tasks&&!item.practice){
+   if(!previous)run.bonusId=bonusRecall(item)
+   const bonus=originals.get(run.bonusId)
+   if(bonus)item={...item,tasks:[...item.tasks,recallTask(bonus,item.tasks.length,'Earlier chapter recall')]}
+  }
   run.stops??={}
   run.reached??=position()
  }
@@ -183,6 +222,7 @@ function coach(){
  $('coach').hidden=free
  if(free)return
  const ch=chapters[lesson.j],demo=isDemo(),recall=run.stage===2
+ const starred=Boolean(db.stars[lesson.sourceId??lesson.id])
  const pos=position(),labels=stops(),limit=available()
  const help=exercise.kind==='notes'?(tab==='Rack'?'Tap a step to toggle it. For length or velocity, switch to Piano roll.':'Drag the middle to move a note. Each step sounds as it snaps. Drag an edge to resize. Tap to reuse its length.'):exercise.kind==='song'?'Tap + beside each pattern to append a bar.':'Press Play to hear your version. Change one control, then replay.'
  $('coach').innerHTML=`<div class="steps">
@@ -192,8 +232,9 @@ function coach(){
  </div><progress max="${labels.length}" value="${pos+1}"></progress>
  <small>${lesson.j+1} · ${ch.title}</small><h2>${lesson.name}</h2>
  ${item.tasks?'<p>Recall lesson '+(lesson.j+1)+'.'+(lesson.k+1)+' from memory.</p>'+btn('hearPart','Hear target'):item.review?'<small>'+('Build '+(lesson.build+1)+' / '+(plan(item).at(-1).build+1)+' · '+(song?'Song order':'Pattern '+letter(pattern)+(lesson.final?' · '+['Verse','Lift','Chorus','Bridge'][pattern]:'')))+'</small><p>'+lesson.why+'</p><div class="actions">'+btn('hearPart','Hear target')+btn('hearMix','Play song')+'</div>':''}
- ${result?'<div class="target"><strong>'+result.score+'%</strong> · '+result.message+'</div>':''}
+ ${result?'<div class="target" role="status"><strong>'+result.score+'%</strong> · '+result.message+'</div>':''}
  ${demo?btn('stage','Try it →','primary'):result?.pass?btn('stage',recall?(item.review&&run.index<labels.length-1?'Next part →':'Finish →'):'From memory →','primary'):btn('check','Check work','primary')}
+ ${recall?btn('starRecall',starred?'★ Starred':'☆ Star recall','recall-star','aria-label="Star this recall exercise" aria-pressed="'+starred+'"'):''}
  <div class="actions">${demo?(['fx','tempo'].includes(exercise.kind)?btn('before','Hear original'):''):btn('hint',hint?'Hide hint':recall?'Hint':'Hear target',active(hint))+btn('retry','Reset')}</div>
  ${demo||hint||!recall?'<div class="target">'+instructions()+'</div>':'<div class="target">Recreate from memory<br><strong>'+summary(exercise)+'</strong><br>'+recallCue()+'</div>'}
  <p>${demo?({notes:'Tap Play. Follow the amber line and count the steps where each sound starts.',fx:'Tap Play to hear the highlighted setting. Compare with the original sound.',song:'Tap Play to follow the bars. Listen to each pattern separately with its own play button.',tempo:'Play the target and compare the original speed. Tap a steady beat along with each.'})[exercise.kind]:hint?'The target is showing. Hide it to keep working.':help}</p>
@@ -448,7 +489,7 @@ function tick(bar,x){
  })
 }
 function stopped(){
- document.querySelectorAll('[data-c^="listen:"]').forEach(b=>b.textContent='▶ Hear finished song')
+ document.querySelectorAll('[data-c^="listen:"]').forEach(b=>b.textContent='▶ '+(savedSongTitle(b.dataset.c.slice(7))||'Hear finished song'))
  playing=false;$('play').textContent='▶ Play';$('play').className=''
  if($('cursor'))$('cursor').hidden=true
  document.querySelectorAll('.now').forEach(e=>e.classList.remove('now'))
@@ -508,15 +549,18 @@ function next(){
  if(position()<stops().length-1)return navigate(position()+1)
  run.scores[run.index]={score:run.first,help:run.used}
  const score=Math.round(run.scores.reduce((a,b)=>a+b.score,0)/run.scores.length)
- db.done[item.id]={score,help:run.scores.filter(x=>x.help).length}
+ const help=run.scores.filter(x=>x.help).length
+ if(!item.practice)db.done[item.id]={score,help}
  if(item.review&&!item.tasks)(db.mixes??={})[item.id]=copy(project)
  delete db.runs[item.id]
- const after=sequence[sequence.indexOf(item)+1]
- db.last=after?.id||null;persist()
+ const after=item.practice?null:sequence[sequence.findIndex(l=>l.id===item.id)+1]
+ if(!item.practice)db.last=after?.id||null
+ persist()
  const chapter=chapters[item.j]
  const weak=item.review?plan(item).filter((l,k)=>run.scores[k].help||run.scores[k].score<100):[]
- const body='<p>'+score+'% on first recall checks · '+db.done[item.id].help+' assisted. All targets matched.</p>'+(weak.length?'<p>Revisit '+weak.map(l=>l.name).join(', ')+'.</p>':'')+'<h3>Make it yours</h3><p>'+chapter.brief+'</p><div class="wrap">'+(after?btn('lesson:'+after.id,'Next →','primary'):'')+btn('free','Free studio')+btn('lesson:'+item.id,'Redo')+'</div>'
- const title=item.review?'Review complete':'Lesson complete'
+ const redo=item.practice?'practice:'+lesson.id:'lesson:'+item.id
+ const body='<p>'+score+'% on first recall checks · '+help+' assisted. All targets matched.</p>'+(weak.length?'<p>Revisit '+weak.map(l=>l.name).join(', ')+'.</p>':'')+'<h3>Make it yours</h3><p>'+chapter.brief+'</p><div class="wrap">'+(after?btn('lesson:'+after.id,'Next →','primary'):'')+btn('free','Free studio')+btn(redo,'Redo')+'</div>'
+ const title=item.tasks?'Recall complete':'Lesson complete'
  const listen=item.review&&!item.tasks?btn('listen:'+item.id,'▶ Hear finished song'):''
  home();dialog(title,listen+body)
 }
@@ -535,7 +579,7 @@ function sources(){
  ['Ryan Tedder · Writing and production','https://studio.com/classes/ryan-tedder/art-of-hitmaking'],
  ['Appu Krishnan · K-pop song structure','https://edu.garnishmusicproduction.com/courses/k-pop-hit-songwriting-class/'],
  ['Chris Lord-Alge · Rock mixing workshop','https://mixwiththemasters.com/videos/chris-lord-alge-green-day-various']]
- dialog('Study guide','<p>Recall breaks after lessons three and five bring earlier skills back without a demo. Hear target and Hint count as help. Listen once with your eyes closed. Follow the playhead on the second pass. Rebuild the example, then recall it. Your first recall check is saved. Correct any misses to move on.</p><p>Reviews test all six chapter skills. Start with the chapter builds, then combine earlier skills in the final arrangement. Use Hear target to work by ear. Play song includes all parts in this build. Reset clears only your current task.</p><p>Middle C is C5. Each bar has 16 steps. In Free studio choose up to eight bars per pattern. Swipe sideways or use the bar arrows to travel. The mixer is a simplified trainer. All instruments and examples are synthesized.</p><h3>Further study · online</h3>'+links.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>').join(''))
+ dialog('Study guide','<p>Rebuild each example, then recall it from memory. Your first recall check is saved. Correct any misses to move on. Hear target and Hint count as help.</p><p>Recall breaks after lessons three and five bring earlier skills back without a demonstration. Star an exercise before or after checking it. Starred exercises from earlier chapters are more likely to appear. Open Starred recall from the course page to practice one directly.</p><p>Middle C is C5. Each bar has 16 steps. In Free studio choose up to eight bars per pattern. Swipe sideways or use the bar arrows to travel. The mixer is a simplified trainer. All instruments and examples are synthesized.</p><h3>Further study · online</h3>'+links.map(([name,url])=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>').join(''))
 }
 function midi(p){
  const int=(n,count)=>Array.from({length:count},(_,k)=>n>>>((count-k-1)*8)&255)
@@ -576,9 +620,22 @@ function arrange(fn){
 function onAction(cmd){
  const [action,arg,arg2]=cmd.split(':'),i=+arg
  if(action==='close'){halt();return $('popup').close()}
- if(action==='lesson'||action==='free'){
+ if(action==='lesson'||action==='free'||action==='practice'){
   if($('popup').open)$('popup').close()
-  enter(action==='free'?'free':arg);return
+  enter(action==='free'?'free':action==='practice'?'star-'+arg:arg);return
+ }
+ if(action==='starred')return starredPractice()
+ if(action==='savedSongs')return savedSongs()
+ if(action==='unstar'&&originals.has(arg)){delete db.stars[arg];persist();home();return starredPractice()}
+ if(action==='starRecall'&&item&&run.stage===2){
+  const key=lesson.sourceId??lesson.id,starred=!db.stars[key]
+  if(starred)db.stars[key]=true
+  else delete db.stars[key]
+  persist()
+  const button=$('coach').querySelector('[data-c="starRecall"]')
+  button?.setAttribute('aria-pressed',String(starred))
+  if(button)button.textContent=starred?'★ Starred':'☆ Star recall'
+  return
  }
  if(action==='sources')return sources()
  if(action==='listen'){

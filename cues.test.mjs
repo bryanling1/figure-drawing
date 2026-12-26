@@ -150,12 +150,11 @@ try{
  const sides=await p.evaluate(()=>{
   const samples=i=>sets[i].filter(t=>t[2].teach&&t[0]!=='Compare both').map(t=>t[2])
   const hips=samples(61)
-  return [hips.map(s=>s.side),hips[0].context.find(([name])=>name.startsWith('Hip socket'))[1],samples(216).find(s=>s.view==='One arm raised').strokeNames,sets[268].filter(t=>t[2].area===3&&t[2].source==null).slice(0,2).map(t=>t[2].strokeNames.find(n=>n.endsWith('upper arm')))]
+  return [hips.map(s=>s.side),hips[0].context.find(([name])=>name.startsWith('Hip socket'))[1],samples(216).find(s=>s.view==='One arm raised').strokeNames]
  })
  assert.deepEqual(sides[0],['Left hip','Right hip','Left hip'])
  assert.match(sides[1],/^M190 /)
  assert(sides[2].includes('Raised left arm'))
- assert.deepEqual(sides[3],['Right upper arm','Left upper arm'])
  const chest=await p.evaluate(()=>sets[216].filter(t=>t[2].teach).map(t=>t[2].context.filter(([name])=>name.includes('chest muscle')).map(([,d])=>d)))
  assert(chest.every(pair=>pair.length===2&&pair.every(d=>/^M.*L.*Q.*L.*Q/.test(d))))
  assert.equal(chest[0][0],chest[3][0])
@@ -243,9 +242,23 @@ try{
  assert(await p.evaluate(key=>task[2].starKey===key&&data.stars[key]&&sequence.indexOf(task[2].source)<sequence.indexOf(id),key))
  await p.locator('#starRecall').tap()
  assert(await p.evaluate(key=>!data.stars[key],key))
- await p.evaluate(()=>openLesson(287,true))
- await p.locator('#memoryHint').tap()
- await p.getByRole('button',{name:'Full figure',exact:true}).tap()
- assert(await p.locator('dialog .bigReference svg path').count())
+ const originalKey=await p.evaluate(()=>{
+  openLesson(319,true)
+  state.index=tasks.findIndex(t=>t[4]==='memory'&&!t[2].delayed)
+  state.phase='draw'
+  render()
+  return task[2].starKey
+ })
+ assert(await p.locator('#starRecall').isVisible())
+ await p.mouse.move(425,240)
+ await p.mouse.down()
+ await p.mouse.move(499,391,{steps:10})
+ await p.mouse.up()
+ await p.locator('#check').tap()
+ assert(await p.locator('#starAfterCheck').isVisible())
+ await p.locator('#starAfterCheck').tap()
+ assert(await p.evaluate(key=>graded&&data.stars[key],originalKey))
+ await p.reload();await p.waitForSelector('.hero')
+ assert(await p.evaluate(key=>data.stars[key],originalKey))
  assert.deepEqual(errors,[])
 }finally{await b.close()}

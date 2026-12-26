@@ -821,19 +821,22 @@ const units=[
  ['Clothing',[7]],
  ['Light & shade',[41,42,43,44,45]],
  ['Manga & story',[46,47,48,49,50]],
- ['Final projects',[8]]
+ ['Final projects',[8]],
+ ['Advanced illustration',[51,52,53]]
 ]
 const order=units.flatMap(([,group])=>group)
-// Append project IDs so existing lessons, saved drafts and grades keep their keys.
+// Retired chapter projects and cumulative reviews keep their old storage IDs.
 const projectStart=course.length
+const advancedStart=319
 const chapterOf=i=>course[i]?.chapter??(i>=projectStart?i-projectStart:Math.floor(i/4))
-const chapterIds=j=>[4*j,4*j+1,4*j+2,4*j+3,...course.flatMap((l,i)=>l.chapter===j&&!l.cumulative?[i]:[]),projectStart+j,reviewStart+j]
+const chapterIds=j=>j>=51?Array.from({length:4},(_,k)=>advancedStart+(j-51)*4+k):
+ [4*j,4*j+1,4*j+2,4*j+3,...course.flatMap((l,i)=>l.chapter===j&&!l.cumulative?[i]:[])]
 
 function dueStudies(now=Date.now()){
  const day=86400000
  return sequence.filter(isDone).map(i=>{
-  const index=sets[i].length-1
-  const at=data.lessons[i].mixed?lessonPlan(i,data.lessons[i]).findLastIndex(t=>!t[2].starKey&&!t[2].pending):index
+  const index=sets[i].findLastIndex(t=>t[4]==='memory')
+  const at=data.lessons[i].mixed?lessonPlan(i,data.lessons[i]).findLastIndex(t=>t[4]==='memory'&&t[2].source==null&&!t[2].pending):index
   const attempts=data.lessons[i].history.filter(a=>a.i===at||a.previous&&!a.self)
   let streak=0
   for(const a of attempts)streak=a.value>=85?streak+1:0
@@ -853,7 +856,7 @@ function nextDaily(){
  render()
  by('progress').textContent='Daily recall · '+(daily.length+1)+' left'
 }
-const numberOf=i=>course[i]?.cumulative?'↻':course[i]?.chapter!=null?numberOf(chapterOf(i)*4+3)+'B':i>=projectStart?pad(order.indexOf(chapterOf(i)))+'★':pad(order.indexOf(chapterOf(i))*4+i%4)
+const numberOf=i=>i>=advancedStart?pad(204+i-advancedStart):course[i]?.cumulative?'↻':course[i]?.chapter!=null?numberOf(chapterOf(i)*4+3)+'B':i>=projectStart?pad(order.indexOf(chapterOf(i)))+'★':pad(order.indexOf(chapterOf(i))*4+i%4)
 const lessonLabel=i=>course[i].cumulative?'Chapter '+pad(order.indexOf(chapterOf(i)))+' review':i>=projectStart&&course[i].chapter==null?'Chapter '+pad(order.indexOf(chapterOf(i)))+' project':'Lesson '+numberOf(i)
 const diagnosis=[
  'Cover the head. Can you tell which way it turns from the neck alone? If both straps look equally strong, soften the one farther from the surface.',
@@ -924,7 +927,7 @@ function fieldNotes(){
  const previous=course[sequence[sequence.indexOf(id)-1]]
  const following=course[sequence[sequence.indexOf(id)+1]]
  const extra=c.views?c.views.map(v=>v.why).join(' '):diagnosis[chapter-9]||c.steps.at(-1).text
- const context=c.chapter!=null?'<section><b>Comparing adults</b><p>'+c.why+' These examples show individual people. Compare the shapes in your reference each time.</p></section>':c.views?'<section><b>Skills in this drawing</b><p>'+chapterIds(chapter).slice(0,4).map(k=>course[k].name).join(' · ')+'</p></section>':previous?'<section><b>Recall · '+previous.name+'</b><p>'+previous.steps.at(-1).text+'</p></section>':''
+ const context=c.chapter!=null&&!c.advanced?'<section><b>Comparing adults</b><p>'+c.why+' These examples show individual people. Compare the shapes in your reference each time.</p></section>':c.views?'<section><b>Skills in this drawing</b><p>'+chapterIds(chapter).slice(0,4).map(k=>course[k].name).join(' · ')+'</p></section>':previous?'<section><b>Recall · '+previous.name+'</b><p>'+previous.steps.at(-1).text+'</p></section>':''
  const next=following?'<section><b>Next · '+following.name+'</b><p>'+following.why+'</p></section>':''
  const source=reading.find(([ids])=>ids.includes(chapter))
  const link=source?'<section><a target="_blank" rel="noopener" href="'+source[2]+'">'+source[1]+' ↗</a></section>':''
@@ -3616,6 +3619,7 @@ function viewText(s){
 // Each pose owns a single set of joints. Details are attached to those
 // joints, never pasted in from another lesson's coordinate system.
 const reviewStart=course.length
+const retiredReview=i=>Number.isInteger(i)&&i>=reviewStart&&i<advancedStart
 function figureReferences(pos){
  const learned=new Set(order.slice(0,pos+1))
  const poses=[
@@ -3942,122 +3946,188 @@ function mapPose(s){
  if(s.viewpoint==='Three-quarter view')return /arm|point|punch|reach/i.test(text)?6:3
  return /female/i.test(text)&&!/male only/i.test(text)?4:0
 }
-function regionStudy(area,label,viewpoint,blocks,meta={}){
- const groups=[],paths=[],strokeNames=[],used=new Set()
- for(const [name,why,lines] of blocks){
-  const start=paths.length
-  for(const [part,d] of lines){
-   if(!d||used.has(d.trim()))continue
-   used.add(d.trim());strokeNames.push(part);paths.push(d)
+function advancedCharacter(turned){
+ const paths=(content)=>content.split('\n').map(line=>line.split('|'))
+ const build=paths(turned?`Head oval|M128 60C211 25 290 59 300 144Q308 219 257 257Q180 276 136 215Q104 168 128 60
+Face center|M210 51C218 105 220 149 191 236
+Eye band|M124 151Q189 160 276 147
+Shoulder crossbar|M92 313Q188 297 310 310
+Torso axis|M201 291Q245 367 218 494
+Pelvis tilt|M151 473L296 496
+Near upper arm axis|M282 325L245 415
+Near forearm axis|M245 415L147 378`:`Head oval|M112 113C128 53 203 22 271 67Q319 107 294 200Q263 267 197 257Q116 251 106 169Q103 141 112 113
+Face center|M245 53Q257 108 227 236
+Eye band|M120 153Q205 159 291 139
+Shoulder crossbar|M75 322Q168 294 277 317
+Torso axis|M197 274Q166 365 206 487
+Pelvis tilt|M127 479L269 462
+Far upper arm axis|M116 312L91 403
+Far forearm axis|M91 403L48 423`)
+ const face=paths(turned?`Temple to chin|M124 151L133 193Q154 234 191 236Q237 234 265 196
+Ear rim|M268 154Q296 134 289 168Q283 186 269 183
+Neck into near shoulder|M246 212Q228 269 282 295
+Far neck into shoulder|M170 232Q175 275 139 292`:`Temple to chin|M130 155Q157 205 172 218Q207 246 227 236Q254 229 273 191L294 170
+Ear rim|M129 154Q108 137 110 168Q119 185 135 182
+Neck into far shoulder|M164 214Q151 279 137 286
+Neck into near shoulder|M245 223Q230 274 258 295`)
+ const gaze=paths(turned?`Near upper lid|M196 151Q220 124 260 148
+Near lower lid|M196 151Q223 168 258 151
+Far upper lid|M139 150Q158 135 180 151
+Near iris|M228 137Q218 150 229 158Q243 156 242 139
+Far iris|M155 140Q148 148 155 154Q164 155 166 141
+Nose turn|M191 151Q188 168 179 180Q180 185 190 187
+Mouth corner|M168 202Q188 211 211 198
+Soft eyebrow|M199 127Q228 112 256 124`:`Near upper lid|M140 150Q160 121 211 145
+Near lower lid|M140 150Q172 164 207 149
+Far upper lid|M243 142Q259 123 281 138
+Near iris|M177 134Q168 145 178 155Q192 154 193 136
+Far iris|M259 132Q253 141 261 146Q269 144 272 132
+Nose turn|M230 149Q234 166 245 173Q248 177 238 182
+Pressed lips|M206 204Q225 193 245 201
+Raised eyebrow|M141 129Q168 109 197 120`)
+ const hair=paths(turned?`Crown over the skull|M123 141C97 102 137 43 190 48Q287 21 308 111Q335 167 289 225
+Fringe from the part|M189 48Q207 81 180 112Q153 135 121 137
+Second fringe clump|M210 56Q242 81 234 113Q226 134 209 139Q214 122 208 114
+Large nape lock|M297 150C352 178 350 273 381 276C348 287 314 255 291 223
+Lower swinging lock|M280 211C291 282 352 318 392 299Q365 335 323 310Q267 278 259 230
+Short sheltered lock|M268 177Q264 207 281 235Q250 218 249 198
+Ribbon of strand detail|M304 180Q324 214 337 253
+Flyaway|M286 80Q328 85 343 128`:`Crown over the skull|M105 165C76 83 133 38 209 39C296 30 329 105 305 176Q292 208 270 221
+Fringe from the part|M218 50C245 91 205 114 179 136Q153 144 132 142
+Second fringe clump|M247 56C268 79 254 109 226 132Q230 105 226 99
+Large nape lock|M147 170C113 186 86 243 48 257Q19 266 13 297Q28 279 62 278C109 275 152 237 167 211
+Lower swinging lock|M158 199C129 239 132 274 92 309Q59 327 28 321Q44 339 75 333C133 320 167 290 178 214
+Short sheltered lock|M139 173Q132 206 152 219Q151 193 160 179
+Ribbon of strand detail|M124 213Q94 252 62 263
+Flyaway|M112 94C61 87 45 130 62 146`)
+ const torso=paths(turned?`Near shoulder silhouette|M277 291C321 294 339 330 319 373L286 430
+Torso and waist contour|M270 378Q247 426 281 471Q304 505 295 559
+Far shoulder and flank|M146 286Q95 287 82 323Q124 365 144 411Q165 462 129 535
+Hip turn above waist band|M143 487Q200 484 277 500
+Near elbow overlap|M285 431Q260 453 241 432`:`Near shoulder silhouette|M259 285C306 305 304 348 273 379
+Torso and waist contour|M257 345Q214 411 252 468Q277 506 264 563
+Far shoulder and flank|M100 327Q116 354 117 381Q131 433 91 528
+Hip turn above waist band|M103 493Q161 484 211 490
+Far elbow overlap|M82 410Q96 432 115 407`)
+ const arms=paths(turned?`Forearm outer turn|M286 426C270 449 246 451 209 438L142 398
+Forearm inner turn|M251 395Q213 384 153 367
+Palm overlap|M153 367Q126 348 106 356Q95 363 105 372L122 384Q118 399 142 398
+Near thumb and first finger|M120 368L97 357Q84 357 92 366L106 382
+Wrist cross-section|M143 365Q132 382 138 396
+Two knuckle hooks|M106 372Q95 381 115 393Q121 397 129 396`:`Forearm outer turn|M81 319Q64 339 66 385Q61 401 41 420
+Forearm inner turn|M111 338Q107 369 111 393Q106 422 63 435
+Palm overlap|M42 420Q24 419 21 429L16 445Q22 451 33 437Q36 454 44 450L63 435
+Near thumb and first finger|M35 434L50 431Q57 422 49 421
+Wrist cross-section|M42 420Q44 435 58 439
+Two knuckle hooks|M24 439Q23 451 33 455Q40 455 39 445`)
+ const cloth=paths(turned?`Neckline fitting the turn|M127 297Q183 329 233 285
+Tension at near strap|M262 293Q240 330 237 374L256 379Q259 329 276 295
+Inside compression|M146 408Q178 427 230 443Q197 417 187 408
+Dropped hem edge|M135 506Q192 527 291 506
+Waist band wrapping the hip|M130 523Q222 542 299 521L299 544Q228 566 127 544
+Front strap clasp|M234 367L252 372L249 390L231 385Z
+Fold behind the clasp|M243 392Q278 408 290 446
+Loose ribbon long edge|M248 383C322 366 336 434 375 403Q383 399 392 382
+Loose ribbon return edge|M251 388C315 383 344 456 379 410L392 382`:`Neckline fitting the turn|M135 294Q165 309 209 293
+Tension at near strap|M223 283Q213 324 199 358L215 363Q228 324 237 287
+Inside compression|M120 421Q166 417 216 455Q182 424 176 419
+Dropped hem edge|M101 500Q171 510 262 486
+Waist band wrapping the hip|M92 514Q205 535 269 501L270 523Q206 552 92 536
+Front strap clasp|M198 351L217 353L215 372L196 371Z
+Fold behind the clasp|M204 376Q182 393 172 428
+Loose ribbon long edge|M205 371C159 376 128 445 82 453Q46 460 30 447
+Loose ribbon return edge|M204 377C155 389 137 460 95 469Q48 480 30 447`)
+ const finish=paths(turned?`Strong lid accent|M207 138Q227 123 252 139
+Thin far lash|M145 146L141 141
+Iris ring segment|M227 153Q237 162 241 152
+Iris glint outline|M227 139Q231 135 234 140Q233 144 228 143Z
+Quiet cheek accent|M188 218Q208 216 222 208
+Broken rim at shoulder|M310 311Q321 320 323 338
+Clasp light edge|M236 369L249 373`:`Strong lid accent|M145 145Q174 123 202 140
+Thin far lash|M264 130L269 126
+Iris ring segment|M177 150Q187 158 191 147
+Iris glint outline|M178 136Q184 131 188 137Q187 141 180 140Z
+Quiet cheek accent|M164 210Q182 222 197 225
+Broken rim at shoulder|M282 301Q298 314 299 331
+Clasp light edge|M200 354L214 356`)
+ return {build,face,gaze,hair,torso,arms,cloth,finish}
+}
+const characterPlates=[advancedCharacter(false),advancedCharacter(true)]
+chapters.push('Expressive character drawing','Motion, fabric & accessories','Finishing a character illustration')
+const advancedTopics=[
+ ['Head and shoulder counterturn','When the face looks back while the chest keeps moving, the shoulder bar and eye band point in different directions.',
+  ['build',0,4,'head construction','Place the oval, then turn the face center and eye band across it.'],
+  ['face',0,4,'face and neck','Attach the cheek to the ear and carry the neck behind the jaw.']],
+ ['Directed gaze and expression','A small shift in the eyebrows or lid pressure can change what a sideways glance means.',
+  ['gaze',0,3,'lid openings','Keep the far eye narrower. Let the upper lids set the expression.'],
+  ['gaze',3,8,'gaze and expression','Aim both irises at the same off-page point. Use the brow and mouth to set the mood.']],
+ ['Readable hair masses','Drawing the main locks first makes the hair readable at a glance and gives the fine strands a direction.',
+  ['hair',0,3,'crown and fringe','Keep room above the skull. Run the fringe from its part toward the face.'],
+  ['hair',3,6,'large locks','Separate the far and near locks with clear tips. Leave open gaps to show which one crosses in front.']],
+ ['Wind in hair and ribbons','Separate anchors from loose ends. Hair begins at the scalp and a ribbon starts at the clasp, even when both trail with the gust.',
+  ['hair',3,8,'windblown ends','Draw the farthest-sweeping lock first and group the flyaway beside it.'],
+  ['cloth',7,9,'ribbon in the same wind','Leave the clasp anchored. Turn both long edges together and narrow the ribbon as it rotates.']],
+ ['Torso and pelvis counterturn','The torso can face one way while the pelvis turns another. A broad outer curve and a pinched inner curve show the twist together.',
+  ['build',3,6,'shoulder and hip axes','Find the shoulder and hip angles before settling the curve of the waist.'],
+  ['torso',0,5,'turning silhouette','Join the flank to the offset hips and let the closer shoulder interrupt the torso.']],
+ ['Foreshortened arms and hands','An arm coming forward loses visible length. Elbow and wrist overlaps preserve its volume and show what is closest.',
+  ['build',6,8,'arm axes','Locate the elbow and wrist. Keep the foreshortened segment shorter on the page.'],
+  ['arms',0,6,'arm and hand overlap','Wrap the forearm around its axis and use the wrist arc to turn into the hand.']],
+ ['Fabric tension and compression','A neck opening wraps the chest. A strap pulls from its anchor while loose material bunches where the waist closes.',
+  ['cloth',0,2,'floating neckline and strap','Follow the chest turn. Let the strap narrow as it sits behind the shoulder.'],
+  ['cloth',2,5,'folds and hem','Find the compressed side, then wrap the hem and band across the hip before adding small folds.']],
+ ['Accessories in perspective','A clasp sits on the turned plane of the strap. The loose fabric follows the movement of the body and catches more air at the tip.',
+  ['cloth',4,7,'band and clasp','Draw the band wrapping around the pelvis. Place the clasp with both sides sitting on the same strap.'],
+  ['cloth',7,9,'ribbon twist','Keep the root wide enough to tie. Turn the two edges so the tip passes in front of the body.']],
+ ['Selective line weight','Lid and overlap accents can carry the drawing when lighter seams recede. Using the same weight everywhere competes with the expression.',
+  ['finish',0,3,'eye accents','Keep the heaviest point close to the near iris. Lift at the far corners.'],
+  ['finish',3,7,'restrained secondary marks','Leave room for the glint. Use short, broken lines on the cheek, shoulder, and clasp.']],
+ ['Silhouette and negative space','The gaps under the hair and between the hand and waist tell you what the body is doing even at thumbnail size.',
+  ['torso',0,4,'outer silhouette','Connect the shoulder and flank. Check the longest sweep at the edge of the page.'],
+  ['hair',3,6,'open shapes around the face','Compare the narrow gap beneath the hair with the wide one beside the shoulder. Keep the chin readable.']],
+ ['Framing an anime portrait','A tall crop can show a gesture through a shoulder, waist, and hand. Place the face first, then check whether the eye travels back toward it.',
+  ['build',0,6,'portrait layout','Place the head in the upper half. Leave space toward the direction of gaze and room for the shoulder turn.'],
+  ['arms',0,6,'foreground gesture','Keep the elbow and fingers away from the crop boundary. Lead the wrist back toward the face.']],
+ ['From sketch to character line art','A full illustration resolves a single pose, identifiable features, hair movement, costume, and emphasis.',
+  ['face',0,4,'face and pose anchor','Settle the turn of the head and neck before choosing which contours to emphasize.'],
+  ['finish',0,7,'illustration finish','Focus detail around the gaze. Soften contours where neighboring forms turn in the same direction.']]
+]
+function buildAdvancedLessons(){
+ for(const [index,[name,why,...parts]] of advancedTopics.entries()){
+  const lessonId=advancedStart+index,chapter=51+Math.floor(index/4)
+  const views=characterPlates.map((plate,k)=>{
+   const viewpoint=k?'Three-quarter view to the left':'Three-quarter view to the right'
+   const label=k?'Turn left':'Turn right'
+   const selected=parts.map(([key,start,end])=>plate[key].slice(start,end))
+   const example=Object.entries(plate).filter(([key])=>key!=='build').flatMap(([,pairs])=>pairs)
+   const guides=plate.build.filter(([,d])=>!selected.some(group=>group.some(([,target])=>target===d)))
+   const rest=example.filter(([,d])=>!selected.some(group=>group.some(([,target])=>target===d)))
+   const seen=[...guides]
+   const strokes=parts.map(([, , , term,text],j)=>{
+    const pairs=selected[j],paths=pairs.map(([,d])=>d)
+    const step={label:label+' · '+term,view:label,viewpoint,text,why,paths,strokeNames:pairs.map(([n])=>n),
+     base:seen.map(([,d])=>d),guides:[...seen],context:[],light:rest,term,cues:term+':1-'+paths.length,illustration:example}
+    seen.push(...pairs)
+    return step
+   })
+   const paths=strokes.flatMap(s=>s.paths)
+   return {label,view:label,viewpoint,parts:strokes,paths,strokeNames:strokes.flatMap(s=>s.strokeNames),base:guides.map(([,d])=>d),guides,context:[],light:rest,illustration:example,why,
+    cues:strokes[0].term+':1-'+strokes[0].paths.length+'|'+strokes[1].term+':'+(strokes[0].paths.length+1)+'-'+paths.length,
+    text:'Draw the '+strokes[0].term+' and '+strokes[1].term+'. Look at the other version to see which overlaps change.'}
+  })
+  const c={name,why,chapter,views,steps:views[0].parts,base:views[0].base,advanced:true,viewpoint:views[0].viewpoint}
+  course[lessonId]=c
+  applications[lessonId]=views
+  sets[lessonId]=makeTasks(c,lessonId)
+  if(index===advancedTopics.length-1){
+   const task={label:'Independent character brief',viewpoint:'Your choice of view',heading:'Independent drawing',guides:[],context:[],light:[],paths:[],strokeNames:[],base:[],
+    independent:true}
+   const brief='Invent a courier looking over one shoulder. Draw head to hips. Pick a wind direction, add a belt and moving ribbon, and bring one hand forward. Keep the gaze as the focal point.'
+   sets[lessonId].push([task.label,brief,task,[],'project'])
   }
-  if(paths.length>start)groups.push({name,why,start,count:paths.length-start})
  }
- if(!paths.length)return null
- const prompt='Draw '+label.toLowerCase()+' from memory. '+groups.map(g=>g.name).join(' → ')+'. Open Parts for each line.'
- const info={label,area,viewpoint,text:prompt,paths,strokeNames,groups,base:[],guides:[],context:[],heading:areas[area],teach:false,delayed:true,...meta}
- return [label,prompt,info,paths,'memory']
 }
-// Isotropic fit preserves the proportions and the common coordinate
-// system of every bone and muscle in a view.
-function fitRegion(lines){
- const path=document.createElementNS('http://www.w3.org/2000/svg','path')
- let x=Infinity,y=Infinity,r=-Infinity,b=-Infinity
- for(const [,d] of lines){
-  path.setAttribute('d',d)
-  const n=path.getTotalLength()
-  for(let k=0;k<=24;k++){
-   const p=path.getPointAtLength(n*k/24)
-   x=Math.min(x,p.x);y=Math.min(y,p.y);r=Math.max(r,p.x);b=Math.max(b,p.y)
-  }
- }
- const factor=Math.min(345/Math.max(1,r-x),501/Math.max(1,b-y),6)
- return lines.map(([name,d])=>[name,d.replace(/([a-z])([^a-z]*)/gi,(_,cmd,args)=>{
-  const type=cmd.toUpperCase()
-  return cmd+(args.match(/-?(?:\d*\.)?\d+/g)||[]).map((v,k)=>{
-   const arc=type==='A',slot=k%7
-   if(arc&&slot>=2&&slot<=4)return v
-   const vertical=type==='V'||type!=='H'&&(arc?slot===6:k%2)
-   const shift=cmd!==type||arc&&slot<2?0:vertical?300-factor*(y+b)/2:200-factor*(x+r)/2
-   return Math.round((+v*factor+shift)*100)/100
-  }).join(' ')
- })])
-}
-const construction=/axis|center|eye (line|level|band)|eye guide|horizon|joint|skull|cranium|head oval|ground|height|tilt|line of action|spine|rib cage|pelvis|socket to knee|hinge|knuckle arc|wrist block|thigh bone|shoulder line|ankle joint|hip socket|top of head/i
-function orderedBlocks(lines){
- const stages=[
-  ['Place the guides','Locate the big shapes and center lines. Compare heights before adding detail.'],
-  ['Connect the forms','Attach each part to its neighbors. Check where the bone or joint changes direction.'],
-  ['Add internal detail','Fit the smaller forms inside the guides. Keep the construction visible for grading.']
- ]
- const sets=stages.map(([name,why])=>[name,why,[]])
- for(const line of lines){
-  const name=line[0]
-  const slot=construction.test(name)&&!/eye socket|eyeball/.test(name)?0:/iris|pupil|eyelid|lip|nose|crease|seam|fold|shadow|hatch|hair|tendon|muscle|biceps|triceps|abdominal|sartorius|fan of|eyebrow/i.test(name)?2:1
-  sets[slot][2].push(line)
- }
- const priority=n=>/skull|cranium|head oval|height|horizon/.test(n)?0:/center|axis|spine/.test(n)?1:/eye (line|level|band)|eye guide/.test(n)?2:3
- sets[0][2].sort((a,b)=>priority(a[0].toLowerCase())-priority(b[0].toLowerCase()))
- return sets
-}
-// An entire taught variant becomes a blank-paper study, including the
-// earlier anatomy that used to be given to the student as a template.
-const variantStudies=sets.map((list,i)=>{
- const seen=new Set(),out=[]
- for(const [,,s] of list){
-  if(s.label==='Compare both'||s.setup||s.photo||s.term&&!s.parts)continue
-  if(!s.teach&&s.original===undefined&&s.label!==course[i].name)continue
-  if(!s.extra&&!s.view&&s.original!==undefined&&course[i].steps.length>1)continue
-  if(seen.has(s.label))continue
-  seen.add(s.label)
-  const lines=[...s.guides,...s.context,...s.paths.map((d,k)=>[s.strokeNames[k],d])].filter(([name],k,a)=>name!=='Eye level'||a.findIndex(([n])=>n===name)===k)
-  const label=s.label===course[i].name?s.label:course[i].name+' · '+s.label
-  out.push(regionStudy(region(i,s),label,s.viewpoint,orderedBlocks(lines),{source:i,side:s.side,pose:mapPose(s)}))
- }
- return out.filter(Boolean)
-})
-
-const focusedCache=new Map()
-function focusPose(info,area){
- const mask=[
-  /head oval|jaw|ear$|nape|cheek|lip|shine across hair|hair|eye|brow|iris|mouth|nose|socket opening|skull|face center/i,
-  /rib cage|belt|edge of pelvis|neck slope|shoulder tilt|turn of chest|back center|blade|back muscle|chest muscle|breast|collarbone|rib arch|waist|abdomen|abdominal|belly|throat|sternum|spinal|sacrum|trapezius|oblique/i,
-  /belt|pelvis|hip|thigh|shin|foot|calf|knee|heel|ankle|toe|sartorius|quad|glute|tibial|achilles/i,
-  /shoulder|elbow|forearm|wrist|palm|finger|thumb|upper arm|hand|biceps|triceps|radius|ulna/i
- ][area]
- const lines=info.paths.flatMap((d,k)=>mask.test(info.strokeNames[k])?[[info.strokeNames[k],d]]:[])
- if(lines.length<2)return null
- const key=area+JSON.stringify(lines)
- if(!focusedCache.has(key))focusedCache.set(key,orderedBlocks(fitRegion(lines)))
- return regionStudy(area,areas[area]+' · '+info.label,info.viewpoint,focusedCache.get(key),{pose:info.poseIndex})
-}
-const localChapters=new Set([4,5,6,7,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,44])
-function chapterStudies(pos){
- const learned=order.slice(0,pos+1),current=order[pos]
- const plates=figureReferences(pos).map(t=>t[2])
- const list=[]
- const byRegion=[0,1,2,3]
- const available=learned.flatMap(ch=>chapterIds(ch).filter(i=>i<reviewStart&&
-  (localChapters.has(ch)||[13,14,15,184,185,186,248,249,251].includes(i))))
- const focus=region(current*4,sets[current*4][0][2])
- // Lead with the chapter just practiced. Then work around the body.
- for(const area of [focus,...byRegion.filter(n=>n!==focus)]){
-  const studies=available.flatMap(i=>variantStudies[i]).filter(t=>t[2].area===area)
-  const core=studies.filter(t=>chapterOf(t[2].source)===current)
-  const regional=plates.filter((p,k)=>k<4||area===1&&[4,5,8].includes(k)||area===2&&[7,9,10].includes(k)||area===3&&[5,6,11].includes(k)||area===0&&k===8)
-   .map(p=>focusPose(p,area)).filter(Boolean)
-  list.push(...core,...regional,...studies.filter(t=>chapterOf(t[2].source)!==current))
- }
- if(!pos)list.unshift(...variantStudies[0],...variantStudies[1])
- return list
-}
-
-for(let chapter=0;chapter<chapters.length;chapter++){
- const pos=order.indexOf(chapter),list=chapterStudies(pos),last=list.at(-1)[2]
- const name='Memory review · '+(pos?'Chapters 1–'+(pos+1):'Chapter 1')
- course.push({chapter,cumulative:true,name,why:list.length+' regional studies. Build the guides, bones and muscles from memory. Use Parts to check each step.',steps:[last],base:last.base,viewpoint:last.viewpoint})
- applications.push(list.map(t=>t[2]))
- sets.push(list)
-}
+buildAdvancedLessons()
 const sequence=order.flatMap(chapterIds)
 
 // Pale completion lines are illustrative only. They never enter score(),
@@ -4115,7 +4185,7 @@ function extraContext(i,s){
  return layer
 }
 for(const [i,list] of sets.entries()){
- if(course[i].cumulative)continue
+ if(!list||course[i].advanced)continue
  const examples=new Map()
  for(const [,,s] of list){
   if(s.label==='Compare both'){
@@ -4127,6 +4197,15 @@ for(const [i,list] of sets.entries()){
  }
 }
 function fullReference(s){
+ if(s.illustration){
+  const lines=s.illustration.map(([name,d])=>art([d],'currentColor',/strong lid/i.test(name)?4.3:/glint|flyaway|quiet|thin|strand detail|clasp light/i.test(name)?1.35:2.4)).join('')
+  const svg='<svg viewBox="0 0 400 600" aria-label="Character line art">'+lines+art(s.paths,'var(--blue)',3.7)+'</svg>'
+  const button=document.createElement('button')
+  button.type='button';button.className='fullReference';button.setAttribute('aria-label','See complete character line art')
+  button.innerHTML=svg+'<small>Character</small>'
+  button.onclick=()=>popup(s.viewpoint,'<div class="bigReference">'+svg+'</div>',[['Close']])
+  return button
+ }
  const i=s.source??id,pose=bodyMaps[s.pose??mapPose(s)][2],area=s.area??region(i,s)
  const words=[/head oval|jaw|cheek|eye|iris|nose|ear$|skull|brow|hair|mouth|nape|lip|face center/i,
   /rib|neck|trapezius|chest|waist|spine|sternum|shoulder|collarbone|abdominal|back muscle|blade|breast|oblique/i,
@@ -4153,6 +4232,10 @@ function fullReference(s){
 }
 function proportions(i,s){
  if(s.label==='Compare both')return ''
+ if(i===319||i===320)return 'Mark the far eye at roughly two thirds the width of the near eye. The narrowing increases as the head turns. Compare the near upper lid with the ear instead of spacing both eyes evenly.'
+ if(i===321||i===322)return 'In this design the biggest open gap is about half a head width. Compare the gaps around the tips before adding the thinnest strands.'
+ if(i===323||i===324)return 'Use the head as a ruler. In the closer version the near elbow sits about one head height below the shoulder. Compare that with the apparent forearm length before adding the palm.'
+ if(i===329)return 'Start with the crown a little under one tenth of the way from the top. Leave more room on the side toward the gaze, then test a crop just below the belt.'
  const ch=chapterOf(i)
  if(i===82)return 'The eyes sit about halfway from crown to chin. Measure along the tilted center line. The nose is about halfway from eyes to chin. The lip seam is roughly one third of the way from nose to chin. Tilt changes the angle, not those distances.'
  if(i===77)return 'Across a straight-on face, try five eye widths. Leave about one eye width between the visible eyes. Each bony socket is wider than its eye. For a wide-eyed character, enlarge the eyes together and check the remaining gap.'
@@ -4284,7 +4367,9 @@ function recallList(s){
 // Keep original scores and map in-progress drawings to matching exercises.
 if(data.version!==2){
  for(const [key,s] of Object.entries(data.lessons)){
-  const i=Number(key),list=sets[i],oldLast=i===8?8:course[i].steps.length+2
+  const i=Number(key),list=sets[i]
+  if(!list)continue
+  const oldLast=i===8?8:course[i].steps.length+2
   const firstRecall=list.findIndex(t=>t[4]==='memory')
   function target(n){
    if(i===151)return 0
@@ -4344,7 +4429,7 @@ const connections=[
 ]
 let id,state,c,tasks,step
 function nextId(){
- let i=data.last
+ let i=sequence.includes(data.last)?data.last:sequence.find(i=>!isDone(i))??sequence[0]
  if(!isDone(i))return i
  const pos=sequence.indexOf(i)
  for(let n=1;n<=sequence.length;n++){
@@ -4378,19 +4463,19 @@ async function importProgress(file){
    return value
   })
   const {format,data:incoming,preferences}=backup
-  if(format!=='figure-studio-1'||!Number.isInteger(incoming.last)||!sets[incoming.last]||!incoming.lessons||Array.isArray(incoming.lessons)||typeof incoming.lessons!=='object')throw Error()
+  if(format!=='figure-studio-1'||!Number.isInteger(incoming.last)||(!sets[incoming.last]&&!retiredReview(incoming.last))||!incoming.lessons||Array.isArray(incoming.lessons)||typeof incoming.lessons!=='object')throw Error()
   for(const [key,s] of Object.entries(incoming.lessons)){
-   const list=s.mixed&&!course[key].cumulative?lessonPlan(+key,s):sets[key]
-   const oldReview=course[key]?.cumulative&&!s.regions&&s.index>=0&&s.index<110
-   if(!Array.isArray(list)||!Number.isInteger(s.index)||(!list[s.index]&&!oldReview)||!Array.isArray(s.history)||!Array.isArray(s.queue)||!['graded','teach','draw','done'].includes(s.phase))throw Error()
+   const list=s.mixed&&sequence.includes(+key)?lessonPlan(+key,s):sets[key]
+   if(!Number.isInteger(s.index)||s.index<0||(!list?.[s.index]&&!retiredReview(+key))||!Array.isArray(s.history)||!Array.isArray(s.queue)||!['graded','teach','draw','done'].includes(s.phase))throw Error()
    if(!s.history.every(a=>Number.isInteger(a.i)&&Number.isFinite(a.value)))throw Error()
    for(const drawing of [s.draft,s.project,...Object.values(s.parked||{})]){
     if(drawing&&!drawing.lines.every(l=>l.pts.every(p=>Array.isArray(p)&&p.every(Number.isFinite))))throw Error()
    }
   }
   for(const key of backupKeys)if(preferences[key]!=null&&JSON.parse(preferences[key])==null)throw Error()
-  const completed=Object.values(incoming.lessons).filter(s=>s.complete).length
-  if(!confirm('Load '+completed+' completed lessons from '+Object.keys(incoming.lessons).length+' started? This replaces progress, drawings and pen settings on this device.'))return
+  const started=sequence.filter(i=>incoming.lessons[i])
+  const completed=started.filter(i=>incoming.lessons[i].complete).length
+  if(!confirm('Load '+completed+' completed lessons from '+started.length+' started? This replaces progress, drawings and pen settings on this device.'))return
   const progress=JSON.stringify(incoming,db?progressOnly:null)
   const previous=localStorage.getItem('drawingCourse')
   const prefs=backupKeys.map(key=>localStorage.getItem(key))
@@ -4538,13 +4623,13 @@ function home(){
  task=null;active=null;activeType=null;daily=null;by('teach').innerHTML=''
  by('work').hidden=true
  by('studio').hidden=true;by('home').hidden=false
- const n=nextId(),count=course.filter((_,i)=>isDone(i)).length
- by('home').innerHTML=`<div class="row"><h1>Figure drawing</h1><div><small>${count} of ${course.length} lessons complete</small>${meter(count,course.length)}</div></div>
+ const n=nextId(),count=sequence.filter(isDone).length
+ by('home').innerHTML=`<div class="row"><h1>Figure drawing</h1><div><small>${count} of ${sequence.length} lessons complete</small>${meter(count,sequence.length)}</div></div>
  <div class="hero"><div class="picture"><img src="pose.png" alt=""><svg viewBox="0 0 400 600">${art([action],'#3058e8',4)}<circle cx="340" cy="158" r="6" fill="#3058e8"/></svg></div>
- <div class="tag">${count===course.length?'Revisit':data.lessons[n]?'Continue':'Up next'} · ${lessonLabel(n)}</div><h2>${course[n].name}</h2>
- <p>${course[n].why}</p><button class="primary" data-id="${n}">${count===course.length?'Practice again':data.lessons[n]?'Resume lesson':count?'Next lesson':'Start lesson'}${icon('arrow-right')}</button></div>
+ <div class="tag">${count===sequence.length?'Revisit':data.lessons[n]?'Continue':'Up next'} · ${lessonLabel(n)}</div><h2>${course[n].name}</h2>
+ <p>${course[n].why}</p><button class="primary" data-id="${n}">${count===sequence.length?'Practice again':data.lessons[n]?'Resume lesson':count?'Next lesson':'Start lesson'}${icon('arrow-right')}</button></div>
  <div class="row syllabus"><h3>Course outline</h3><button id="library">Studies ↗</button><small>${chapters.length} chapters · 5–10 min lessons</small></div><div class="filters"><input type="search" id="search" placeholder="Find a lesson" aria-label="Find a lesson"><select id="filter" aria-label="Course section"><option value="">All topics</option>${units.map(([label],i)=>`<option value="${i}">${label}</option>`).join('')}</select></div><p id="noMatch" hidden>No matching lessons. Try a broader term.</p>`+
- order.map((j,pos)=>`<details data-chapter="${j}" ${chapterOf(n)===j?'open':''}><summary><svg viewBox="0 0 400 600">${art(thumbs[j]||[...course[j*4+3].base,...pathsOf(course[j*4+3])],'#3655b0',14)}</svg><div><div class="tag">Chapter ${pad(pos)}</div>${chapters[j]}</div><small>${chapterIds(j).filter(isDone).length} / ${chapterIds(j).length}</small>${icon('chevron-down')}</summary>`+
+ order.map((j,pos)=>`<details data-chapter="${j}" ${chapterOf(n)===j?'open':''}><summary><svg viewBox="0 0 400 600">${art(thumbs[j]||[...course[chapterIds(j)[3]].base,...pathsOf(course[chapterIds(j)[3]])],'#3655b0',14)}</svg><div><div class="tag">Chapter ${pad(pos)}</div>${chapters[j]}</div><small>${chapterIds(j).filter(isDone).length} / ${chapterIds(j).length}</small>${icon('chevron-down')}</summary>`+
  chapterIds(j).map(i=>{
   const l=course[i],s=data.lessons[i]
   const status=isDone(i)?'Complete':s&&(!l.cumulative||s.regions)?new Set(s.history.filter(a=>!a.oldReview).map(a=>a.i)).size+' / '+(sets[i].length+(pools.get(i)?sets[i].filter(t=>t[2].delayed).length:0)):l.cumulative?sets[i].length+' studies':i===n?'Up next':''
@@ -4661,19 +4746,23 @@ by('sections').onclick=()=>{
 // targets a single stable key so repeats do not bias the sample.
 const recallBank=new Map(),pools=new Map()
 const earlier=[]
-for(const i of sequence){
- if(course[i].cumulative)continue
- pools.set(i,earlier.length)
- const seen=new Set()
+function registerRecall(i,active){
+ if(active)pools.set(i,earlier.length)
+ const seen=new Map()
  sets[i].forEach((t,k)=>{
-  if(t[4]!=='memory'||t[2].label==='Compare both')return
-  const sig=t[3].join('|')
-  if(seen.has(sig))return
-  seen.add(sig)
-  const key=i+'-'+k
-  earlier.push(key);recallBank.set(key,{i,t})
+  if(t[4]!=='memory')return
+  const signature=t[3].join('|')+';'+t[2].base.join('|')
+  if(!seen.has(signature)){
+   const key=i+'-'+k
+   seen.set(signature,key)
+   if(active)earlier.push(key)
+   recallBank.set(key,{i,t})
+  }
+  t[2].starKey=seen.get(signature)
  })
 }
+for(let i=projectStart;i<projectStart+51;i++)registerRecall(i,false)
+for(const i of sequence)registerRecall(i,true)
 function chooseRecall(i,previous,random=Math.random){
  const pool=earlier.slice(0,pools.get(i))
  const choices=pool.filter(key=>!previous.includes(key))
@@ -4726,18 +4815,21 @@ function resolveRecall(){
  tasks[state.index]=revisit(key)
 }
 function paintStar(){
- const b=by('starRecall'),key=task[2].starKey
- b.hidden=!key
- if(!key)return
- const on=!!data.stars?.[key]
- b.textContent=on?'★ Starred':'☆ Star'
- b.setAttribute('aria-pressed',String(on))
- b.title=on?'Return to normal frequency':'Show five times as often'
- b.onclick=()=>{
+ const key=task[2].starKey
+ const toggleStar=()=>{
   data.stars??={}
   if(data.stars[key])delete data.stars[key]
   else data.stars[key]=true
   paintStar();save()
+ }
+ for(const [i,b] of [by('starRecall'),by('starAfterCheck')].entries()){
+  b.hidden=!key||Boolean(i)!==graded
+  if(!key)continue
+  const on=!!data.stars?.[key]
+  b.textContent=on?'★ Starred':'☆ Star'
+  b.setAttribute('aria-pressed',String(on))
+  b.title=on?'Return to normal frequency':'Show five times as often'
+  b.onclick=toggleStar
  }
 }
 function arrangeRegion(){
@@ -4790,21 +4882,21 @@ function overview(){
  by('progress').innerHTML='<small>'+c.name+'</small>Complete'+meter(1,1)
  const avg=state.history.filter(a=>!a.self&&!a.oldReview)
  const score=avg.length?Math.round(avg.reduce((sum,a)=>sum+a.value,0)/avg.length):0
- by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${c.views?.at(-1).viewpoint||c.viewpoint}</div>${picture(c.views?.at(-1).paths||pathsOf(c),c.views?.at(-1).base||c.base)}</div><div class="notes"><div class="tag">${lessonLabel(id)} complete</div><h2>${c.name}</h2><p>${score}% average on graded drills</p><h3>${course.every((_,i)=>isDone(i))?'Course complete':'Next up · '+course[nextId()].name}</h3><p>Review your lowest scores whenever you like.</p><div class="row"><button id="review">Review drills</button><button class="primary" id="nextLesson">Next lesson ${icon('arrow-right')}</button></div></div>`
- if(c.cumulative&&state.parked){
+ by('teach').innerHTML=`<div class="stage"><div class="viewLabel">${c.views?.at(-1).viewpoint||c.viewpoint}</div>${picture(c.views?.at(-1).paths||pathsOf(c),c.views?.at(-1).base||c.base)}</div><div class="notes"><div class="tag">${lessonLabel(id)} complete</div><h2>${c.name}</h2><p>${score}% average on graded drills</p><h3>${sequence.every(isDone)?'Course complete':'Next up · '+course[nextId()].name}</h3><p>Review your lowest scores whenever you like.</p><div class="row"><button id="review">Review drills</button><button class="primary" id="nextLesson">Next lesson ${icon('arrow-right')}</button></div></div>`
+ if(state.project){
   const button=document.createElement('button')
-  button.textContent='Your studies'
-  button.onclick=reviewGallery
+  button.textContent='View saved character'
+  button.onclick=()=>showArtwork(state.project.lines)
   by('teach').querySelector('.notes h3').before(button)
  }
  by('review').onclick=()=>{
 
   const latest=k=>state.history.findLast(a=>a.i===k)?.value??101
   review=state.review=true
-  state.queue=tasks.map((_,k)=>k).sort((x,y)=>latest(x)-latest(y)).slice(0,3)
+  state.queue=tasks.flatMap((task,k)=>task[2].independent?[]:[k]).sort((x,y)=>latest(x)-latest(y)).slice(0,3)
   advance()
  }
- by('nextLesson').onclick=()=>course.every((_,i)=>isDone(i))?home():openLesson(nextId())
+ by('nextLesson').onclick=()=>sequence.every(isDone)?home():openLesson(nextId())
  icons()
 }
 // Keep orientation labels outside the paths used for tracing and scoring.
@@ -5343,7 +5435,7 @@ function outlineCues(s){
  }
  if(s.original!==undefined)return studyLinks[id+(s.original?'.'+s.original:'')]||''
  const variant=applications[id].findIndex(item=>s.label===item.label)
- if(variant>=0&&id>=36){
+ if(variant>=0&&id>=36&&comparisonPoints[id-36]){
   return comparisonPoints[id-36].split('|').map(pair=>{
    const [word,coords]=pair.split(':')
    const choices=coords.split('/')
@@ -5752,7 +5844,7 @@ function render(){
  step=s.original??0
  const teaching=state.phase==='teach'
  by('teach').hidden=!teaching;by('work').hidden=teaching
- const progress=review?'Review · '+(state.queue.length+1)+' left':(state.index+1)+' / '+tasks.length
+ const progress=review?'Practice · '+(state.queue.length+1)+' left':(state.index+1)+' / '+tasks.length
  by('progress').innerHTML='<small>'+c.name+'</small> '+progress+meter(state.index+1,tasks.length)
  save()
  if(!teaching)return load()
@@ -5832,7 +5924,7 @@ function reference(){
  const ref=by('ref')
  paintStar()
  by('memoryHint').hidden=(!c.cumulative&&!task[2].starKey)||graded
- ref.hidden=task[4]==='memory'&&!graded
+ ref.hidden=task[2].independent||task[4]==='memory'&&!graded
  ref.innerHTML=ref.hidden?'':picture(task[3],task[2].base)+icon('expand')
  const count=ref.querySelectorAll('.ink path').length
  if(count)ref.insertAdjacentHTML('beforeend','<span class="strokeCount">'+count+(count===1?' stroke':' strokes')+'</span>')
@@ -5854,7 +5946,7 @@ function load(){
  by('title').textContent=s.label
  by('instruction').textContent=task[1]
  document.querySelector('#brief .fullReference')?.remove()
- if(!s.groups)by('mode').before(fullReference(s))
+ if(!s.groups&&!s.independent)by('mode').before(fullReference(s))
  by('regionPicker').hidden=!s.groups||!!daily||review||state.index>=tasks.length-1||state.index<state.unlocked
  by('regionPicker').onclick=arrangeRegion
  by('recallList').hidden=task[4]!=='memory'
@@ -5866,7 +5958,7 @@ function load(){
  by('underlay').hidden=!s.photo
  by('guide').innerHTML=task[4]==='trace'?graphic('trace')+badges(task[3]):''
  by('result').textContent='';by('retry').hidden=true
- by('check').innerHTML='Check drawing'+icon('arrow-right')
+ by('check').innerHTML=(s.independent?'Assess character':'Check drawing')+icon('arrow-right')
  by('brush').hidden=true;select('pen');resizeCanvas();icons()
 }
 function draft(){
@@ -5888,9 +5980,10 @@ function advance(){
 function atEnd(){
  return daily?daily.length===0:review?!state.queue.length:state.index===tasks.length-1
 }
-function record(value,tip,parts){
+function record(value,tip,parts,self=false){
  graded=true;state.draft=null
  const attempt={i:state.index,value,date:Date.now()}
+ if(self)attempt.self=true
  if(task[2].starKey)attempt.recall=task[2].starKey
  if(parts){
   attempt.parts=parts
@@ -5903,7 +5996,7 @@ function record(value,tip,parts){
  syncNav()
  save()
  reference();by('guide').innerHTML=graphic('trace')
- by('result').textContent=value+'% · '+tip
+ by('result').textContent=self?tip:value+'% · '+tip
  by('retry').hidden=false
  by('check').innerHTML=(atEnd()?'Finish':'Next')+icon('arrow-right')
  paint();icons()
@@ -5917,6 +6010,23 @@ by('check').onclick=()=>{
   else advance()
   return
  }
+ if(task[2].independent){
+  if(!lines.some(l=>l.pts.length>1)){by('result').textContent='Draw your character first.';return}
+  const checks=[
+   'My eye line and shoulders show different directions.',
+   'The near hand overlaps the arm or torso and reads clearly at a small size.',
+   'Hair and ribbon tips follow one wind direction and stay attached.',
+   'The costume wraps the pose. The face has the strongest detail and clarity.'
+  ]
+  popup('Assess your character','<p>Check your silhouette at a small size, then verify each point.</p><div class="characterChecklist">'+checks.map(s=>'<label><input type="checkbox"> '+s+'</label>').join('')+'</div>',[['Save finished character',()=>{
+   state.project={lines:lines.map(({samples,...line})=>line)}
+   record(0,'Character saved',null,true)
+  }],['Keep drawing']])
+  const submit=modal.querySelector('button.primary')
+  submit.disabled=true
+  modal.querySelector('.characterChecklist').onchange=()=>submit.disabled=!!modal.querySelector('.characterChecklist input:not(:checked)')
+  return
+ }
  const result=score()
  if(!result){by('result').textContent='Draw a line first.';return}
  record(result.value,result.tip,result.parts)
@@ -5925,7 +6035,7 @@ function progress(){
  if(daily)return popup('Daily recall','<p>Redraw up to three past studies. Scores of 85% or better return after 3, 7, 14 and then 30 days. Other attempts return tomorrow.</p>',[['Continue']])
  popup(c.name,(state.complete?'<p>Lesson complete · All further practice is optional.</p>':'<p>Latest scores</p>')+tasks.map(([name,,info],i)=>{
   const a=state.history.findLast(x=>x.i===i&&!x.oldReview)
-  return '<section><b>'+(a?a.value+'%':state.complete?'Optional':'—')+'</b>'+info.heading+' · '+name+'</section>'
+  return '<section><b>'+(a?.self?'Saved':a?a.value+'%':state.complete?'Optional':'—')+'</b>'+info.heading+' · '+name+'</section>'
  }).join(''),[['Restart lesson',()=>openLesson(id,true)],...(c.cumulative&&state.parked?[['Your studies',reviewGallery]]:[]),...(state.project?[['View saved project',()=>showArtwork(state.project.lines)]]:[]),['Close']])
 }
 function reviewGallery(){

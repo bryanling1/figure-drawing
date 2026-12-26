@@ -29,6 +29,9 @@ summary{padding:18px 16px;cursor:pointer;font-weight:650}
 summary small{float:right;font-weight:500}
 .item{width:100%;background:none;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 18px;font-weight:500;white-space:normal}
 .item small{margin-left:auto;white-space:nowrap}.item:hover{background:#27343b}.item.end{color:var(--mint)}
+.star-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.star-row .item{min-width:0;border:0;border-radius:9px;background:#26323a}
+button.recall-star[aria-pressed=true]{color:#ffd38b}
 #net{font-size:12px;color:var(--dim);text-align:center;padding:0 0 20px}
 body:has(#editor:not([hidden])) #net{display:none}
 #editor{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}

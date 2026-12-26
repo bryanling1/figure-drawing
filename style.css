@@ -354,8 +354,10 @@ dialog:has(.referenceLabels) .figure{max-height:49dvh}
 #scaffold .completionLines{opacity:.46}
 .notes p.ratioNote{border-left:3px solid var(--edge);padding-left:12px;margin-top:14px;font-size:15px}
 .ratioNote b{display:block;margin-bottom:4px}
-#starRecall{padding:4px 9px;margin-right:5px;color:var(--blue);min-height:40px}
-#starRecall[aria-pressed=true]{background:#ffe4a1;color:#673d00}
+:is(#starRecall,#starAfterCheck){padding:4px 9px;color:var(--blue);min-height:40px;white-space:nowrap}
+:is(#starRecall,#starAfterCheck)[aria-pressed=true]{background:#ffe4a1;color:#673d00}
+.characterChecklist{display:grid;gap:14px;padding:10px 0}
+.characterChecklist label{display:flex;gap:10px;align-items:baseline}
 #stars button{width:100%;height:auto;justify-content:flex-start;text-align:left;padding:12px 6px}
 
 .contextRail{float:right;display:flex;flex-direction:column;gap:5px;align-items:stretch;margin:0 0 7px 12px}

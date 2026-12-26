@@ -10,29 +10,22 @@ p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,160))})
 await p.goto((process.env.STUDIO_URL||'http://127.0.0.1:4173/')+'draw.html')
 const click=id=>p.locator('#'+id).click()
 await p.waitForSelector('.hero')
-assert.equal(await p.locator('.item').count(),319)
-assert.equal(await p.locator('details .item:last-child').filter({hasText:'Memory review'}).count(),51)
-assert(await p.evaluate(()=>new Set(sequence).size===course.length&&sequence.length===course.length&&order.every(j=>{
- const ids=chapterIds(j),project=course[ids.at(-2)]
- const drills=sets[ids.at(-1)]
- if(!course[ids.at(-1)].cumulative||drills.some(t=>t[4]!=='memory'||t[2].teach||!t[1]))return false
- if(drills.some(([,,s,paths])=>s.guides.length||s.context.length||!s.groups.length||
-    s.groups.reduce((n,g)=>n+g.count,0)!==paths.length||s.strokeNames.length!==paths.length))return false
- if(order.indexOf(j)>=order.indexOf(5)&&new Set(drills.map(t=>t[2].area)).size!==4)return false
- if(!['Front','Back','Side','Three-quarter'].every(angle=>drills.some(t=>t[2].viewpoint===angle+' view')))return false
- if(order.indexOf(j)>=order.indexOf(19)){
-  const faces=drills.filter(t=>t[2].source===77)
-  if(faces.length!==3||faces[0][2].strokeNames.indexOf('Eye level')>faces[0][2].strokeNames.findIndex(n=>/socket/i.test(n)))return false
- }
- return ids.every((i,n)=>sequence[sequence.indexOf(ids[0])+n]===i)&&project.views.length>=2&&
-  project.views.every(v=>v.parts[1].base.join()===v.base.concat(v.parts[0].paths).join()&&
-   v.paths.join()===v.parts.flatMap(s=>s.paths).join())
-})))
+assert.equal(await p.locator('.item').count(),229)
+assert.equal(await p.locator('.item').filter({hasText:/Memory review|Chapter project/}).count(),0)
+assert(await p.evaluate(()=>{
+ data.last=268
+ data.lessons[268]={complete:true,index:1,phase:'done',history:[],queue:[]}
+ home()
+ return by('home').querySelector('.hero [data-id]').dataset.id==='0'&&
+  by('home').innerText.includes('0 of 229 lessons complete')&&data.lessons[268].complete
+}))
+assert(await p.evaluate(()=>new Set(sequence).size===229&&sequence.every(i=>sets[i]?.length&&!(i>=projectStart&&i<255))&&
+ order.slice(-3).every(j=>chapterIds(j).length===4&&chapterIds(j).every(i=>course[i].views.length===2))))
 assert.equal(await p.locator('#timer,#pause').count(),0)
-await p.evaluate(()=>openLesson(207,true))
-assert.equal(await p.locator('.projectPreview .present').innerText(),'Front view')
+await p.evaluate(()=>openLesson(advancedStart,true))
+assert.equal(await p.locator('.projectPreview .present').innerText(),'Turn right')
 await p.locator('.projectPreview').tap()
-assert.equal(await p.locator('.projectGallery svg').count(),3)
+assert.equal(await p.locator('.projectGallery svg').count(),2)
 await p.screenshot({path:'chapter-views.png'})
 await p.getByRole('button',{name:'Close',exact:true}).click()
 await p.screenshot({path:'chapter-project.png'})
@@ -49,7 +42,8 @@ const report=await p.evaluate(()=>{
  const report={total:0,paths:0,bad:[]}
  const seen=new Set()
  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
- for(const [i,list] of sets.entries()){
+ for(const i of sequence){
+  const list=sets[i].filter(t=>!t[2].independent)
   if((!course[i].cumulative&&list.length<16)||list.at(-1)[4]!=='memory'||list.filter(t=>t[2].delayed).length<3||new Set(list.map(t=>t[3].join())).size<4)report.bad.push(i)
   for(const [label,prompt,s,ds,mode] of list){
    report.total++
@@ -68,17 +62,23 @@ const report=await p.evaluate(()=>{
 console.log(report)
 assert.deepEqual(report.bad,[])
 assert(await p.evaluate(()=>sets[151].filter(t=>t[2].teach).length===10))
-await p.evaluate(()=>openLesson(reviewStart,true))
-await click('memoryHint')
-assert(await p.evaluate(()=>modal.querySelectorAll('svg path').length===task[3].length&&!graded&&by('nextSection').disabled))
-await p.locator('.poseSteps summary').first().click()
-await p.locator('[data-line="0"]').click()
-assert(await p.locator('[data-line="0"]').evaluate(el=>el.classList.contains('marked')))
-await p.getByRole('button',{name:'Back to drawing',exact:true}).click()
+await p.evaluate(()=>{
+ const i=advancedStart+11
+ openLesson(i,true)
+ state.index=tasks.length-1
+ state.phase='draw'
+ render()
+})
+await click('check')
+assert(await p.locator('#result').getByText('Draw your character first.').isVisible())
 await p.mouse.move(425,230);await p.mouse.down();await p.mouse.move(510,360,{steps:12});await p.mouse.up()
-await click('back');await p.reload();await p.locator('.hero button').first().click()
-assert(await p.evaluate(()=>c.cumulative&&lines.length===1&&by('ref').hidden&&state.phase==='draw'))
-for(const i of [268,77,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({length:13},(_,i)=>255+i)]){
+await click('check')
+const finish=p.getByRole('button',{name:'Save finished character'})
+assert(await finish.isDisabled())
+for(const check of await p.locator('.characterChecklist input').all())await check.check()
+await finish.click()
+assert(await p.evaluate(()=>state.project.lines.length===1&&state.complete&&state.history.at(-1).self))
+for(const i of [77,0,8,35,86,151,165,203,255,256,260,267,319,326]){
  await p.evaluate(i=>openLesson(i,true),i)
  const count=await p.evaluate(()=>tasks.length)
  for(let k=0;k<count;k++){
@@ -125,6 +125,6 @@ for(const i of [268,77,0,8,35,86,151,165,203,207,215,216,241,254,...Array.from({
 await click('review')
 assert(await p.evaluate(()=>state.review&&state.queue.length===2))
 await click('back');await p.reload();await p.waitForSelector('.hero')
-assert.equal(await p.evaluate(()=>course.filter((_,i)=>isDone(i)).length),27)
+assert.equal(await p.evaluate(()=>sequence.filter(isDone).length),15)
 assert.deepEqual(errors,[])
 }finally{await browser.close()}
