@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio guide · Digital painting</title>
+<link rel="stylesheet" href="paint.css">
+<style>
+main{max-width:1000px;margin:auto;padding:24px clamp(16px,4vw,44px) 80px}
+h1,h2{letter-spacing:-.04em;margin:32px 0 12px}h1{font-size:clamp(32px,5vw,52px)}
+p,li{line-height:1.6;max-width:74ch;margin:10px 0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center;margin:24px 0}
+figure{margin:0;border-radius:18px;overflow:hidden;background:#fffaf6;border:1px solid var(--border)}
+canvas{width:100%;display:block;max-height:56vh;object-fit:contain}
+nav,div.controls{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+button{font-size:14px}input{display:block;width:100%;accent-color:var(--accent);height:40px;margin:0}
+details{background:var(--paper);border:1px solid var(--border);padding:16px 18px;border-radius:14px;margin:10px 0}
+summary{font-weight:650;cursor:pointer}summary::marker{color:var(--accent)}
+@media(max-width:670px){section{grid-template-columns:1fr;gap:.5rem}canvas{max-height:36vh}}
+</style>
+</head>
+<body><main>
+<a class="quiet" href="paint.html">← Digital painting</a>
+<h1>What changes on each layer?</h1>
+<p>Choose a study, then walk through the passes in order. Slide the opacity to zero to see the earlier work underneath. You can also check the shape of the new paint by itself.</p>
+<nav id="subjects" aria-label="Study"></nav>
+<section>
+<figure><canvas width="600" height="720" aria-label="Layer comparison"></canvas></figure>
+<div>
+<div class="eyebrow" id="view"></div>
+<nav id="phases" aria-label="Paint pass"></nav>
+<label for="amount">Pass opacity · <output id="opacity">100%</output></label>
+<input type="range" id="amount" min="0" max="100" value="100">
+<div class="controls"><button id="solo" aria-pressed="false">Isolate paint</button><button id="gray" aria-pressed="false">Check values</button><button id="angle">Next example ↻</button></div>
+<p id="reason" aria-live="polite"></p>
+</div>
+</section>
+<h2>From the studio to Clip Studio Paint</h2>
+<p>Artists arrange their layers in different ways. This sequence keeps each decision easy to change. In the lessons you get the earlier passes ready-made. On your own project, keep a copy of your work before merging layers.</p>
+<details open><summary>1 · Plan the light and clean up the lines</summary>
+<p>Sketch a small arrow pointing from the lamp toward your subject. Pick one light and one dark swatch. Shrink your sketch until the eyes are dots. Can you still tell which cheek faces the lamp? Move the dividing edge before adding smaller marks.</p>
+<p>On a separate layer, ink the silhouette and important overlaps with a tapered pen. Keep the line under the chin heavier than the ridge of the nose. A dark outline around every edge can flatten the face.</p></details>
+<details><summary>2 · Fill the local colors</summary>
+<p>Local color is the color you give an object before the scene lights change it. Set your ink as a reference layer with the lighthouse icon. Make a paint layer underneath. Set Fill to refer to the reference layer, then tap inside each shape.</p>
+<p>If color leaks through a gap, undo and close it with the pen. For a rough sketch, trace the shape with Lasso Fill. Check for pale seams by temporarily putting a dark layer underneath.</p></details>
+<details><summary>3 · Separate turning surfaces from cast shadows</summary>
+<p>Create a layer above your flats and use Clip to Layer Below. The painted silhouette now limits where the shading can appear. Try Multiply with a muted colored shadow. If skin looks dirty, lighten the shadow swatch and reduce opacity.</p>
+<p>The cheek turns gradually, so soften the boundary with a soft brush. Hair blocking light makes a cast shadow across the forehead. Give it a sharp edge near the hair and soften it as the gap widens. Keep a thin dark strip where surfaces touch.</p></details>
+<details><summary>4 · Bounce light into the shadows</summary>
+<p>Imagine a red scarf under a chin. Its reflected light warms the underside of the jaw. Sample the scarf, lower the brush opacity and add a narrow band inside the shadow. Leave the contact under the chin dark. Switch to grayscale to check that the bounce still sits below the lit cheek in brightness.</p></details>
+<details><summary>5 · Describe the material with highlights</summary>
+<p>Use a broad, quiet light shape for skin. For a glossy eye, keep a small sharp reflection that can cross the pupil. For hair, break the highlight at the edges of a few locks. Screen can lift the existing color gently. A hard pen on Normal gives you precise control over the brightest accent.</p></details>
+<details><summary>6 · Color the ink and choose a focal point</summary>
+<p>Lock transparent pixels on the ink layer. Brush a darker version of the nearby color into the line. Keep the lashes crisp and ease the contrast along the lit cheek. Zoom out. If the ear grabs more attention than the eyes, reduce its local contrast before adding more detail.</p></details>
+<details><summary>7 · Let the brightest marks bloom</summary>
+<p>Bloom is a soft halo around an intense light. Copy just your strongest highlights onto a separate layer and keep the sharp originals. Use Filter → Blur → Gaussian Blur on the copy. Try Add (Glow) or Screen, then lower opacity until the sharp center reads clearly. Unclip the halo if light should spill beyond the silhouette.</p>
+<p>Toggle the halo off. If the face becomes easier to read, erase the glow near important features or lower its opacity. Skip bloom entirely under soft, even light.</p></details>
+<h2>Further reading</h2>
+<p>These external guides need an internet connection. The comparison above and the course examples work offline.</p>
+<ul>
+<li><a href="https://www.ctrlpaint.com/library-">Ctrl+Paint’s foundation lessons</a> cover brush control, values and edge quality.</li>
+<li><a href="https://tips.clip-studio.com/en-us/articles/9682">Mimochi’s illustration process</a> follows color choices from flats through final rendering.</li>
+<li>The Clip Studio Paint manual explains <a href="https://help.clip-studio.com/en-us/manual_en/180_layers/Reference_layers.htm">reference layers</a>, <a href="https://help.clip-studio.com/en-us/manual_en/180_layers/Other_layer_settings.htm">clipping and transparency</a> and <a href="https://help.clip-studio.com/en-us/manual_en/180_layers/Blending_modes.htm">blend modes</a>.</li>
+<li><a href="https://tips.clip-studio.com/en-us/articles/8789">KJTower’s lighting tutorial</a> shows how to combine a sharp source with a blurred glow.</li>
+</ul>
+</main>
+<script type="module">
+import {chapters,renderStudy} from './paint-course.js'
+try{if(JSON.parse(localStorage.paintV1||'{}').theme==='dark')document.documentElement.dataset.theme='dark'}catch{}
+const el=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const lessons=chapters.flatMap(c=>c.lessons)
+const sets=[['Nose',96],['Ear',84],['Hair',118],['Eye',95],['Metal',182]].map(([name,id])=>({
+ name,passes:lessons.filter(l=>l.examples[0].topicId===id)
+})).filter(s=>s.passes.length)
+let subject=0,pass=0,angle=0,art,example
+const pressed=id=>el(id).getAttribute('aria-pressed')==='true'
+function redraw(){
+ ctx.clearRect(0,0,600,720)
+ const solo=pressed('solo')
+ if(!solo)ctx.drawImage(art.base,0,0)
+ ctx.save()
+ if(!solo)ctx.globalCompositeOperation=example.blend
+ ctx.globalAlpha=el('amount').value/100
+ ctx.drawImage(art.target,0,0)
+ ctx.restore()
+ if(!solo)ctx.drawImage(art.lines,0,0)
+ canvas.style.filter=pressed('gray')?'grayscale(1)':''
+ el('opacity').value=el('amount').value+'%'
+}
+function options(id,items,active,select){
+ el(id).replaceChildren(...items.map((label,i)=>{
+  const button=document.createElement('button')
+  button.textContent=label
+  button.setAttribute('aria-pressed',i===active)
+  button.onclick=()=>{select(i);update()}
+  return button
+ }))
+}
+function update(){
+ const {passes}=sets[subject]
+ pass=Math.min(pass,passes.length-1)
+ const lesson=passes[pass]
+ example=lesson.examples[angle%lesson.examples.length]
+ art=renderStudy(example)
+ options('subjects',sets.map(s=>s.name),subject,i=>subject=i)
+ const labels={flats:'Base color',form:'Form shadow',cast:'Cast shadow',bounce:'Reflected light',light:'Direct light',shine:'Highlights',detail:'Details',bloom:'Bloom'}
+ options('phases',passes.map((l,i)=>(i+1)+' · '+(labels[l.phase]||l.title)),pass,i=>pass=i)
+ el('reason').textContent=example.why
+ el('view').textContent=[example.title,example.view,example.lighting].filter(Boolean).join(' · ')
+ el('amount').value=100
+ redraw()
+}
+el('amount').oninput=redraw
+for(const id of ['solo','gray'])el(id).onclick=()=>{el(id).setAttribute('aria-pressed',!pressed(id));redraw()}
+el('angle').onclick=()=>{angle++;update()}
+update()
+</script></body></html>

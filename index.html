@@ -4,6 +4,9 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script defer src="shell.js"></script><title>Learn Everything</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#192439;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1040px;margin:auto;padding:clamp(20px,5vw,64px)}header,section,footer{display:flex;align-items:center;gap:12px}header{font-weight:730;font-size:20px;letter-spacing:-.7px}img{border-radius:13px}small{font-size:13px;color:#576272;font-weight:500}header small{margin-left:auto}button{cursor:pointer;padding:10px;border-radius:10px;background:#192439;color:white;border:none}h1{margin:clamp(46px,9vh,104px) 0 30px;font-size:clamp(36px,6vw,62px);letter-spacing:-.055em;line-height:1.04}section{gap:24px}a{display:block;color:inherit;text-decoration:none;flex:1;min-width:0;background:white;border:1px solid #19243916;box-shadow:0 6px 18px #14234406;border-radius:24px;overflow:hidden;transition:transform .2s}a:hover{transform:translateY(-3px)}svg{display:block;width:100%}article{padding:24px}h2{letter-spacing:-1px;font-size:26px;margin:6px 0 20px}footer{justify-content:space-between}b{font-size:24px}progress{display:block;accent-color:#315bdc;height:8px;width:100%;margin-bottom:10px}a+a progress{accent-color:#088574}@media(max-width:690px){section{display:grid}header{flex-wrap:wrap}h1{margin:32px 0 20px}article{padding:18px}svg{max-height:200px}}@media(prefers-color-scheme:dark){body{background:#101827;color:#f6f7ff}a{background:#202d41}small{color:#bbc7d9}}
+main{max-width:1180px}section{align-items:stretch;gap:18px}section a{display:flex;flex-direction:column}article{display:flex;flex:1;flex-direction:column}article small{line-height:1.5}h2{font-size:clamp(21px,2.1vw,26px)}progress{margin-top:auto}a.paint progress{accent-color:#ad4d68}
+@media(max-width:960px){main{padding:24px}article{padding:16px}section{gap:12px}article>small{min-height:42px}}
+@media(max-width:740px){section{display:grid;grid-template-columns:1fr}article>small{min-height:0}svg{max-height:200px}}
 </style></head><body><main>
 <header><img src="icon-192.png" width="46" height="46" alt="">Learn Everything<small id="offline">Preparing offline copy…</small><button hidden id="install">Apply update</button></header>
 <h1>Choose a studio</h1><section>
@@ -13,8 +16,33 @@
 <article><small>51 chapters · Apple Pencil & mouse</small><h2>Figure drawing</h2><progress></progress><footer><small></small><b>↗</b></footer></article></a>
 <a href="music.html"><svg viewBox="0 0 440 248" style="background:#162f35"><defs><pattern id="grid" width="32" height="18" patternUnits="userSpaceOnUse"><path d="M32 0H0V18" stroke="#335054" fill="none"/></pattern></defs><path fill="url(#grid)" d="M0 0H440V248H0Z"/><g fill="none" stroke-linecap="round" stroke-width="11"><path stroke="#8cf1cf" d="M39 153h47m18 -36h47m17 -36h80m18 18h15m17 18h14m17 -54h80"/><path stroke="#489585" d="M39 207h112m17 -18h112m18 -18h111M39 171h112m17 -18h112m18 -18h111"/></g><path d="M231 0V248" stroke="#feb75a" stroke-width="2"/><path fill="#feb75a" d="M218 0h26l-13 17Z"/></svg>
 <article><small>FL Studio · Interactive piano roll</small><h2>Music production</h2><progress></progress><footer><small></small><b>↗</b></footer></article></a>
+<a class="paint" href="paint.html"><svg viewBox="0 0 440 248" aria-hidden="true" style="background:#ffceba">
+<defs><linearGradient id="iris" x2="0" y2="1"><stop stop-color="#312452"/><stop offset=".56" stop-color="#9c4771"/><stop offset="1" stop-color="#ffb76e"/></linearGradient><clipPath id="eye"><path d="M55 150Q204 24 376 118Q258 271 55 150Z"/></clipPath></defs>
+<path fill="#f49b91" d="M0 41Q127 150 236 51L440 0V127L365 99Q168 67 56 157L0 134Z"/>
+<g clip-path="url(#eye)"><rect width="440" height="248" fill="#fff5ea"/><circle cx="218" cy="125" r="87" fill="url(#iris)" stroke="#422041" stroke-width="9"/><ellipse cx="219" cy="115" rx="41" ry="62" fill="#39203f"/>
+<path d="M40 160Q220 69 393 149V32H40Z" fill="#251645" opacity=".29"/><path d="M161 162Q212 206 277 156Q233 234 161 162" fill="#ffca70"/><g fill="#fff"><ellipse cx="167" cy="112" rx="21" ry="15"/><circle cx="190" cy="133" r="6"/><circle cx="278" cy="152" r="10"/></g></g>
+<path fill="#39203f" d="M47 158Q150 30 336 84L378 69L356 92L411 80L371 123Q194 39 47 158M291 180Q322 173 364 138Q344 180 291 180M81 61Q169 -2 316 25Q201 20 81 61"/>
+<path fill="#7e3859" d="M0 0H102L0 177ZM440 0H373L440 231Z"/><path fill="#b55172" d="M21 0H78L0 138ZM440 0H400L440 129Z"/></svg>
+<article><small>Anime illustration · Layer studies</small><h2>Digital painting</h2><progress></progress><footer><small></small><b>↗</b></footer></article></a>
 </section></main><script>
-addEventListener('pageshow',()=>{const d=JSON.parse(localStorage.drawingCourse||'{}'),m=JSON.parse(localStorage.productionV1||'{}')
-document.querySelectorAll('article').forEach((card,i)=>{const count=i?Object.keys(m.done||{}).length:Object.values(d.lessons||{}).filter(x=>x.complete).length
-const bar=card.querySelector('progress');bar.max=i?357:319;bar.value=count;card.querySelector('footer small').textContent=count+' of '+bar.max+' completed'})})
+function progress(href,key,max,lessons){
+ const card=document.querySelector('a[href="'+href+'"] article')
+ let record={}
+ try{record=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+ const count=lessons?lessons(record):Object.keys(record.done||{}).length
+ const bar=card.querySelector('progress')
+ bar.max=max;bar.value=count;bar.setAttribute('aria-label',card.querySelector('h2').textContent+' completed')
+ card.querySelector('footer small').textContent=count+' of '+max+' completed'
+}
+addEventListener('pageshow',async()=>{
+ progress('draw.html','drawingCourse',319,d=>Object.values(d.lessons||{}).filter(x=>x.complete).length)
+ progress('music.html','productionV1',357)
+ try{
+  const {chapters}=await import('./paint-course.js')
+  const lessons=chapters.flatMap(c=>c.lessons)
+  progress('paint.html','paintV1',lessons.length,p=>lessons.filter(l=>p.done?.[l.id]).length)
+ }catch{
+  document.querySelector('.paint footer small').textContent='Reconnect to download lessons'
+ }
+})
 </script></body></html>

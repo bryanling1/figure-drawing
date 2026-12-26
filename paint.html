@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f6f2ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Learn Everything">
+  <title>Digital painting · Learn Everything</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="paint.css">
+  <link rel="stylesheet" href="paint-engine.css">
+  <script defer src="icons.js"></script>
+  <script defer src="shell.js"></script>
+  <script type="module" src="paint.js"></script>
+</head>
+<body>
+  <main id="paint-home">
+    <header class="library-header">
+      <a class="quiet" href="index.html">← All courses</a>
+      <span class="library-links"><span id="offline" role="status"></span><button id="install" hidden>Apply update</button><button id="settings">Settings</button></span>
+    </header>
+    <section class="paint-hero" aria-labelledby="course-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Interactive course</p>
+        <h1 id="course-title">Digital painting</h1>
+        <p>Build an anime painting one pass at a time, from clean fills to light, texture and finishing.</p>
+        <div class="hero-actions"><button class="primary" id="resume-course">Start course →</button><a href="paint-guide.html">Studio guide ↗</a></div>
+      </div>
+      <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+    </section>
+    <section class="syllabus" aria-labelledby="syllabus-title">
+      <header class="syllabus-header">
+        <div><h2 id="syllabus-title">Course lessons</h2><label class="overall" for="course-progress"><span id="progress-label"></span><progress id="course-progress"></progress></label></div>
+        <label class="search-label"><span class="sr-only">Find a lesson</span><input type="search" id="search-lessons" placeholder="Find a lesson…"></label>
+      </header>
+      <div id="chapter-list"></div>
+    </section>
+  </main>
+
+  <main id="paint-lesson" hidden>
+    <header class="lesson-header">
+      <button id="back-to-course">← Course</button>
+      <div class="section-progress">
+        <b id="lesson-label"></b>
+        <progress id="lesson-progress" aria-label="Lesson progress"></progress>
+        <span id="section-count"></span>
+      </div>
+      <button id="fullscreen" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+    </header>
+    <div id="lesson-content"></div>
+    <nav class="lesson-nav" aria-label="Lesson sections">
+      <button id="previous-step" aria-label="Previous section" title="Previous section">‹</button>
+      <button id="step-list">Sections</button>
+      <button id="next-step" aria-label="Next section" title="Next section">›</button>
+    </nav>
+  </main>
+  <dialog id="paint-dialog" aria-labelledby="dialog-title">
+    <header class="dialog-header"><h2 id="dialog-title"></h2><button id="close-dialog">Close</button></header>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

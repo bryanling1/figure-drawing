@@ -1,8 +1,8 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
+import {assets} from './assets.mjs'
 const files={'/':'index.html'}
-for(const file of ['draw.html','music.html','music.css','music.js','lessons.js','audio.js','shell.js'])files['/'+file]=file
-for(const file of ['index.html','app.js','style.css','pose.png','icons.js','sw.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'])files['/'+file]=file
+for(const file of [...assets,'sw.js'])files['/'+file]=file
 createServer(async(req,res)=>{
  const file=files[req.url.split('?')[0]]
  if(typeof file!=='string')return res.writeHead(404).end()
