@@ -1501,7 +1501,7 @@ function makeTasks(c,i){
  const result=[]
  const add=(s,mode,teach=false,delayed=false)=>{
   const heading=delayed?'Recall':({trace:'Trace',copy:'Copy',memory:'Memory'})[mode]
-  const prompt=mode==='memory'?memoryPrompt(i,s):(mode==='trace'?'Trace the blue strokes in order.':'Copy the blue strokes. Tap to enlarge.')
+  const prompt=mode==='memory'?'':mode==='trace'?'Trace the blue strokes in order.':'Copy the blue strokes. Tap to enlarge.'
   result.push([s.label,prompt,{...s,teach,heading,delayed},s.paths,mode])
  }
  const recall=s=>add(s,'memory',false,true)
@@ -3603,7 +3603,6 @@ for(const [i,list] of sets.entries()){
    for(const field of ['guides','context'])s[field]=s[field].map(([n,d])=>[label(n),d])
    sources.set(s.label,s)
   }
-  if(t[4]==='memory')t[1]=memoryPrompt(i,s)
  }
 }
 function viewText(s){
@@ -4326,42 +4325,116 @@ function bindContext(s){
   }
  }
 }
-function memoryPrompt(i,s){
- if(i===259){
-  const start=s.view+' · Back view. '
-  if(s.parts)return start+'Draw both hip ridges from the dimples to the waist, then both outer hips down to thigh level.'
-  return start+(s.term==='hip ridges'?'Draw just the two bony arcs from the corners of the small triangle up and out to the waist.':'Keep the two arcs. Draw only the outer edges from their tips down to thigh level.')
+
+const recallSubjects={
+ 0:'Straight lines and sweeping curves',2:'Torso silhouette',3:'Shapes in proportion',6:'Guide curves on a sphere',
+ 7:'Overlapping ends of a tube',8:'Gesture of a lunging figure',9:'Legs carrying the weight',10:'Shoulder and hip tilt',
+ 12:'Standing figure proportions',14:'Bending or twisting torso',15:'Figure built from simple shapes',
+ 20:'Head construction',21:'Facial proportions',22:'Head turning in space',32:'Figure from a photo',
+ 33:'Character turnaround',34:'Figure in motion',35:'Clothed figure in motion',
+ 37:'Long neck muscles',39:'Hollow between the collarbones',40:'Ridges of the shoulder blades',
+ 41:'Lower tips of the shoulder blades',42:'Upper back muscle planes',43:'Shoulder blade rotation',
+ 45:'Front abdominal muscles',46:'Divisions across the belly',47:'Side abdominal muscles',
+ 48:'Upper breast attachment curves',49:'Lower breast folds',50:'Curves across the breasts',51:'Chest with one arm raised',
+ 52:'Broad back muscles',54:'Top ridges of the pelvis',55:'Triangle at the base of the spine',
+ 58:'Outer forearm muscle',59:'Forearm turning at the wrist',61:'Outer hip muscle',62:'Diagonal muscle across the thigh',
+ 63:'Inner thigh muscle',65:'Front edge of the shin',66:'Calf muscles',68:'Belly shape under gravity',70:'Seated hip and thigh',
+ 71:'Skin stretched over bone',72:'Compact standing figure',73:'Long-limbed figure',74:'Child figure proportions',
+ 75:'Posture of an older figure',80:'Head tilted upward',81:'Head tilted downward',82:'Head tipped sideways',83:'Back of the head and neck',
+ 84:'Outer ear rim and lobe',85:'Fold of the outer ear rim',86:'Forked inner ridge of the ear',87:'Ear hollow and flap',
+ 96:'Nose bridge planes',97:'Nose tip structure',98:'Outer curves of the nostrils',99:'Nostril openings and dividing wall',
+ 132:'Thumb pad',133:'Pad beneath the little finger',136:'Finger joint proportions',139:'Tendons on the back of the hand',
+ 148:'Walking figure at foot contact',149:'Walking figure with weight lowered',150:'Walking figure at the passing step',
+ 151:'Running figure',152:'Crouched figure ready to jump',153:'Figure pushing off into a jump',154:'Figure at the top of a jump',
+ 155:'Landing figure',156:'Figure pushing against a wall',157:'Figure pulling a rope',158:'Figure carrying a load',159:'Figure turning into a punch',
+ 168:'Boundary between light and shadow',174:'Soft edge of a cast shadow',175:'Edges fading into shadow',
+ 186:'Simplified mouth shapes',196:'Figures against a shared horizon',197:'Figure seen from low down',198:'Figure seen from high up',
+ 200:'Comic panels read from right to left',201:'Figure with space for a speech balloon',202:'Costume details across views',
+ 203:'A silent comic sequence',319:'Head and shoulders turning in opposite directions',320:'Expression and direction of gaze',
+ 321:'Hair grouped into large locks',322:'Windblown hair and ribbons',323:'Torso and hips turning in opposite directions',
+ 325:'Cloth folds under tension',327:'Line weight around the face and costume',328:'Silhouette with gaps around the hair',
+ 329:'Framed character portrait',330:'Finished character line art'
+}
+function recallSubject(i){
+ const original=course[i]?.name
+ if(!original)return 'Figure study'
+ return (recallSubjects[i]||original).replace(/^Male & female · /,'').replaceAll(' & ',' and ')
+}
+function recallName(name){
+ const side=name.match(/^(Left|Right) · (.+)$/i)
+ const clean=side?side[1]+' '+side[2].replace(/^(Near|Far) /i,'').toLowerCase():name
+ return clean.replace(/\s*·\s*/g,' ').replace(/\begg around the ribs\b/gi,'rib cage as an egg shape')
+  .replace(/\bgluteus medius\b/gi,'outer hip muscle')
+  .replace(/\bsternomastoid\b/gi,'long neck muscle').replace(/\bscapula\b/gi,'shoulder blade')
+  .replace(/\bantihelix\b/gi,'inner ridge of the ear').replace(/\btragus\b/gi,'flap at the ear opening')
+  .replace(/\bconcha\b/gi,'ear hollow')
+}
+function recallAction(name){
+ const clean=recallName(name)
+ if(/^(Draw |Add |Join |Trace |Mark |Place |Connect )/i.test(clean))return clean
+ const lower=clean[0].toLowerCase()+clean.slice(1)
+ const edge=lower.match(/^((?:left|right|far|near)(?: neck)?|temple|palm|wrist) to (.+)$/)
+ if(edge)return 'Draw from the '+edge[1]+' to the '+edge[2]
+ return 'Draw the '+lower
+}
+function recallPose(i,s){
+ let pose=(s.view||s.label).replace(/^\d+ · /,'')
+ if(pose===course[i]?.name||pose===s.viewpoint||/^(Front|Back|Side|Three-quarter|Profile)( view)?$/i.test(pose))return ''
+ if(s.frame!==undefined){
+  const [stage,stride]=pose.split(' · ')
+  return [stride,stage?.toLowerCase()].filter(Boolean).join(' at ')
  }
- const count=s.paths.length
- const total=count+' stroke'+(count===1?'':'s')
- if(i===216){
-  const up=s.view==='One arm raised'
-  const pose=up?'Left arm raised':'Both arms down'
-  if(s.parts)return pose+'. Draw both upper attachments'+(up?', the lifted arm':'')+', both lower breast folds and both surface guides ('+total+').'
-  if(s.term.startsWith('attach'))return pose+'. Draw the two upper breast curves across the upper half of the rib cage oval'+(up?' and the raised left arm':'')+'. Leave the lower folds out.'
-  return pose+'. Keep the upper attachments. Add both lower breast folds and a curved surface guide across each breast ('+total+').'
- }
+ if(course[i]?.advanced)return s.term||''
+ if(s.original!==undefined||!s.view&&!applications[i]?.some(a=>a.label===s.label)&&!s.extra)return ''
+ return pose.replace(/^Male · /,'Male, ').replace(/^Female · /,'Female, ')
+}
+function recallDescription(i,s){
+ const subject=recallSubject(i)
+ if(s.groups)return {title:[s.viewpoint,s.label].filter(Boolean).join(' · '),groups:[{names:s.strokeNames}]}
  if(s.label==='Compare both'){
-  const [a,b]=applications[i]
-  return course[i].name+' · Top: '+a.label+' ('+a.paths.length+'). Bottom: '+b.label+' ('+b.paths.length+').'
+  const examples=applications[i]
+  const sameView=examples[0].viewpoint===examples[1].viewpoint
+  const groups=examples.map((example,k)=>{
+   const panel=k?'Bottom':'Top',side=recallPose(i,example)
+   return {label:[panel,sameView?'':example.viewpoint,side].filter(Boolean).join(' · '),
+    names:s.strokeNames.filter(name=>name.startsWith(panel+' · ')).map(name=>name.slice(panel.length+3))}
+  })
+  return {title:[sameView?examples[0].viewpoint:'',subject+' in two studies'].filter(Boolean).join(' · '),groups}
  }
- const names=s.strokeNames.map(n=>n.toLowerCase())
- let target=names.join(' · ')
- if(count===2&&names[0].startsWith('left ')&&names[1]==='right '+names[0].slice(5))target='left and right '+names[0].slice(5)
- if(target.length>102){
-  if(s.parts)target=s.parts.map(p=>p.term).join(' and ')
-  else if(s.term)target=s.text
-  else if(s.original==null&&s.label===course[i].name)target=course[i].steps.map(p=>p.label).join(' · ')
-  else target=s.text||target
+ const pose=recallPose(i,s)
+ const side=s.side&&!pose.toLowerCase().includes(s.side.toLowerCase())?'Their '+s.side.toLowerCase().replace(/ side near$/,' side closest'):''
+ const title=[s.viewpoint,subject,pose,side].filter(Boolean).join(' · ')
+ return {title,groups:[{names:s.strokeNames}]}
+}
+function renderRecallSteps(description){
+ const container=by('recallSteps')
+ container.replaceChildren()
+ for(const {label,names} of description.groups){
+  if(label){
+   const heading=document.createElement('div')
+   heading.className='recallPanelLabel'
+   heading.textContent=label
+   container.append(heading)
+  }
+  const list=document.createElement('ul')
+  for(const name of names){
+   if(!name)continue
+   const entry=document.createElement('li')
+   entry.textContent=recallAction(name)
+   list.append(entry)
+  }
+  container.append(list)
  }
- return total+' · '+target
 }
 function recallList(s){
- let rows=''
- for(const [k,name] of s.strokeNames.entries())rows+='<li>'+name+'</li>'
- const given=[...s.guides,...s.context].map(([name])=>name).join(' · ')
- const background=given?'<details><summary>Already drawn</summary><p>'+given+'</p></details>':'<p>'+(s.photo?'Use the photo underneath.':'Blank canvas. Draw at any size.')+'</p>'
- popup('From memory · '+viewText(s),'<div class="recallList"><h3>'+c.name+' · '+s.label+'</h3><h3>Draw these strokes</h3><ol>'+rows+'</ol>'+background+'</div>',[['Close']])
+ const given=[...s.guides,...s.context].map(([name])=>name)
+ const body=document.createElement('ul')
+ for(const name of given){
+  const row=document.createElement('li')
+  row.textContent=name
+  body.append(row)
+ }
+ popup('Starter lines','<div class="recallList">'+body.outerHTML+'</div>',[['Close']])
 }
 
 // Keep original scores and map in-progress drawings to matching exercises.
@@ -4692,7 +4765,8 @@ function home(){
 // A demonstration and its exercise are independent stops in reading order.
 function sections(){
  return tasks.flatMap(([label,,info],index)=>{
-  const draw={index,phase:'draw',label,kind:info.heading}
+  const memory=tasks[index][4]==='memory'&&!info.pending
+  const draw={index,phase:'draw',label:memory?recallDescription(info.source??id,info).title:label,kind:info.heading}
   return info.teach?[{...draw,phase:'teach',kind:'Watch'},draw]:[draw]
  })
 }
@@ -4773,9 +4847,8 @@ function chooseRecall(i,previous,random=Math.random){
 }
 function revisit(key){
  const {i,t}=recallBank.get(key)
- const s=t[2],label=course[i].name===s.label?s.label:course[i].name+' · '+s.label
- const prompt=(s.text&&s.text.length<170?s.text+' ':'')+t[1]
- return [label,prompt,{...s,source:i,starKey:key,label,teach:false,delayed:false,heading:'Earlier lesson'},t[3],'memory']
+ const s=t[2],label=recallDescription(i,s).title
+ return [label,'',{...s,source:i,starKey:key,teach:false,delayed:false,heading:'Earlier lesson'},t[3],'memory']
 }
 function lessonPlan(i,record){
  if(!pools.get(i))return sets[i]
@@ -4787,7 +4860,7 @@ function lessonPlan(i,record){
   if(!t[2].delayed)return
   const key=previous[result.length]
   result.push(recallBank.has(key)&&earlier.indexOf(key)<pools.get(i)?revisit(key):
-   ['From an earlier lesson','Random recall',{heading:'Mixed recall',pending:true},[],'memory'])
+   ['Earlier lesson','',{heading:'Earlier lesson',pending:true},[],'memory'])
  })
  if(!record.mixed){
   // Old indices describe the core lesson before insertion of new slots.
@@ -5926,7 +5999,7 @@ function reference(){
  by('memoryHint').hidden=(!c.cumulative&&!task[2].starKey)||graded
  ref.hidden=task[2].independent||task[4]==='memory'&&!graded
  ref.innerHTML=ref.hidden?'':picture(task[3],task[2].base)+icon('expand')
- const count=ref.querySelectorAll('.ink path').length
+ const count=task[4]==='memory'?0:ref.querySelectorAll('.ink path').length
  if(count)ref.insertAdjacentHTML('beforeend','<span class="strokeCount">'+count+(count===1?' stroke':' strokes')+'</span>')
 }
 by('memoryHint').onclick=by('ref').onclick=()=>{
@@ -5942,15 +6015,20 @@ by('memoryHint').onclick=by('ref').onclick=()=>{
 function load(){
  lines=state.draft?.lines||[];future=[];active=null;activeType=null;graded=false
  const s=task[2]
- by('mode').textContent=s.heading+' · '+viewText(s)
- by('title').textContent=s.label
- by('instruction').textContent=task[1]
+ const memory=task[4]==='memory',description=memory?recallDescription(s.source??id,s):null
+ by('brief').classList.toggle('isRecall',memory)
+ by('mode').textContent=memory?s.heading:s.heading+' · '+viewText(s)
+ by('title').textContent=description?.title||s.label
+ by('instruction').hidden=memory
+ by('instruction').textContent=memory?'':task[1]
+ by('recallSteps').hidden=!memory
+ if(memory)renderRecallSteps(description)
  document.querySelector('#brief .fullReference')?.remove()
  if(!s.groups&&!s.independent)by('mode').before(fullReference(s))
  by('regionPicker').hidden=!s.groups||!!daily||review||state.index>=tasks.length-1||state.index<state.unlocked
  by('regionPicker').onclick=arrangeRegion
- by('recallList').hidden=task[4]!=='memory'
- by('recallList').textContent=s.groups?'Parts':'Stroke list'
+ by('recallList').hidden=!memory||!s.groups&&!(s.guides.length||s.context.length)
+ by('recallList').textContent=s.groups?'Parts':'Starter lines'
  by('recallList').onclick=()=>s.groups?figureParts(false):recallList(s)
  reference()
  by('guide').style.transform=''
