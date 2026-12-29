@@ -8,7 +8,7 @@ createServer(async(req,res)=>{
  if(typeof file!=='string')return res.writeHead(404).end()
  try{
  const data=await readFile(file)
- res.setHeader('Content-Type',{'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','png':'image/png','webmanifest':'application/manifest+json'}[file.split('.').pop()])
+ res.setHeader('Content-Type',{'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','mjs':'text/javascript','png':'image/png','webp':'image/webp','webmanifest':'application/manifest+json'}[file.split('.').pop()])
  res.end(data)
  }catch{res.writeHead(500).end()}
-}).listen(Number(process.env.PORT||4173),'0.0.0.0')
+}).listen(Number(process.env.PORT||4173),process.env.STUDIO_HOST||'0.0.0.0')

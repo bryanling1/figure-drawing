@@ -2,19 +2,30 @@ import {chromium} from '@playwright/test'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {assets} from './assets.mjs'
+import {paintingProgressKey} from './dev/pilot.mjs'
+
+const subdirectory='/figure-drawing/'
+const files=new Map(assets.map(file=>[file,readFileSync(new URL(file,import.meta.url))]))
+files.set('sw.js',readFileSync(new URL('sw.js',import.meta.url),'utf8'))
+const type={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',png:'image/png',webp:'image/webp',webmanifest:'application/manifest+json'}
 let updated=false
+let interrupted=false
 const server=createServer((req,res)=>{
- const file=req.url.split('/').at(-1)||'index.html'
- if(!/^[\w.-]+\.(html|png|js|css|webmanifest)$/.test(file))return res.writeHead(404).end()
- const type={html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',webmanifest:'application/manifest+json'}
+ const path=new URL(req.url,'http://localhost').pathname
+ if(!path.startsWith(subdirectory))return res.writeHead(404).end()
+ const file=path.slice(subdirectory.length)||'index.html'
+ if(!files.has(file))return res.writeHead(404).end()
+ if(interrupted&&file==='dev/nose-reference.webp')return res.writeHead(503).end()
  res.setHeader('Content-Type',type[file.split('.').pop()])
- const raw=readFileSync(file)
- res.end(updated&&file==='sw.js'?raw.toString().replace("const release=","const release='updated'+"):raw)
+ res.setHeader('Cache-Control','no-store')
+ const raw=files.get(file)
+ res.end(updated&&file==='sw.js'?raw.replace("const release=","const release='updated'+"):raw)
 })
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const browser=await chromium.launch({channel:'chrome'})
 try{
- const url='http://localhost:'+server.address().port+'/figure-drawing/draw.html'
+ const url='http://localhost:'+server.address().port+subdirectory+'draw.html'
  const context=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true})
  // Keep test transfers off the user's system clipboard.
  let copied=''
@@ -25,6 +36,22 @@ try{
  const ready=()=>page.getByText('Ready offline',{exact:true}).waitFor({timeout:12000})
  await page.goto(url)
  await ready()
+ await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller))
+ const releaseCaches=()=>page.evaluate(async()=>{
+  const registration=await navigator.serviceWorker.ready
+  return (await caches.keys()).filter(key=>key.startsWith('figure-drawing:'+registration.scope+':'))
+ })
+ const [originalCache]=await releaseCaches()
+ assert(originalCache,'the clean install creates the real release cache')
+ const cachedFiles=await page.evaluate(async cache=>{
+  const keys=await (await caches.open(cache)).keys()
+  const scope=(await navigator.serviceWorker.ready).scope
+  return keys.map(key=>key.url.slice(scope.length)).sort()
+ },originalCache)
+ assert.deepEqual(cachedFiles,[...assets].sort())
+ for(const file of ['dev/preview.js','dev/lab.html','dev/pilot-test.mjs']) {
+  assert.equal((await context.request.get(new URL(file,url).href)).status(),404)
+ }
  await page.getByRole('button',{name:'Settings'}).tap()
  await page.locator('#night').tap()
  await page.reload()
@@ -85,7 +112,46 @@ try{
  await page.locator('#play').tap()
  await page.waitForSelector('#cursor')
  await page.locator('[data-c="exit"]').tap()
+ await page.locator('[data-c="free"]').first().tap()
+ await page.selectOption('#bars','4')
+ await page.locator('[data-c="exit"]').tap()
  await page.locator('a[href="./"]').tap()
+ await page.setViewportSize({width:1194,height:834})
+ await page.locator('a[href="paint.html"]').tap()
+ await page.waitForURL('**/figure-drawing/paint.html')
+ const screen=name=>page.locator(`[data-pilot-screen="${name}"]`).waitFor()
+ await screen('menu')
+ await ready()
+ assert.equal(await page.evaluate(key=>localStorage.getItem(key),paintingProgressKey),null)
+ await page.locator('[data-pilot-start="foundation"]').tap()
+ await screen('painting')
+ await page.locator('[data-pilot-next]').tap()
+ await screen('intro')
+ const master=await page.locator('[data-pilot-intro-image="target"] img').evaluate(async image=>{
+  await image.decode()
+  return new URL(image.currentSrc).pathname
+ })
+ assert.equal(master,subdirectory+'dev/nose-reference.webp')
+ await page.locator('[data-pilot-start="guided"]').tap()
+ await screen('painting')
+ await page.locator('#paint-canvas').waitFor()
+ const canvas=await page.locator('#paint-canvas').boundingBox()
+ const x=canvas.x+canvas.width/2,y=canvas.y+canvas.height/2
+ await page.locator('[data-tool="pen"]').tap()
+ await page.mouse.move(x-20,y)
+ await page.mouse.down()
+ await page.mouse.move(x+20,y+20,{steps:8})
+ await page.mouse.up()
+ await page.locator('#undo:enabled').waitFor()
+ const paintingState=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),paintingProgressKey)
+ assert(paintingState.completed.includes('foundation'))
+ await page.reload()
+ await screen('painting')
+ await page.locator('#undo:disabled').waitFor()
+ assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),paintingProgressKey),paintingState)
+ await page.goto(new URL('./',url).href)
+ await ready()
+ await page.setViewportSize({width:1024,height:768})
  await page.locator('a[href="draw.html"]').tap()
  await ready()
  assert.equal(await page.locator('.item').count(),229)
@@ -101,6 +167,16 @@ try{
  await ready()
  assert.equal(await page.evaluate(()=>data.lessons[0].draft.lines.length),1)
  updated=true
+ interrupted=true
+ await context.setOffline(false)
+ await page.getByText(/Download failed/).waitFor({timeout:12000})
+ assert(await page.locator('#applyRelease').isHidden())
+ assert((await releaseCaches()).includes(originalCache))
+ await context.setOffline(true)
+ await page.reload()
+ await ready()
+ assert.equal(await page.evaluate(()=>data.lessons[0].draft.lines.length),1)
+ interrupted=false
  await context.setOffline(false)
  await page.locator('#applyRelease').waitFor({timeout:12000})
  const applied=page.waitForEvent('load',{timeout:8000})
@@ -108,5 +184,15 @@ try{
  await applied
  await ready()
  assert.equal(await page.evaluate(()=>data.lessons[0].draft.lines.length),1)
- console.log('Offline launch, course, pose, draft, backup restore and update passed')
+ assert.deepEqual(await releaseCaches(),[originalCache.replace(/:([^:]+)$/,':updated$1')])
+ await context.setOffline(true)
+ await page.goto(new URL('music.html',url).href)
+ await page.locator('[data-c="free"]').first().tap()
+ assert.equal(await page.locator('#bars').inputValue(),'4')
+ await page.setViewportSize({width:1194,height:834})
+ await page.goto(new URL('paint.html',url).href)
+ await screen('painting')
+ await page.locator('#undo:disabled').waitFor()
+ assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),paintingProgressKey),paintingState)
+ console.log('First offline painting launch, session reset, backup restore, interrupted update and progress across releases passed')
 }finally{await browser.close();server.close()}

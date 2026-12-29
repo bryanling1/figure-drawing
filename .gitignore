@@ -6,3 +6,4 @@ hls-stage/
 *.tmp
 figure-backup*.json
 .env*
+.dev-artifacts/

@@ -1,33 +1,50 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172338"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Learn Everything">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script defer src="shell.js"></script><title>Learn Everything</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script defer src="shell.js"></script><script type="module" src="hub.mjs"></script><title>Learn Everything</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#192439;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1040px;margin:auto;padding:clamp(20px,5vw,64px)}header,section,footer{display:flex;align-items:center;gap:12px}header{font-weight:730;font-size:20px;letter-spacing:-.7px}img{border-radius:13px}small{font-size:13px;color:#576272;font-weight:500}header small{margin-left:auto}button{cursor:pointer;padding:10px;border-radius:10px;background:#192439;color:white;border:none}h1{margin:clamp(46px,9vh,104px) 0 30px;font-size:clamp(36px,6vw,62px);letter-spacing:-.055em;line-height:1.04}section{gap:24px}a{display:block;color:inherit;text-decoration:none;flex:1;min-width:0;background:white;border:1px solid #19243916;box-shadow:0 6px 18px #14234406;border-radius:24px;overflow:hidden;transition:transform .2s}a:hover{transform:translateY(-3px)}svg{display:block;width:100%}article{padding:24px}h2{letter-spacing:-1px;font-size:26px;margin:6px 0 20px}footer{justify-content:space-between}b{font-size:24px}progress{display:block;accent-color:#315bdc;height:8px;width:100%;margin-bottom:10px}a+a progress{accent-color:#088574}@media(max-width:690px){section{display:grid}header{flex-wrap:wrap}h1{margin:32px 0 20px}article{padding:18px}svg{max-height:200px}}@media(prefers-color-scheme:dark){body{background:#101827;color:#f6f7ff}a{background:#202d41}small{color:#bbc7d9}}
-main{max-width:1180px}section{align-items:stretch;gap:18px}section a{display:flex;flex-direction:column}article{display:flex;flex:1;flex-direction:column}article small{line-height:1.5}h2{font-size:clamp(21px,2.1vw,26px)}progress{margin-top:auto}
-@media(max-width:960px){main{padding:24px}article{padding:16px}section{gap:12px}article>small{min-height:42px}}
-@media(max-width:740px){section{display:grid;grid-template-columns:1fr}article>small{min-height:0}svg{max-height:200px}}
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--page:#f5f4ef;--card:#fff;--ink:#192439;--secondary:#576272;--border:#19243920;--focus:#315bdc;--track:#e7e9ee}
+body{margin:0;background:var(--page);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:clamp(20px,5vw,64px)}
+header,footer{display:flex;align-items:center;gap:12px}
+header{font-weight:730;font-size:20px;letter-spacing:-.7px;flex-wrap:wrap}
+header img{border-radius:13px}header small{margin-left:auto;letter-spacing:normal}
+small{font-size:13px;color:var(--secondary);font-weight:500}
+button{cursor:pointer;min-height:44px;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--page);border:0}
+h1{margin:clamp(46px,9vh,104px) 0 30px;font-size:clamp(36px,6vw,62px);letter-spacing:-.055em;line-height:1.04}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+section a{display:flex;flex-direction:column;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--border);box-shadow:0 6px 18px #1423440a;border-radius:24px;overflow:hidden;transition:transform .2s}
+section a:hover{transform:translateY(-3px)}
+:is(a,button):focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.cover{display:block;width:100%;height:auto;aspect-ratio:440/248;object-fit:cover;object-position:center top;background:#fadccc}
+article{display:flex;flex:1;flex-direction:column;padding:22px}
+article>small{line-height:1.5}
+h2{letter-spacing:-.035em;font-size:clamp(21px,2.2vw,26px);margin:6px 0 20px}
+footer{justify-content:space-between;min-height:30px}
+footer span{font-size:24px;line-height:1}
+progress{display:block;appearance:none;background:var(--track);border:0;border-radius:8px;color:var(--accent);height:8px;width:100%;margin:auto 0 8px;overflow:hidden}
+progress[hidden]{display:none}
+progress::-webkit-progress-bar{background:var(--track)}
+progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:8px}
+a[href="draw.html"]{--accent:#315bdc}a[href="music.html"]{--accent:#088574}a[href="paint.html"]{--accent:#9d476d}
+@media(max-width:960px){main{padding:24px}article{padding:16px}section{gap:12px}article>small{min-height:39px}}
+@media(max-width:740px){section{grid-template-columns:minmax(0,1fr)}article>small{min-height:0}h1{margin:32px 0 20px}.cover{max-height:200px}}
+@media(prefers-color-scheme:dark){
+  :root{--page:#101827;--card:#202d41;--ink:#f6f7ff;--secondary:#bbc7d9;--border:#b4c8f025;--focus:#b3c8ff;--track:#43536b}
+  a[href="draw.html"]{--accent:#8cabff}a[href="music.html"]{--accent:#6adcc2}a[href="paint.html"]{--accent:#eda5c5}
+}
+@media(prefers-reduced-motion:reduce){section a{transition:none}}
 </style></head><body><main>
-<header><img src="icon-192.png" width="46" height="46" alt="">Learn Everything<small id="offline">Preparing offline copy…</small><button hidden id="install">Apply update</button></header>
-<h1>Choose a studio</h1><section>
-<a href="draw.html"><svg viewBox="0 0 440 248" style="background:#dce5ff">
+<header><img src="icon-192.png" width="46" height="46" alt="">Learn Everything<small id="offline" role="status">Preparing offline copy…</small><button hidden id="install">Apply update</button></header>
+<h1 id="studios">Choose a studio</h1><section aria-labelledby="studios">
+<a href="draw.html" aria-labelledby="drawing"><svg class="cover" viewBox="0 0 440 248" style="background:#dce5ff" aria-hidden="true">
 <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#90a6eb"/></pattern></defs><path fill="url(#dots)" d="M0 0H440V248H0Z"/>
 <g transform="translate(221 129) rotate(13)" fill="none" stroke="#264cae" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><g opacity=".45" stroke-width="1.5"><ellipse rx="66" ry="79" cy="-21"/><path d="M-100 7H100M-104 -24H104M0 -116Q-32 6 -21 97M-97 53H90M43 -96V103"/></g><path d="M-63 1Q-75 -93 -12 -98Q70 -108 66 -22L54 18Q39 64 -14 88Q-29 93 -42 68L-61 26Z M-63 2Q-53 -12 -29 -5M-9 -5Q12 -15 35 -5M-51 7Q-37 -1 -28 9Q-38 15 -51 7M-5 8Q15 -6 29 6Q14 18 -5 8M-20 5L-33 37L-15 40M-32 56Q-12 59 2 51M51 15Q84 -28 69 17L48 36M-45 -60Q-2 -52 57 -72M-37 74L-32 109L-77 139M41 46L58 92L142 111"/><path stroke-width="5" d="M-38 6v3M11 5v4"/></g><path fill="#ff654c" d="M306 201l53-110 12 6-53 110-14 12z"/></svg>
-<article><small>Figure studies · Apple Pencil & mouse</small><h2>Figure drawing</h2><progress></progress><footer><small></small><b>↗</b></footer></article></a>
-<a href="music.html"><svg viewBox="0 0 440 248" style="background:#162f35"><defs><pattern id="grid" width="32" height="18" patternUnits="userSpaceOnUse"><path d="M32 0H0V18" stroke="#335054" fill="none"/></pattern></defs><path fill="url(#grid)" d="M0 0H440V248H0Z"/><g fill="none" stroke-linecap="round" stroke-width="11"><path stroke="#8cf1cf" d="M39 153h47m18 -36h47m17 -36h80m18 18h15m17 18h14m17 -54h80"/><path stroke="#489585" d="M39 207h112m17 -18h112m18 -18h111M39 171h112m17 -18h112m18 -18h111"/></g><path d="M231 0V248" stroke="#feb75a" stroke-width="2"/><path fill="#feb75a" d="M218 0h26l-13 17Z"/></svg>
-<article><small>FL Studio · Interactive piano roll</small><h2>Music production</h2><progress></progress><footer><small></small><b>↗</b></footer></article></a>
-</section></main><script>
-function progress(href,key,max,lessons){
- const card=document.querySelector('a[href="'+href+'"] article')
- let record={}
- try{record=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
- const count=lessons?lessons(record):Object.keys(record.done||{}).length
- const bar=card.querySelector('progress')
- bar.max=max;bar.value=count;bar.setAttribute('aria-label',card.querySelector('h2').textContent+' completed')
- card.querySelector('footer small').textContent=count+' of '+max+' completed'
-}
-addEventListener('pageshow',()=>{
- progress('draw.html','drawingCourse',229,d=>Object.entries(d.lessons||{}).filter(([id,x])=>x.complete&&(+id<204||+id>=255&&+id<=267||+id>=319&&+id<=330)).length)
- progress('music.html','productionV1',408,m=>Object.keys(m.done||{}).filter(id=>/^(?:[0-9]|[1-4][0-9]|50)-(?:[0-5]|c[12])$/.test(id)).length)
-})
-</script></body></html>
+<article><small>Figure studies · Apple Pencil &amp; mouse</small><h2 id="drawing">Figure drawing</h2><progress value="0"></progress><footer><small></small><span aria-hidden="true">↗</span></footer></article></a>
+<a href="music.html" aria-labelledby="music"><svg class="cover" viewBox="0 0 440 248" style="background:#162f35" aria-hidden="true"><defs><pattern id="grid" width="32" height="18" patternUnits="userSpaceOnUse"><path d="M32 0H0V18" stroke="#335054" fill="none"/></pattern></defs><path fill="url(#grid)" d="M0 0H440V248H0Z"/><g fill="none" stroke-linecap="round" stroke-width="11"><path stroke="#8cf1cf" d="M39 153h47m18 -36h47m17 -36h80m18 18h15m17 18h14m17 -54h80"/><path stroke="#489585" d="M39 207h112m17 -18h112m18 -18h111M39 171h112m17 -18h112m18 -18h111"/></g><path d="M231 0V248" stroke="#feb75a" stroke-width="2"/><path fill="#feb75a" d="M218 0h26l-13 17Z"/></svg>
+<article><small>FL Studio · Interactive piano roll</small><h2 id="music">Music production</h2><progress value="0"></progress><footer><small></small><span aria-hidden="true">↗</span></footer></article></a>
+<a href="paint.html" aria-labelledby="painting"><img class="cover" src="dev/overcast-portrait-reference.webp" width="960" height="640" alt="">
+<article><small>Brush technique · Color and light</small><h2 id="painting">Digital painting</h2><progress value="0"></progress><footer><small></small><span aria-hidden="true">↗</span></footer></article></a>
+</section></main></body></html>

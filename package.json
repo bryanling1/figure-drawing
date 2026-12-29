@@ -4,6 +4,10 @@
   "main": "index.js",
   "scripts": {
     "build": "node build.mjs",
+    "dev": "node dev/server.mjs",
+    "preview:check": "node dev/check.mjs",
+    "audit:course": "node dev/audit.mjs",
+    "verify:dev": "npm run audit:course && npm run preview:check",
     "test": "node music.test.mjs && node cues.test.mjs && node navigation.test.mjs && node fullscreen.test.mjs && node pointer.test.mjs && node ipad.test.mjs && node test.mjs && node review.test.mjs && node offline.test.mjs",
     "start": "node server.mjs"
   },

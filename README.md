@@ -2,7 +2,9 @@
 
 [Open Learn Everything](https://bryanling1.github.io/figure-drawing/)
 
-Choose **Figure drawing** or **Music production**. Both studios share the offline installation and save progress separately.
+Choose **Figure drawing**, **Music production** or **Digital painting**. The studios share the offline installation and save progress separately.
+
+For local development, run `npm run dev` to open the preview server on port 4174. Run `npm run verify:dev` for course and browser checks. See the [engineering guide](ENGINEERING.md) for focused checks, iPad testing and adding a learning app. [Agent instructions](AGENTS.md) cover task ownership and handoff.
 
 List all new runtime assets in `assets.mjs` for both the development server and the offline release. Run `npm run build` after changing any runtime file.
 
@@ -12,15 +14,21 @@ Music has 51 chapters with six lessons and two recall checkpoints in each. Play 
 
 In Free studio choose a track and note length before tapping the grid. One pattern is one bar of 4/4. Middle C is labeled C5. Use Playlist to chain up to 64 bars from 26 patterns. Choose Pattern or Song before exporting. WAV includes effects and a four-second tail. MIDI preserves notes and tempo, with approximate instrument assignments. Recreate the mixer settings in FL Studio. The sampler plays a generated phrase and the Voice channel is a vowel synth. Use FL Studio for real recording, audio editing and final mastering.
 
+## Digital painting
+
+Start with **Brush control** or choose a guided study. **Next** records each completed segment. **Saved practice** collects starred exercises, and **Continue** opens the last segment on the instructor’s prepared canvas. Paint and undo history last for the open lesson.
+
+To move progress from the Painting preview, open the same preview address on the original device and choose **Lessons → Transfer progress → Copy progress**. In the installed app, open **Digital painting → Transfer progress → Paste code**, paste manually if needed, then tap **Load progress** and confirm. A transfer replaces that installation’s painting progress, saved practice and painting settings. Painting-only transfers leave drawing and music records intact.
+
 ## iPad installation
 
 1. If moving from the old server, refresh that exact address in your original browser. Tap the bottom-left gear and **Copy progress**. If prompted, select the code and tap **Copy**. You can also **Export backup** to Files.
 2. Open the link above in Safari while online. Choose **Share → Add to Home Screen**, turn on **Open as Web App** if shown, then tap **Add**.
-3. Launch Learn Everything from the Home Screen while still online. Wait for **Ready offline**. To transfer drawing progress, open **Figure drawing**, open the gear and choose **Paste code**. Paste manually if needed, then choose **Load progress** and confirm. For a file, use **Import backup**. Either method replaces this installation's drawing progress, drawings and pen settings. Dark mode stays local to this installation.
+3. Launch Learn Everything from the Home Screen while still online. Wait for **Ready offline**. To transfer drawing progress, open **Figure drawing**, open the gear and choose **Paste code**. Paste manually if needed, then choose **Load progress** and confirm. For a file, use **Import backup**. Either method replaces this installation's drawing progress, drawings and pen settings. Backups with Digital painting progress also replace painting progress, saved practice and painting settings. Drawing dark mode stays local to this installation.
 4. Close the app, switch on airplane mode with Wi-Fi off, then reopen it. All exercises and diagrams are bundled. Museum and reading links require internet.
 5. Reconnect occasionally. Updates download on launch or return. Use **Apply update** from the menu or reopen after the download. Choose **Settings → Check for updates** for a manual check.
 
-Progress stays in this installation's local storage and IndexedDB. There is no account sync. Drawing backups do not include music. Export music as WAV and MIDI to keep copies outside the app. Export drawing backups periodically, especially before removing the app or clearing site data. Only import your own backups.
+Progress stays in this installation's local storage and IndexedDB. There is no account sync. Use Drawing Settings to back up drawing and painting progress together, or **Transfer progress** in Digital painting for a painting-only code. Older Drawing backups leave painting progress intact. Export music as WAV and MIDI to keep copies outside the app. Back up your progress periodically, especially before removing the app or clearing site data. Only import your own backups.
 
 ## Publishing
 
@@ -36,7 +44,7 @@ git commit -m "Update Learn Everything"
 git push
 ```
 
-Review the file list before committing. Stage any new files explicitly with `git add filename`. For a new offline asset, also add it to the list in `build.mjs` before building. Once Pages deploys, run `node pages.test.mjs` to check the hosted app online and offline in a temporary browser profile. The hosted app runs independently of the local server.
+Review the file list before committing. Stage any new files explicitly with `git add filename`. Register new offline assets in `assets.mjs` before building. Once Pages deploys, run `node pages.test.mjs` to check the hosted app online and offline in a temporary browser profile. The hosted app runs independently of the local server.
 
 ## Local development
 

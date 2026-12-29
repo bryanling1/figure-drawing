@@ -4514,12 +4514,23 @@ function nextId(){
 const thumbs=[['M60 420L195 128','M180 426Q390 313 248 123'],[box],[action,arm,leg],[rib,hips],['M105 144Q242 166 183 334L305 221L332 260Q64 540 105 144Z'],face,[palm,'M88 220L54 121L105 114L134 72L184 43L229 65L258 192'],[shirt],walk]
 // Keep the backup controls in app.js so an already-running LAN server can offer migration.
 const backupKeys=['pencilSettings','pencilOnly']
-function backupText(){
- const preferences=Object.fromEntries(backupKeys.map(k=>[k,localStorage.getItem(k)]))
- return JSON.stringify({format:'figure-studio-1',data,preferences})
+const paintingBackupKey='learn-everything:painting:v1'
+async function paintingBackup(record){
+ const [{sanitizePaintingProgress},{normalizePaintingBackup}]=await Promise.all([
+  import('./dev/pilot.mjs'), import('./dev/paint-transfer.mjs')
+ ])
+ return normalizePaintingBackup(record,sanitizePaintingProgress)
 }
-function exportProgress(){
- const file=new Blob([backupText()],{type:'application/json'})
+async function backupText(){
+ const preferences=Object.fromEntries(backupKeys.map(k=>[k,localStorage.getItem(k)]))
+ const raw=localStorage.getItem(paintingBackupKey)
+ const painting=raw===null?undefined:await paintingBackup(JSON.parse(raw))
+ return JSON.stringify({format:'figure-studio-1',data,preferences,painting})
+}
+async function exportProgress(){
+ let code
+ try{code=await backupText()}catch{by('transferStatus').textContent='Could not export progress.';return}
+ const file=new Blob([code],{type:'application/json'})
  const link=document.createElement('a')
  link.href=URL.createObjectURL(file)
  link.download='figure-backup-'+new Date().toISOString().slice(0,10)+'.json'
@@ -4546,27 +4557,35 @@ async function importProgress(file){
    }
   }
   for(const key of backupKeys)if(preferences[key]!=null&&JSON.parse(preferences[key])==null)throw Error()
+  const painting=Object.hasOwn(backup,'painting')?await paintingBackup(backup.painting):undefined
   const started=sequence.filter(i=>incoming.lessons[i])
   const completed=started.filter(i=>incoming.lessons[i].complete).length
-  if(!confirm('Load '+completed+' completed lessons from '+started.length+' started? This replaces progress, drawings and pen settings on this device.'))return
+  const paintingMessage=painting?' It also replaces painting progress, saved practice and settings.':''
+  if(!confirm('Load '+completed+' completed lessons from '+started.length+' started? This replaces drawing progress, drawings and pen settings on this device.'+paintingMessage))return
   const progress=JSON.stringify(incoming,db?progressOnly:null)
-  const previous=localStorage.getItem('drawingCourse')
-  const prefs=backupKeys.map(key=>localStorage.getItem(key))
+  const changes=[['drawingCourse',progress],...backupKeys.map(key=>[key,preferences[key]])]
+  if(painting)changes.push([paintingBackupKey,JSON.stringify(painting)])
+  const written=[]
   const put=(key,value)=>value==null?localStorage.removeItem(key):localStorage.setItem(key,value)
   try{
-   put('drawingCourse',progress)
-   backupKeys.forEach(key=>put(key,preferences[key]))
+   for(const [key,value] of changes){
+    const previous=localStorage.getItem(key)
+    put(key,value)
+    written.push([key,previous])
+   }
    if(db)await new Promise((resolve,reject)=>{
     const tx=db.transaction('drawings','readwrite')
     tx.oncomplete=resolve
     tx.onabort=reject
     const store=tx.objectStore('drawings')
-    store.clear()
-    for(const [key,{draft,project,parked}] of Object.entries(incoming.lessons))store.put({draft,project,parked},Number(key))
+    try{
+     store.clear()
+     for(const [key,{draft,project,parked}] of Object.entries(incoming.lessons))store.put({draft,project,parked},Number(key))
+    }catch(error){tx.abort();reject(error)}
    })
   }catch(error){
-   put('drawingCourse',previous)
-   backupKeys.forEach((key,i)=>put(key,prefs[i]))
+   for(const [key] of written)localStorage.removeItem(key)
+   for(const [key,previous] of written)put(key,previous)
    throw error
   }
   location.reload()
@@ -4593,7 +4612,7 @@ function deviceMenu(){
  by('manageDevice').onclick=()=>{
   popup('Settings',`<label class="themeRow">Dark mode<input type="checkbox" role="switch" id="night" ${darkMode()?'checked':''}></label>
    <section class="transfer"><h3>Transfer progress</h3>
-   <p>Copy your lessons, drawings and pen settings. Paste the code in Settings on the other device or site.</p>
+   <p>Copy drawing progress, drawings, pen settings and any saved Digital painting progress. Paste the code in Drawing Settings on the other device or site.</p>
    <div class="deviceActions"><button id="copyProgress">Copy progress</button><button id="pasteProgress">Paste code</button></div>
    <textarea hidden id="progressCode" aria-label="Progress code" placeholder="Paste your progress code here" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
    <small id="transferStatus" role="status"></small><button hidden id="loadProgress">Load progress</button></section>
@@ -4604,7 +4623,8 @@ function deviceMenu(){
   }
   const field=by('progressCode'),message=by('transferStatus'),load=by('loadProgress')
   by('copyProgress').onclick=async()=>{
-   const code=backupText()
+   let code
+   try{code=await backupText()}catch{message.textContent='Could not copy progress.';return}
    field.hidden=load.hidden=true
    try{
     await navigator.clipboard.writeText(code)
