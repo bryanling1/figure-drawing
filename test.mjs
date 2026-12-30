@@ -155,6 +155,7 @@ for(const invalid of [{otherStudies:[]},{stars:[true]},{practiceHistory:{'founda
 await paperCode.fill(JSON.stringify(paperBackup))
 p.once('dialog',d=>d.accept())
 await Promise.all([p.waitForEvent('load'),transfer.getByRole('button',{name:'Load progress',exact:true}).tap()])
+await p.locator('[data-pilot-subject="Saved practice"]').tap()
 await p.locator('[data-pilot-saved="foundation/foundation"]').waitFor()
 assert.equal(await p.locator('html').getAttribute('data-theme'),'dark')
 assert.equal(await p.locator('.workspace').getAttribute('data-swapped'),'true')

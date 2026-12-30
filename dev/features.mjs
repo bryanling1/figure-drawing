@@ -1,518 +1,715 @@
 // Paths follow the approved 960 × 640 reference crops.
+const eyeOpening = 'M284 372 C334 326 399 275 494 274 C578 267 644 303 711 353 C673 426 590 472 503 474 C410 479 337 447 284 372Z'
+const frontIris = 'M399 294 C432 280 460 274 499 274 C540 273 576 283 606 297 C636 365 588 460 510 466 C428 474 366 397 396 306Z'
+const frontBrowContext = 'M141 216 C162 135 281 75 420 56 C598 30 772 85 858 183 C862 209 824 183 793 166 C704 117 613 109 532 123 C399 134 257 170 151 223Z'
+const lidFold = 'M305 269 C356 224 421 201 482 201 C572 196 658 227 725 285'
+const eyeSkinLayer = `<defs>
+  <radialGradient id="lid-rose">
+    <stop stop-color="#eea49f"/><stop offset=".43" stop-color="#f3b2a7" stop-opacity=".62"/>
+    <stop offset="1" stop-color="#f4baae" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="lid-peach">
+    <stop stop-color="#fff0d9"/><stop offset=".57" stop-color="#fde6d1" stop-opacity=".7"/>
+    <stop offset="1" stop-color="#fbe2ce" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="crease-rose">
+    <stop stop-color="#d9897c" stop-opacity="0"/><stop offset=".25" stop-color="#e29282"/>
+    <stop offset=".68" stop-color="#dd9082"/><stop offset="1" stop-color="#d9897c" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="crease-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="640"><feGaussianBlur stdDeviation="1.4"/></filter>
+</defs>
+<ellipse cx="505" cy="254" rx="368" ry="181" fill="url(#lid-rose)" opacity=".83"/>
+<ellipse cx="332" cy="287" rx="154" ry="157" fill="url(#lid-rose)" opacity=".26"/>
+<ellipse cx="674" cy="298" rx="162" ry="177" fill="url(#lid-rose)" opacity=".30"/>
+<ellipse cx="483" cy="204" rx="203" ry="145" fill="url(#lid-peach)"/>
+<ellipse cx="482" cy="407" rx="236" ry="137" fill="url(#lid-peach)" opacity=".53"/>
+<path d="${lidFold}" fill="none" stroke="url(#crease-rose)" stroke-width="10" stroke-linecap="round" filter="url(#crease-edge)"/>`
+
+const scleraLayer = `<defs>
+  <linearGradient id="sclera" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#b9889f"/><stop offset=".27" stop-color="#d7aabb"/>
+    <stop offset=".69" stop-color="#f2d7d2"/><stop offset="1" stop-color="#fff0de"/>
+  </linearGradient>
+</defs><path d="${eyeOpening}" fill="url(#sclera)"/>`
+
+const lowerRim = 'M294 386 C344 442 421 474 503 476 C582 475 652 446 699 392'
+const lowerRimLayer = `<defs>
+  <linearGradient id="lower-rim-color">
+    <stop stop-color="#d89b85" stop-opacity="0"/><stop offset=".18" stop-color="#d2917d"/>
+    <stop offset=".56" stop-color="#c88370"/><stop offset=".83" stop-color="#d48878"/>
+    <stop offset="1" stop-color="#d29281" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="lower-rim-soft" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="640"><feGaussianBlur stdDeviation="10"/></filter>
+  <mask id="rim-skin" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="640">
+    <rect width="960" height="640" fill="#fff"/><path d="${eyeOpening}" fill="#000"/>
+  </mask>
+</defs>
+<g mask="url(#rim-skin)" fill="none" stroke-linecap="round">
+  <path d="M328 432 C380 478 441 493 503 493 C569 491 628 475 669 435"
+    stroke="#eaab9f" stroke-width="32" opacity=".65" filter="url(#lower-rim-soft)"/>
+  <path d="${lowerRim}" stroke="url(#lower-rim-color)" stroke-width="8"/>
+</g>`
+
+const reflectionReserve = `<defs>
+  <linearGradient id="pupil-under-light" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#6c292a"/><stop offset=".33" stop-color="#732a29"/>
+    <stop offset=".87" stop-color="#6c2524"/><stop offset="1" stop-color="#6b2623"/>
+  </linearGradient>
+  <filter id="reflection-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="640"><feGaussianBlur stdDeviation="2"/></filter>
+</defs><ellipse cx="494" cy="304" rx="25" ry="25" fill="url(#pupil-under-light)" filter="url(#reflection-edge)"/>`
+
+const earOuter = 'M354 182 C385 125 437 78 491 70 C550 55 602 79 631 130 C667 195 652 275 631 325 C604 393 550 438 498 485 C468 511 454 541 422 555 C394 569 363 571 345 551 Q325 532 335 498'
+const earShape = earOuter + ' C338 482 343 459 357 444 C346 435 349 418 360 401 C380 376 405 349 400 328 C398 307 380 285 380 260 C379 234 389 205 388 181 Q365 178 354 182Z'
+const earBlock = `<defs>
+  <linearGradient id="ear-peach" x1=".18" y1="0" x2=".88" y2=".76">
+    <stop stop-color="#ffead0"/><stop offset=".50" stop-color="#f9cdb7"/>
+    <stop offset="1" stop-color="#f7bcae"/>
+  </linearGradient>
+  <linearGradient id="ear-rose" x1=".1" y1="0" x2=".92" y2=".92">
+    <stop stop-color="#dd9298"/><stop offset=".5" stop-color="#edaaac"/><stop offset="1" stop-color="#f7bcad"/>
+  </linearGradient>
+  <linearGradient id="ear-bowl-rose" x1=".1" y1=".13" x2=".74" y2=".83">
+    <stop stop-color="#de9292"/><stop offset=".59" stop-color="#eea6a4"/><stop offset="1" stop-color="#f5baa9"/>
+  </linearGradient>
+  <radialGradient id="ear-lobe-glow">
+    <stop stop-color="#ffe0c6"/><stop offset="1" stop-color="#ffe0c6" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="ear-shape-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="640"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="ear-hollow-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="640"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<path d="${earShape}" fill="url(#ear-peach)" filter="url(#ear-shape-edge)"/>
+<path d="M407 228 C409 178 444 127 486 113 C537 96 584 122 604 164 C627 219 613 284 586 326 C554 375 522 407 490 419 C515 388 546 343 552 302 C561 258 548 211 526 179 C503 156 475 173 476 190 Q449 213 407 228Z"
+  fill="url(#ear-rose)" filter="url(#ear-hollow-edge)"/>
+<path d="M407 223 C450 226 498 244 518 272 C542 303 535 349 504 377 C473 405 433 399 397 413 C379 421 367 439 354 441 C340 422 360 391 377 372 C406 343 404 323 392 295 Q385 257 407 223Z"
+  fill="url(#ear-bowl-rose)" filter="url(#ear-hollow-edge)"/>
+<ellipse cx="396" cy="506" rx="59" ry="59" fill="url(#ear-lobe-glow)"/>`
+const frontNoseLeftWing = 'M328 307 C312 335 290 368 284 393 C278 424 289 450 312 463 Q331 477 362 482'
+const frontNoseRightWing = 'M616 294 C636 330 657 366 663 394 C669 426 654 451 629 463 Q608 476 583 480'
+const frontNoseLeftOpening = 'M354 441 C377 423 416 440 439 471'
+const frontNoseRightOpening = 'M598 442 C576 424 536 440 513 471'
+const frontNoseBridge = '<defs>' + [
+  ['warm', '#f8c6b6'], ['rose', '#f8beb5'], ['peach', '#fbddca'],
+].map(([name,color]) => `<radialGradient id="front-nose-${name}">
+  <stop stop-color="${color}"/><stop offset=".51" stop-color="${color}" stop-opacity=".72"/>
+  <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+</radialGradient>`).join('') + `</defs>
+<ellipse cx="387" cy="224" rx="91" ry="200" transform="rotate(23 387 224)" fill="url(#front-nose-warm)"/>
+<ellipse cx="558" cy="224" rx="97" ry="213" transform="rotate(-23 558 224)" fill="url(#front-nose-rose)"/>
+<ellipse cx="473" cy="214" rx="62" ry="192" fill="url(#front-nose-peach)"/>`
+// The reversed contours protect the two specular lights and nostril openings
+// as the large planes are built. The soft underpainting stays visible underneath.
+const frontNoseBridgeHole = 'M441 19 C432 113 438 215 449 274 Q463 303 491 280 C509 221 512 104 502 19Z'
+const frontNoseTipHole = 'M448 296 C432 316 432 347 441 365 Q470 396 495 370 C509 350 502 320 488 300 Q467 284 448 296Z'
+const frontNoseLeftHole = 'M337 417 C327 433 327 455 349 468 C370 471 385 464 409 478 Q441 498 457 486 C468 463 439 435 415 421 Q370 396 337 417Z'
+const frontNoseRightHole = 'M603 414 C576 399 548 410 520 430 C500 446 488 469 496 486 Q509 498 532 483 C550 467 574 464 603 467 Q630 454 621 428Z'
+const frontNoseTipGlow = `<defs><radialGradient id="front-nose-tip-repair">
+  <stop stop-color="#fcddca"/><stop offset=".45" stop-color="#fcddca"/>
+  <stop offset="1" stop-color="#fcddca" stop-opacity="0"/>
+</radialGradient></defs>
+<ellipse cx="471" cy="332" rx="69" ry="81" fill="url(#front-nose-tip-repair)"/>`
+const frontNoseTip = (halfway = false) => `<defs>
+  <radialGradient id="front-nose-bulb">
+    <stop stop-color="#fcd6c2"/><stop offset=".52" stop-color="#fbc5b6"/>
+    <stop offset="1" stop-color="#fbc5b6" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="front-nose-wing-color">
+    <stop stop-color="${halfway ? '#fbc8b8' : '#f4b3aa'}"/><stop offset=".55" stop-color="#f7bcaf" stop-opacity=".86"/>
+    <stop offset="1" stop-color="#f7bcaf" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse cx="${halfway ? 453 : 472}" cy="388" rx="${halfway ? 118 : 155}" ry="73" fill="url(#front-nose-bulb)"/>
+<ellipse cx="352" cy="402" rx="75" ry="45" fill="url(#front-nose-wing-color)"/>
+${halfway ? '' : '<ellipse cx="597" cy="402" rx="76" ry="45" fill="url(#front-nose-wing-color)"/>'}`
+const frontNoseUndertone = `<defs>
+  <linearGradient id="front-nose-under-color" gradientUnits="userSpaceOnUse" x1="442" y1="397" x2="453" y2="519">
+    <stop stop-color="#f5b5aa"/><stop offset=".32" stop-color="#eea5a1"/>
+    <stop offset=".60" stop-color="#e99da3"/><stop offset=".80" stop-color="#e39da9"/>
+    <stop offset="1" stop-color="#e4a6b8"/>
+  </linearGradient>
+  <filter id="front-nose-under-soft" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+  <mask id="front-nose-under-plumes">
+    <path d="M324 429 C342 401 373 398 427 422 C454 431 482 432 521 418
+      C557 396 605 396 623 420 C640 447 626 473 599 484 C561 500 530 515 484 508
+      C446 507 416 501 383 490 C344 478 320 457 324 429Z"
+      fill="white" filter="url(#front-nose-under-soft)"/>
+  </mask>
+</defs>
+<path d="M291 394H659V510H291Z" fill="url(#front-nose-under-color)" mask="url(#front-nose-under-plumes)"/>`
+const frontNoseHalfShadow = `<defs>
+  <radialGradient id="front-nose-shadow-half">
+    <stop stop-color="#eb9da4"/><stop offset=".43" stop-color="#eea5a7" stop-opacity=".93"/>
+    <stop offset="1" stop-color="#eea5a7" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse cx="405" cy="464" rx="120" ry="61" transform="rotate(16 405 464)" fill="url(#front-nose-shadow-half)"/>`
+
+const frontLipBow = 'M136 284 C191 289 226 244 276 213 C306 193 341 177 366 182 C395 186 416 201 432 203 C453 201 478 179 512 181 C566 182 614 223 659 251 C691 273 719 283 744 282'
+const frontLipSeam = 'M138 287 C190 318 255 295 304 287 C359 279 387 293 428 300 C468 305 514 279 558 284 C621 286 682 315 724 296 Q735 289 743 284'
+const frontLipLowerTurn = 'M138 287 C178 318 223 376 275 411 C328 449 376 464 435 465 C496 466 549 448 595 423 C652 393 697 335 744 283'
+const frontLipUpperShape = frontLipBow + ' Q736 286 723 294 C681 310 616 286 558 283 C513 279 467 302 428 300 C386 295 362 280 304 286 C252 294 190 312 136 284Z'
+const frontLipLowerShape = frontLipSeam + ' C697 335 652 393 595 423 C549 448 496 466 435 465 C376 464 328 449 275 411 C223 376 178 318 138 287Z'
+const frontLipLowerBase = 'M138 287 C190 305 255 284 304 279 C355 273 387 284 428 292 C468 298 514 271 558 276 C621 278 682 306 724 291 Q735 285 743 284 C697 335 652 393 595 423 C549 448 496 466 435 465 C376 464 328 449 275 411 C223 376 178 318 138 287Z'
+const frontLipUpperPaint = `<defs>
+  <linearGradient id="front-lip-rose" gradientUnits="userSpaceOnUse" x1="437" y1="175" x2="438" y2="302">
+    <stop stop-color="#fcbab2"/><stop offset=".42" stop-color="#f59b9e"/><stop offset="1" stop-color="#e47880"/>
+  </linearGradient>
+  <filter id="front-lip-upper-edge" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="3.7"/></filter>
+</defs>
+<path d="${frontLipUpperShape}" fill="url(#front-lip-rose)" filter="url(#front-lip-upper-edge)"/>`
+const frontLipLowerPaint = `<defs>
+  <linearGradient id="front-lip-coral" gradientUnits="userSpaceOnUse" x1="437" y1="285" x2="437" y2="467">
+    <stop stop-color="#ed858e"/><stop offset=".32" stop-color="#fda49f"/><stop offset=".60" stop-color="#fba3a2"/>
+    <stop offset="1" stop-color="#f59da1"/>
+  </linearGradient>
+  <radialGradient id="front-lip-volume"><stop stop-color="#ffb2a8" stop-opacity=".74"/>
+    <stop offset=".61" stop-color="#ffb2a8" stop-opacity=".42"/><stop offset="1" stop-color="#ffb2a8" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="front-lip-lower-shape"><path d="${frontLipLowerShape}"/></clipPath>
+  <filter id="front-lip-lower-edge" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="3.7"/></filter>
+</defs>
+<path d="${frontLipLowerBase}" fill="url(#front-lip-coral)" filter="url(#front-lip-lower-edge)"/>
+<ellipse cx="424" cy="353" rx="215" ry="85" fill="url(#front-lip-volume)" clip-path="url(#front-lip-lower-shape)"/>`
+
+
 export const features = [
   {
     key: 'front-eye',
     title: 'Front eye',
-    intro: 'Paint the pink lid fold and curved shell, then tuck a warm amber iris beneath the dark lash line.',
-    background: '#fee9da',
-    base: '#f5c2b1',
-    shadow: '#e8a29d',
-    light: '#fff1d7',
-    accent: '#642623',
-    outline: 'M152 204 C195 86 407 49 518 52 C671 51 797 109 853 178 C872 247 863 339 810 397 C758 464 651 513 512 518 C371 524 225 473 180 400 C148 346 131 275 152 204Z',
+    subject: 'Eye', view: 'Front', gender: 'Female', lighting: 'Daylight',
+    intro: 'Set the lid in peach and rose, shade the white of the eye, then build the amber iris and finish with one clean catchlight.',
+    authoredStages: true,
+    preparedDetail: frontBrowContext,
+    background: '#fce7da',
+    base: '#f4c3b1',
+    shadow: '#d9897c',
+    light: '#fff0d8',
+    accent: '#672a28',
+    colorLabels: {base: 'Lid peach', shadow: 'Crease rose', light: 'Warm ivory', accent: 'Dark chestnut'},
+    swatches: [
+      {id: 'sclera', color: '#f9e5d9', label: 'Soft ivory'},
+      {id: 'lilac', color: '#cca2b4', label: 'Lilac shadow'},
+      {id: 'amber', color: '#ca713d', label: 'Amber'},
+      {id: 'iris-light', color: '#fcd184', label: 'Gold ochre'},
+      {id: 'pupil', color: '#702b25', label: 'Pupil umber'},
+      {id: 'rim', color: '#d48c79', label: 'Cinnamon peach'},
+      {id: 'lower-lash', color: '#bd7567', label: 'Soft lash brown'},
+    ],
+    outline: eyeOpening,
     lines: [
-      'M167 196 C219 79 444 32 634 75 Q765 103 838 176',
-      'M272 283 C358 180 534 159 669 232 Q716 256 741 281',
-      'M278 371 C332 301 411 256 503 249 C587 241 656 275 714 296 Q733 296 756 262',
-      'M278 371 C330 434 401 477 501 477 C593 477 669 436 718 359',
-      'M403 286 C364 363 411 460 497 464 C585 460 639 372 606 283',
+      lidFold,
+      frontIris,
+      'M480 310 C466 324 461 354 471 374 C478 389 489 396 502 396 C527 395 540 367 536 337 C534 319 525 305 514 300 C503 293 489 297 480 310Z',
+      'M239 401 C287 358 328 319 382 292 C429 267 467 258 499 258 C568 254 631 283 682 312 C743 347 788 357 832 336',
+      'M302 391 C349 446 419 476 504 478 C586 475 661 448 699 396',
     ],
     landmarks: [
-      ['Brow arch', 83, 92, 324, 86],
-      ['Lid fold', 814, 210, 647, 223],
-      ['Upper lashes', 83, 316, 293, 329],
-      ['Lower rim', 803, 483, 654, 442],
-      ['Amber iris', 368, 561, 484, 440],
+      ['Brow arch', 331, 33, 467, 76],
+      ['Lid fold', 766, 211, 652, 242],
+      ['Lash roots', 165, 400, 312, 350],
+      ['Lower rim', 800, 497, 642, 443],
+      ['Amber iris', 346, 530, 480, 443],
+      ['Pupil', 575, 530, 505, 353],
     ],
     stages: [
       {
         id: 'eye-lid-socket', title: 'Set the lid and socket',
-        zone: 'M223 243 C287 182 396 142 503 142 C606 146 707 187 780 256 Q819 296 774 337 C703 348 611 251 499 251 C396 245 317 299 246 333 Q199 311 223 243Z',
-        mark: 'M306 258 C418 187 574 178 701 256',
-        partial: 'M203 135 H499 V322 H203Z',
-        note: 'Follow the pink arc above the lashes',
-        copy: 'Brush a thin rose-peach arc above the upper lid and feather it toward the brow. Leave an open strip of lighter peach between the two curves.',
-        why: 'The fold turns into shadow above the lit surface of the lid.',
-        lookFor: 'A peach arch with the strongest rose along its lower edge.',
-        avoid: 'A thick band across the lid. Spread the top edge with a soft brush.',
-        finishedWhen: 'A strip of lit peach remains between the fold and the lash line.',
-        halfway: 'The left half of the fold is placed. Carry the arc toward the right corner.',
-        size: 'large',
-      },
-      {
-        id: 'eye-white', title: 'Turn the eyeball',
-        zone: 'M278 371 C330 309 399 262 503 253 C596 251 664 288 716 356 C679 419 598 475 504 477 C398 479 328 436 278 371Z',
-        mark: 'M308 361 Q347 322 388 299 M615 307 Q662 326 696 363',
-        partial: 'M264 279 H398 V477 H264Z',
-        note: 'Put lilac shadow under the upper lid',
-        copy: 'Fill the two exposed wedges with warm ivory. Glaze soft lilac just under the lash line and leave ivory visible below.',
-        why: 'The lid casts a cool shadow onto the round shell of the eyeball.',
-        lookFor: 'A lilac edge across the top and two lighter curved wedges.',
-        avoid: 'Pure white in the corners. Glaze pale lavender into the turns.',
-        finishedWhen: 'The two wedges have the same soft turn away from the upper lid.',
-        halfway: 'The left wedge has its lilac shadow. Apply the same turn to the right wedge.',
-        color: '#ecd4d7',
-      },
-      {
-        id: 'eye-iris', title: 'Build the iris and pupil',
-        zone: 'M396 286 C428 269 456 262 499 262 Q559 264 608 286 C643 354 583 464 501 466 C414 466 366 367 396 286Z',
-        mark: 'M411 357 C416 417 450 455 499 455 C555 455 589 415 598 363',
-        partial: 'M375 256 H628 V470 H375Z M471 288 C452 320 456 382 501 404 C542 395 546 327 529 290Z',
-        note: 'Glow the amber upward from the bottom',
-        copy: 'Paint chestnut under the lashes and fade it into amber and ochre near the bottom. Leave a thin brown edge around the warm part.',
-        why: 'The covered top of the iris sits in shadow and its lower edge reads in the light.',
-        lookFor: 'A gradual shift from chestnut to amber with a visible dark rim.',
-        avoid: 'A full circle under the lashes. Carry the chestnut to the overlapping upper lid.',
-        finishedWhen: 'The iris tucks under the top edge and the lower amber nearly touches the rim.',
-        halfway: 'The chestnut and amber are in place. The dark pupil will give them a center.',
-        color: '#bb6842',
+        zone: 'M0 0 H960 V640 H0Z',
+        source: false,
+        previewPaint: eyeSkinLayer,
+        mark: 'M320 252 C386 224 450 218 508 219 Q615 219 688 260',
+        partial: 'M130 153 C260 122 388 137 475 157 Q513 203 470 252 C383 287 260 314 146 302Z',
+        feather: 19, color: 'base', size: 'large', preset: 'Lid peach',
+        copy: 'Brush lid peach around the eye. Keep the band between the fold and the lash roots lighter than the outer corners.',
+        why: 'The crease marks where the lid turns back into the socket.',
+        lookFor: 'A thin rose arc over a wider strip of lit peach.',
+        avoid: 'A thick rose band that fills the lid. Soften the top edge into the skin.',
+        finishedWhen: 'The curved fold and the lit lid read as two separate forms.',
+        halfway: 'The fold is established on the left. Carry the rose arc around the right turn.',
         refine: {
-          title: 'Set the pupil',
-          mark: 'M503 318 Q499 348 503 380',
-          copy: 'Use a small brush to place the dark oval on the iris. Leave the amber arc open underneath.',
-          tool: 'pen', size: 'small', color: 'accent',
+          title: 'Turn the lid fold', mark: lidFold,
+          copy: 'Sweep crease rose along the fold above the upper lid. Feather it upward into the surrounding peach.',
+          color: 'shadow', size: 'small', preset: 'Soft rose fold',
         },
       },
       {
+        id: 'eye-white', title: 'Shade the white of the eye',
+        zone: eyeOpening, source: false, previewPaint: scleraLayer,
+        mark: 'M308 369 C359 319 425 290 491 287 C566 280 641 311 687 350',
+        partial: 'M270 265 C340 241 452 240 511 267 Q494 310 496 355 Q500 421 517 486 L269 489Z',
+        feather: 11, color: 'sclera', size: 'medium', preset: 'Soft ivory base',
+        copy: 'Fill the opening with soft ivory from corner to corner. Keep the lower curve lighter.',
+        why: 'The white curves away from the lid and catches more light along its lower edge.',
+        lookFor: 'Two connected corners and the palest ivory near the bottom.',
+        avoid: 'Pure white all the way across. Leave room for the shadow beneath the upper lid.',
+        finishedWhen: 'The opening is filled and rounds from lilac to warm ivory.',
+        halfway: 'The left half has a soft lilac turn. Carry the ivory and the upper shadow into the right corner.',
+        refine: {
+          title: 'Shade under the lid', color: 'lilac', size: 'medium', preset: 'Lilac lid shadow',
+          mark: ['M311 360 Q346 329 384 312', 'M613 315 Q661 331 691 354'],
+          copy: 'Glaze lilac just below the lash roots. Keep the center light near the lower edge and soften the shadow into it.',
+        },
+      },
+      {
+        id: 'eye-iris', title: 'Build the amber iris and pupil',
+        zone: frontIris, previewPaint: reflectionReserve,
+        mark: 'M405 358 C413 416 455 452 506 451 C555 450 591 413 602 366',
+        partial: 'M391 369 Q454 392 506 395 Q569 392 609 366 L618 479 H383Z',
+        feather: 2, color: 'amber', size: 'medium', preset: 'Amber iris glaze',
+        copy: 'Fit amber inside the iris, from the cut-off top to the round lower rim. Deepen it under the upper lid so the lower bowl stays warm.',
+        why: 'The lash line overlaps the iris and casts a shadow over its top.',
+        lookFor: 'An iris tucked under the lid, with a dark rim and a bright lower bowl.',
+        avoid: 'A full circle visible above the lid. Let the upper lash line cut it off.',
+        finishedWhen: 'The warm arc stays open below the pupil.',
+        halfway: 'The lower amber bowl is in place. Deepen the upper iris and place the pupil above the glow.',
+        refine: {
+          title: 'Glow the lower iris', mark: 'M439 429 Q479 454 522 449 Q552 445 572 425',
+          copy: 'Glaze gold ochre in the lower bowl. Leave the thin reddish rim visible, especially at the sides.',
+          color: 'iris-light', size: 'small', preset: 'Lower iris glow',
+        },
+        extraActions: [{
+          title: 'Set the pupil', mark: 'M502 309 Q498 346 502 384',
+          copy: 'Place the dark oval over the upper iris. Ease the bottom into the amber and leave the catchlight for the final step.',
+          tool: 'pen', size: 'medium', color: 'pupil', preset: 'Pupil umber',
+        }],
+      },
+      {
         id: 'eye-rim', title: 'Warm the lower rim',
-        zone: 'M264 367 C293 406 371 473 465 475 C581 485 677 423 720 361 L743 384 C688 466 600 513 501 516 C386 516 308 472 261 412Z',
-        mark: 'M291 384 C336 447 424 479 504 479 Q615 479 683 417',
-        partial: 'M257 352 H508 V528 H257Z',
-        note: 'Wrap the peach edge under the iris',
-        copy: 'Place a thin cinnamon-peach curve below the opening, then blend pink beneath it. Keep the sharpest part close to the iris.',
-        why: 'The warm edge shows the thickness of the lower lid as it wraps the eyeball.',
-        lookFor: 'A slim warm rim with a softer blush underneath.',
-        avoid: 'Painting an even outline around the eye. Fade the lower rim as it approaches the two corners.',
-        finishedWhen: 'The rim holds the eyeball and the blush fades into the skin.',
-        halfway: 'The left edge and the middle are placed. Soften the turn on the right.',
-        color: '#e69285',
+        zone: 'M272 375 C328 431 394 466 481 472 C585 483 665 430 713 365 Q739 363 748 394 C703 456 617 519 519 527 C413 532 315 484 262 417Z',
+        source: false, previewPaint: lowerRimLayer, mark: lowerRim,
+        partial: 'M266 361 C346 383 457 426 516 450 Q527 478 510 526 L260 526Z',
+        feather: 7, color: 'rim', size: 'small', preset: 'Cinnamon lower rim',
+        copy: 'Pull a slim cinnamon-peach arc under the eye. Keep it clear below the iris, then feather a little crease rose downward into the skin.',
+        why: 'The warm ledge shows the thickness of the lower lid against the white of the eye.',
+        lookFor: 'A narrow contact edge and a softer pink turn below it.',
+        avoid: 'An evenly dark ring. Let the lower edge thin out into both corners.',
+        finishedWhen: 'The rim holds the eyeball without cutting across the lower iris.',
+        halfway: 'The left rim and the middle sit against the eye. Extend the thin warm edge toward the right corner.',
+        refine: {
+          title: 'Soften the lower turn', mark: 'M332 438 C387 471 449 492 503 493 C571 491 639 469 676 434',
+          copy: 'Feather crease rose underneath the rim while leaving the ivory edge clean.',
+          color: 'shadow', size: 'medium', preset: 'Soft lower turn',
+        },
       },
       {
-        id: 'eye-brow-lashes', title: 'Group the brow and lashes',
-        zone: 'M144 189 C184 107 324 51 450 49 C626 30 778 86 857 180 L842 195 C743 125 619 109 518 109 C381 107 251 148 158 226Z M150 313 C193 344 233 337 263 326 Q225 316 189 264 Q257 311 306 281 L257 236 Q323 283 358 269 C474 219 587 226 692 273 Q729 292 771 243 L758 286 Q786 284 831 260 L797 314 Q829 314 859 309 C823 354 774 389 716 376 C666 327 579 281 501 279 C396 273 313 342 223 417 L242 372 Q178 365 150 333Z M270 432 Q345 432 405 475 L414 500 Q351 477 323 498 Q304 487 339 464Z M568 468 Q658 440 707 417 L731 432 Q675 462 658 481 L617 503Z',
-        mark: 'M199 170 Q257 120 319 103 M666 309 Q720 316 746 268 M726 337 Q776 339 812 286',
-        partial: 'M139 37 H868 V225 H139Z M261 247 H761 V344 H261Z',
-        note: 'Lift from thick lash roots to fine tips',
-        copy: 'Shape the brow as a tapered chestnut sweep. Connect the upper lash roots, then flick the pointed clusters outward from both corners.',
-        why: 'Connected roots strengthen the upper edge, while tapered tips follow the arc away from the eyeball.',
-        lookFor: 'Layered corner points and fine breaks along the underside of the brow.',
-        avoid: 'Evenly spaced strokes with square ends. Keep roots connected and lift each finished point.',
-        finishedWhen: 'The lash clusters frame the shell and the brow stays legible as one sweep.',
-        halfway: 'The brow and the lash roots are in place. Pull out the points at the corners.',
-        tool: 'pen', size: 'small', color: 'accent',
+        id: 'eye-brow-lashes', title: 'Shape the lash clusters',
+        zone: 'M0 0 H960 V640 H0Z', previewPaint: reflectionReserve,
+        mark: 'M292 350 C357 291 424 258 497 258 C586 257 646 287 720 335',
+        partial: 'M280 357 C335 294 409 243 495 240 C569 235 640 263 700 300 Q718 314 726 331 Q699 325 681 316 C627 290 564 273 502 277 C417 275 340 323 280 357Z',
+        feather: 2, tool: 'pen', color: 'accent', size: 'medium', preset: 'Joined lash roots',
+        copy: 'Connect the dark upper roots in one continuous sweep above the iris. Narrow the line as it curves into the corners.',
+        why: 'Joined lash roots make the upper lid feel continuous and give the pointed clusters a base.',
+        lookFor: 'A connected upper sweep with a few pointed groups at each corner.',
+        avoid: 'Evenly spaced lash tips. Pull the outside clusters in the direction the lid turns.',
+        finishedWhen: 'Small gaps separate the tapered lash clusters and the roots still read as one curve.',
+        halfway: 'The upper lash roots are joined. Pull the pointed groups away from the roots.',
+        refine: {
+          title: 'Flick the corner lashes', tool: 'pen', size: 'small', color: 'accent', preset: 'Tapered lash tips',
+          mark: ['M292 351 Q224 373 177 338', 'M306 326 Q252 326 212 288', 'M696 317 Q744 307 751 262', 'M747 348 Q793 359 840 332'],
+          copy: 'Flick outward from the wet upper roots and lift at each point. Leave small gaps between the clusters.',
+        },
+        extraActions: [{
+          title: 'Taper the lower lashes', tool: 'pen', size: 'small', color: 'lower-lash', preset: 'Short lower flicks',
+          mark: ['M378 456 Q355 463 339 487', 'M426 469 Q410 474 394 486', 'M585 467 Q600 478 608 491', 'M636 449 Q651 452 665 475'],
+          copy: 'Use soft lash brown at the lower rim. Pull a few short flicks down and outward, lifting sooner than you did on the upper lashes.',
+        }],
       },
       {
-        id: 'eye-reflections', title: 'Place the reflections',
-        zone: 'M471 284 Q494 272 512 284 Q525 306 506 327 Q481 335 471 312Z',
-        mark: 'M486 298 Q495 290 504 303',
-        partial: 'M464 273 Q500 272 503 293 Q505 310 491 315 Q470 317 464 300Z',
-        note: 'Place the sharp light above the pupil center',
-        copy: 'Set one warm ivory dot just above the center of the pupil.',
-        why: 'A crisp reflection suggests the wet surface above the pupil.',
-        lookFor: 'A single sharp dot and a wider light embedded in the amber.',
-        avoid: 'Several bright dots across the iris. Keep one sharp highlight and let the lower glow merge with amber.',
-        finishedWhen: 'The catchlight is clear and the amber still shows around it.',
-        halfway: 'A smaller touch places the reflection. Round it into a clean ivory dot.',
-        tool: 'pen', size: 'small', color: 'light', feather: 4,
+        id: 'eye-reflections', title: 'Place the catchlight',
+        zone: 'M494 278 C508 278 519 289 519 304 C519 319 508 330 494 330 C479 330 468 320 468 304 C468 290 479 278 494 278Z',
+        mark: 'M482 298 Q491 292 501 301',
+        partial: 'M494 290 C502 290 508 296 508 304 C508 312 502 318 494 318 C486 318 480 312 480 304 C480 296 486 290 494 290Z',
+        feather: 2, color: 'light', tool: 'pen', size: 'small', preset: 'Warm ivory catchlight',
+        copy: 'Place one warm ivory dot just above and left of the pupil center. Keep the larger glow at the bottom soft and amber.',
+        why: 'A single crisp light makes the wet surface read in front of the iris.',
+        lookFor: 'A clean warm ivory dot with softer amber beneath it.',
+        avoid: 'Adding more bright dots. This light source makes one clear reflection.',
+        finishedWhen: 'The catchlight reads at a glance and the pupil still holds its shape.',
+        halfway: 'A small ivory touch sets the position. Widen it into one clean round catchlight.',
       },
     ],
   },
   {
     key: 'front-nose',
     title: 'Front nose',
-    intro: 'Build a pale bridge into a round peach tip, then turn it with lilac shadow and tapered nostrils.',
-    background: '#fee9da',
-    base: '#f9c5b7',
-    shadow: '#dba4b4',
-    light: '#fff0d9',
-    accent: '#ae4b40',
-    outline: 'M388 120 Q413 54 473 43 Q531 49 561 109 C589 176 591 221 615 277 C639 329 671 378 668 427 C664 466 623 509 566 546 Q471 608 384 554 C330 528 278 475 278 427 C278 365 321 326 339 271 C360 221 366 163 388 120Z',
+    intro: 'Lay in the bridge, connect the rounded tip to the wings beside it, then turn under into a soft shadow. Finish with the nostrils and two small lights.',
+    subject: 'Nose', view: 'Front', lighting: 'Daylight',
+    background: '#fce7d8',
+    authoredStages: true,
+    base: '#fbc8b8',
+    shadow: '#e4a2b3',
+    light: '#fff2dc',
+    accent: '#ad4e42',
+    colorLabels: {base: 'Warm peach', shadow: 'Cool lilac rose', light: 'Ivory', accent: 'Brick rose'},
+    swatches: [
+      {id: 'bridge', color: '#f8c3b8', label: 'Pale rose'},
+      {id: 'plane', color: '#fcddca', label: 'Pale peach'},
+      {id: 'wings', color: '#edaaa4', label: 'Warm wing rose'},
+      {id: 'turn', color: '#eb9da4', label: 'Rosy underside'},
+    ],
+    outline: frontNoseLeftWing,
     lines: [
-      'M379 170 C368 245 347 284 321 327 C281 389 274 429 302 460 Q323 483 366 490',
-      'M566 167 C579 245 606 283 632 333 C660 380 675 430 649 457 Q626 483 581 488',
-      'M467 155 Q474 230 471 284',
-      'M351 440 C369 423 411 432 439 468',
-      'M514 468 C538 434 576 427 600 438',
+      frontNoseRightWing,
+      'M410 132 C405 206 387 250 352 305',
+      'M533 132 C539 208 563 260 598 310',
+      'M436 381 C457 392 486 396 515 382',
+      frontNoseLeftOpening,
+      frontNoseRightOpening,
     ],
     landmarks: [
-      ['Bridge light', 233, 148, 471, 195],
-      ['Side plane', 724, 260, 602, 286],
-      ['Tip', 216, 363, 471, 356],
-      ['Wing', 733, 447, 636, 434],
-      ['Underside', 491, 606, 482, 513],
+      ['Bridge', 245, 142, 474, 180],
+      ['Side plane', 727, 265, 586, 278],
+      ['Rounded tip', 205, 345, 474, 352],
+      ['Wing', 739, 386, 639, 412],
+      ['Nostril', 722, 482, 577, 437],
+      ['Underside', 488, 608, 481, 520],
     ],
     stages: [
       {
-        id: 'nose-bridge', title: 'Separate the bridge from the side planes',
-        zone: 'M364 178 Q383 65 450 52 Q512 30 551 82 C583 152 581 228 611 279 Q638 331 624 367 Q566 380 514 346 Q473 313 439 341 Q368 391 324 350 Q324 313 349 269Z',
-        mark: 'M411 142 Q407 225 366 303 M514 142 Q525 226 564 301',
-        partial: 'M308 43 H473 V372 H308Z',
-        note: 'Let the side planes widen below',
-        copy: 'Brush pale rose along both sides of the bridge. Widen the strokes as they approach the tip and soften the top into the surrounding peach.',
-        why: 'The bridge catches light down the center and turns away gradually on both sides.',
-        lookFor: 'A narrow pale center framed by pink that widens toward the wings.',
-        avoid: 'Two rigid parallel stripes. Widen and soften their lower ends.',
-        finishedWhen: 'The bridge emerges softly from the skin and opens into the nose below.',
-        halfway: 'The left plane begins to turn. Add a similarly soft right plane.',
-        size: 'large', feather: 17, color: '#f4bbaf',
+        id: 'nose-bridge', title: 'Lay in the bridge and side planes',
+        zone: 'M296 44H652V389H296Z', source: false, previewPaint: frontNoseBridge,
+        mark: ['M410 132 C405 206 387 250 352 305', 'M533 132 C539 208 563 260 598 310'],
+        partial: 'M294 35 C357 28 430 33 459 77 C467 141 445 226 444 288 Q438 368 306 389Z',
+        feather: 17, tool: 'soft', size: 'large', color: 'bridge', preset: 'Soft rose side planes',
+        copy: 'Glaze pale rose down each side of the bridge. Start lightly and widen the stroke as it approaches the lower nose.',
+        why: 'The bridge rises into the light. The skin turns away on both sides.',
+        lookFor: 'Soft rose on either side of a lighter center. The upper edges melt into the skin.',
+        avoid: 'Drawing a hard outline around the bridge. Feather the rose away from the center.',
+        finishedWhen: 'Both sides turn softly and leave a wide, pale strip in the middle.',
+        halfway: 'The left side is laid in. Mirror its soft turn on the right, then glaze the pale center.',
+        refine: {
+          title: 'Keep the center pale', color: 'plane', tool: 'soft', size: 'medium', preset: 'Broad bridge glaze',
+          mark: 'M470 143 Q472 207 472 283',
+          copy: 'Glaze pale peach down the middle. Keep it wide and soft, with room for the thinner ivory light you will add at the end.',
+        },
       },
       {
-        id: 'nose-tip-wings', title: 'Round the tip and wings',
-        zone: 'M328 326 Q373 277 429 296 Q471 314 514 294 Q585 292 634 337 C658 382 675 419 651 451 Q623 487 570 483 Q510 468 474 492 C443 479 401 466 351 485 Q293 464 285 430 C274 395 296 361 328 326Z',
-        mark: 'M306 415 Q330 371 364 367 M392 387 Q473 344 536 387 M583 371 Q630 391 645 419',
-        partial: 'M274 290 H506 V496 H274Z',
-        note: 'Connect the bulb to both wings',
-        copy: 'Glaze peach over the tip and carry the same color into both wings. Add a softer rose at each wing where it turns toward the underside.',
-        why: 'Connected midtones join the round tip to the shallower forms on either side.',
-        lookFor: 'A broad peach bulb with warmer outer turns.',
-        avoid: 'Painting three separate circles. Join the forms with overlapping peach.',
-        finishedWhen: 'The tip and both wings turn into a continuous silhouette.',
-        halfway: 'The tip and left wing are connected. Carry the peach into the right wing.',
-        color: 'base',
+        id: 'nose-tip-wings', title: 'Join the rounded tip to the wings',
+        zone: 'M0 0H960V364 C713 363 689 392 647 403 C598 410 546 397 512 407 Q474 421 434 407 C388 392 340 408 289 404 C226 398 185 363 0 364Z' +
+          frontNoseBridgeHole + frontNoseTipHole,
+        previewPaint: frontNoseTip(false) + frontNoseTipGlow,
+        mark: 'M377 362 C427 327 487 323 532 351 Q561 369 589 379',
+        halfwayPaint: frontNoseTip(true),
+        feather: 5, tool: 'soft', size: 'large', color: 'base', preset: 'Round peach tip',
+        copy: 'Glaze warm peach across the tip. Let it overlap into both wings, the small rounded forms on either side.',
+        why: 'One connected midtone gives the tip and wings a shared surface.',
+        lookFor: 'A soft tip that projects forward and two smaller wings that turn away.',
+        avoid: 'Painting the tip and wings as separate circles. Overlap the peach passes.',
+        finishedWhen: 'The rounded tip joins both wings through soft peach.',
+        halfway: 'The peach connects the tip to the left wing. Carry the same color onto the right.',
+        refine: {
+          title: 'Warm the turn on each wing', color: 'wings', tool: 'soft', size: 'medium', preset: 'Warm wing glaze',
+          mark: ['M296 392 Q300 421 329 433', 'M654 391 Q650 422 620 432'],
+          copy: 'Brush warm rose into each side where the wing turns down. Keep the warm peach clear across the tip.',
+        },
       },
       {
-        id: 'nose-underside', title: 'Set the underside shadow',
-        zone: 'M283 414 C306 462 354 475 411 460 Q474 451 523 462 C600 485 641 460 662 414 C668 470 619 516 568 545 Q473 601 379 550 C315 515 279 470 283 414Z',
-        mark: 'M330 473 C405 509 437 524 473 533 Q529 535 615 475',
-        partial: 'M261 430 H474 V608 H261Z',
-        note: 'Shift from soft rose into lilac',
-        copy: 'Place a cool rosy shadow under the wings and blend into lilac beneath the center. Fade the lower edge into the peach backdrop.',
-        why: 'The broad underside turns out of the light and into a cooler shadow.',
-        lookFor: 'A connected lilac shape under the tip with a feathered lower edge.',
-        avoid: 'An isolated shadow floating below the nose. Bring it up against the wings and tip.',
-        finishedWhen: 'The tip projects over one connected shadow.',
-        halfway: 'The lilac sits below the left wing and center. Extend it under the right wing.',
-        size: 'large', color: 'shadow',
+        id: 'nose-underside', title: 'Turn the underside into shadow',
+        zone: 'M0 411 C133 408 217 392 288 415 C330 450 368 418 417 410 Q473 417 511 407 C558 412 610 443 658 412 Q789 391 960 411V640H0Z' +
+          frontNoseLeftHole + frontNoseRightHole,
+        previewPaint: frontNoseUndertone,
+        mark: 'M309 449 C353 483 416 478 467 495 C516 502 582 480 631 451',
+        halfwayPaint: frontNoseHalfShadow,
+        feather: 11, tool: 'soft', size: 'large', color: 'turn', preset: 'Rosy underside',
+        copy: 'Lay a soft rose band under the tip and both wings. Leave a slightly darker turn where each wing meets the shadow and keep the tip itself lighter.',
+        why: 'The nose turns away from the light underneath. The shadow connects its three rounded forms.',
+        lookFor: 'One continuous shadow with a warm upper edge and cooler color underneath.',
+        avoid: 'Leaving a pale gap between the wings and the shadow.',
+        finishedWhen: 'The shadow hugs the underside and fades gradually into the skin.',
+        halfway: 'The rose turn sits below the left wing and tip. Continue it to the right, then soften it with lilac rose.',
+        refine: {
+          title: 'Fade the base with lilac rose', color: 'shadow', tool: 'soft', size: 'large', preset: 'Cool shadow fade',
+          mark: 'M352 485 C418 521 464 537 516 526 Q572 508 605 481',
+          copy: 'Glaze lilac rose low in the shadow. Ease pressure as you move downward so it disappears into the skin.',
+        },
       },
       {
-        id: 'nose-openings', title: 'Shape the nostrils',
-        zone: 'M336 434 C354 408 403 414 444 457 L454 485 Q411 458 381 455 Q356 466 336 449Z M499 485 C525 430 563 408 594 421 Q626 429 613 455 C570 444 536 458 499 485Z',
-        mark: 'M360 440 C379 427 418 447 433 462 M587 440 Q549 425 521 460',
-        partial: 'M326 408 H467 V490 H326Z',
-        note: 'Taper the openings toward the center',
-        copy: 'Paint two low brick-red arcs. Round each opening near its wing and lift the stroke as it curves inward.',
-        why: 'The wing flares above the recessed opening and pinches into a smaller inner edge.',
-        lookFor: 'Two shallow curves with thin ends facing the center.',
-        avoid: 'Round dots. Extend the inner end of each opening into a curved taper.',
-        finishedWhen: 'Both openings sit inside the underside and the wings still read above them.',
-        halfway: 'The left arc is tapered. Mirror its inward point on the right.',
-        tool: 'pen', size: 'small', color: 'accent',
+        id: 'nose-openings', title: 'Taper the two nostrils',
+        zone: 'M331 417 C370 399 424 412 450 452 Q477 493 447 496 C424 491 400 466 367 473 Q333 475 326 449 Q322 431 331 417Z M498 455 C526 417 579 402 612 416 Q634 431 620 453 C606 474 577 467 550 478 Q513 504 495 493 Q481 484 498 455Z',
+        mark: [frontNoseLeftOpening, frontNoseRightOpening],
+        partial: 'M305 393H478V513H305Z',
+        feather: 8, tool: 'pen', size: 'small', color: 'accent', preset: 'Tapered brick rose',
+        copy: 'With a small pen, start near the outside of each wing. Press gently through the rounded end, then pull inward and lift to a fine point.',
+        why: 'The openings sit back under the wings. Their inner tips taper toward the center.',
+        lookFor: 'Two shallow curves that leave a clear space between their inward points.',
+        avoid: 'Making round dots or connecting the two openings.',
+        finishedWhen: 'Both curves taper inward and their upper edges sit tucked under the wings.',
+        halfway: 'The left opening is tapered. Repeat the pressure change on the right.',
       },
       {
-        id: 'nose-highlight', title: 'Set the bridge and tip lights',
-        zone: 'M450 54 Q473 37 489 60 Q506 176 473 288 Q450 191 450 54Z M444 337 Q459 307 476 307 Q501 326 497 359 Q469 385 444 359Z',
-        mark: 'M471 90 Q476 185 473 258 M469 326 Q463 344 473 356',
-        partial: 'M439 41 H506 V294 H439Z',
-        note: 'Separate the bridge light and tip glint',
-        copy: 'Pull a fine translucent ivory light down the bridge. Place a brighter, short oval on the tip and feather around it with pale peach.',
-        why: 'The bridge and the tip face the light at different angles.',
-        lookFor: 'A fine vertical light and a small, brighter drop on the tip.',
-        avoid: 'Joining the two marks into one stripe. Leave warm peach between them.',
-        finishedWhen: 'The tip glint leads while the bridge light fades into the peach above.',
-        halfway: 'The bridge light is in place. Set a small oval on the tip.',
-        size: 'small', color: 'light', feather: 5,
+        id: 'nose-highlight', title: 'Place the bridge light and the tip glint',
+        zone: frontNoseBridgeHole + frontNoseTipHole,
+        mark: 'M469 99 C473 150 474 209 471 258',
+        partial: 'M433 25H514V291H433Z',
+        feather: 7, tool: 'soft', size: 'small', color: 'light', preset: 'Soft ivory bridge light',
+        copy: 'Pull a thin ivory light down the bridge. Use a light touch and taper as you approach the tip.',
+        why: 'The bridge catches a narrow light. The rounded tip catches a small, separate glint.',
+        lookFor: 'A faint vertical light and a shorter bright drop separated by warm peach.',
+        avoid: 'Joining the two lights into one continuous stripe.',
+        finishedWhen: 'The tip glint is the brightest mark and the bridge light fades above it.',
+        halfway: 'The bridge has its thin light. Add the short, brighter tip glint and keep a small gap between them.',
+        refine: {
+          title: 'Place the small tip glint', color: 'light', tool: 'pen', size: 'small', preset: 'Ivory tip glint',
+          mark: 'M472 325 Q462 339 470 352',
+          copy: 'Press lightly to make one small ivory drop on the rounded tip. Lift before it elongates toward the bridge.',
+        },
       },
     ],
   },
   {
     key: 'front-lips',
     title: 'Front lips',
-    intro: 'Set the rose-colored bow, round the lower lip with coral, and keep the smallest cream reflections near the center.',
-    background: '#fee9da',
-    base: '#f59b9b',
-    shadow: '#d99cad',
-    light: '#fff0d8',
-    accent: '#a13c39',
-    outline: 'M116 275 C191 279 219 217 300 176 C362 146 394 172 433 193 C489 176 495 157 548 170 C621 189 684 260 761 275 C754 322 692 382 653 415 C593 487 503 526 433 537 C323 528 248 477 206 419 C159 363 118 320 116 275Z',
-    lines: [
-      'M137 288 C206 290 279 202 338 185 C381 170 405 198 431 202 C456 202 486 176 514 182 C591 183 660 281 744 288',
-      'M137 286 C208 329 281 275 341 284 Q388 288 433 301 C465 305 504 281 536 284 C611 281 683 320 744 286',
-      'M158 298 C197 344 253 412 309 438 C396 477 478 475 555 451 C623 429 688 352 731 298',
+    intro: 'Paint the rose upper lip and round the coral lower lip. Join them with a tapered seam, then add the soft shadow and small cream lights.',
+    subject: 'Lips', view: 'Front', lighting: 'Daylight',
+    background: '#fce7d8',
+    authoredStages: true,
+    base: '#fba1a1',
+    shadow: '#df9eb2',
+    light: '#fff2dc',
+    accent: '#ae393b',
+    colorLabels: {base: 'Soft coral', shadow: 'Lilac rose', light: 'Warm ivory', accent: 'Deep brick rose'},
+    swatches: [
+      {id: 'upper', color: '#f29a9d', label: 'Soft rose'},
+      {id: 'upper-turn', color: '#e47880', label: 'Muted dark rose'},
+      {id: 'bloom', color: '#ffb2a8', label: 'Pale coral'},
+      {id: 'lower-turn', color: '#d98187', label: 'Warm lower edge'},
     ],
+    outline: frontLipBow,
+    lines: [frontLipSeam, frontLipLowerTurn],
     landmarks: [
-      ['Cupid’s bow', 388, 110, 431, 196],
-      ['Mouth seam', 825, 223, 664, 294],
-      ['Lower curve', 744, 468, 585, 432],
-      ['Cast shadow', 358, 573, 426, 496],
+      ['Cupid’s bow', 382, 105, 431, 203],
+      ['Mouth seam', 849, 244, 661, 298],
+      ['Full lower lip', 849, 377, 552, 386],
+      ['Cast shadow', 422, 577, 435, 495],
     ],
     stages: [
       {
         id: 'lips-upper-plane', title: 'Block the upper lip',
-        zone: 'M126 283 C199 279 249 215 317 189 C360 168 392 187 433 200 C469 193 493 176 523 180 C600 183 688 279 748 281 L748 299 C681 335 611 292 538 292 C497 290 469 311 433 311 C396 311 368 288 339 290 C251 288 204 329 126 299Z',
-        mark: 'M184 283 Q261 240 319 210 Q364 191 413 219 M458 215 Q514 185 564 211',
-        partial: 'M114 155 H433 V327 H114Z',
-        note: 'Shape a shallow dip between two soft peaks',
-        copy: 'Block a rose upper lip with a low dip between the two peaks. Let the rose deepen as it approaches the seam.',
-        why: 'The upper lip tilts down into the contact and catches cream light along the bow.',
-        lookFor: 'A shallow dip, two rounded peaks and darker rose close to the seam.',
-        avoid: 'Carving a sharp V into the bow. Soften the dip into a small curve.',
-        finishedWhen: 'Both peaks flow into the same upper-lip shape.',
-        halfway: 'The left peak connects to the dip. Build the right-hand curve at a similar height.',
-        size: 'large', color: '#e88a8d',
-      },
-      {
-        id: 'lips-lower-plane', title: 'Round the lower lip',
-        zone: 'M135 286 C195 313 264 273 338 281 C386 281 398 296 433 301 C469 298 504 279 536 281 C608 279 690 313 744 286 C716 333 662 382 613 419 C559 458 499 472 431 473 C362 470 306 457 249 415 C193 369 159 324 135 286Z',
-        mark: 'M195 322 C283 357 358 385 429 395 C489 393 600 369 679 324',
-        partial: 'M128 268 H435 V481 H128Z',
-        note: 'Give the middle a broad coral glow',
-        copy: 'Fill the lower lip with salmon pink. Blend a broader coral glow through the center, and let the ends fall into the seam.',
-        why: 'The fuller lower lip turns outward toward the light across its middle.',
-        lookFor: 'A wide, soft center with quieter corners.',
-        avoid: 'Using one highlight value across the entire shape. Return to salmon near either end.',
-        finishedWhen: 'The lower lip feels round beneath the narrow opening.',
-        halfway: 'The left plane is full. Sweep coral across the right half without sharpening the edge.',
-        size: 'large', color: 'base',
-      },
-      {
-        id: 'lips-seam', title: 'Shape the mouth seam',
-        zone: 'M126 273 C191 296 264 273 336 271 Q379 268 431 290 C473 288 495 269 531 271 C615 271 688 294 743 273 L759 294 C698 329 611 292 534 296 C493 296 471 314 433 316 C396 316 366 294 338 296 C264 296 195 329 124 296Z',
-        mark: 'M141 286 C208 326 279 277 341 284 Q390 292 433 301 Q478 292 534 284 C611 281 679 320 739 286',
-        partial: 'M113 258 H435 V326 H113Z',
-        note: 'Follow the small rise and fall of the seam',
-        copy: 'Paint a narrow brick-red contact with a dip in the middle. Lift the brush where the lip corners flick upward.',
-        why: 'The contact describes how the two soft shapes meet and where the corners turn.',
-        lookFor: 'A narrow curved line with tapered tips at each corner.',
-        avoid: 'An even, thick band. Bring adjacent rose over the wider stretches and leave the corners tapered.',
-        finishedWhen: 'The contact ties the lip shapes together and still lets the bow read above.',
-        halfway: 'The left corner and dip are set. Connect the shallow rise into the right corner.',
-        tool: 'pen', size: 'small', color: 'accent',
-        repair: {
-          title: 'The seam looks heavy',
-          copy: 'Restore some of the rose over the thickest stretches. Keep the deeper red at the center dip and let the corners lift to fine points.',
+        zone: frontLipUpperShape, source: false, previewPaint: frontLipUpperPaint,
+        mark: ['M186 274 C245 246 295 209 346 207 Q379 206 410 229', 'M453 228 C489 204 515 201 550 213 Q610 238 671 272'],
+        partial: 'M110 147 C219 145 342 145 432 156 Q454 225 434 330H106Z',
+        feather: 10, size: 'large', color: 'upper', preset: 'Soft rose block-in',
+        copy: 'Lay soft rose over the upper lip. Follow the two rounded peaks and the small dip between them. Let the color narrow toward the corners.',
+        why: 'The edge of the upper lip rises in two peaks before dipping at the center.',
+        lookFor: 'Two gently rounded peaks with a shallow dip between them.',
+        avoid: 'Cutting a sharp V at the center. Round the bend as you turn into the second peak.',
+        finishedWhen: 'Both peaks belong to one connected rose shape.',
+        halfway: 'The first peak and center dip are placed. Join the second peak and taper the color toward the far corner.',
+        refine: {
+          title: 'Shade the upper lip near the seam', color: 'upper-turn', tool: 'soft', size: 'medium', preset: 'Soft upper-lip shade',
+          mark: 'M197 284 C251 288 292 262 342 263 C388 262 415 287 437 286 Q484 273 529 264 C583 254 618 272 670 283',
+          copy: 'Glaze muted dark rose low on the upper lip, just above where the lips meet. Soften it upward into the lighter rose.',
         },
       },
       {
-        id: 'lips-cast', title: 'Set the shadow under the lip',
-        zone: 'M184 359 C283 427 339 458 433 458 C521 462 609 421 684 357 C658 436 600 494 542 515 Q444 560 349 520 C283 498 219 445 184 359Z',
-        mark: 'M264 421 C317 473 383 494 435 496 Q525 492 609 436',
-        partial: 'M173 356 H433 V554 H173Z',
-        note: 'Keep the cool shadow close to the curve',
-        copy: 'Place a muted lilac shadow just under the lower lip. Leave the strongest color where the lip turns and fade out into the peach.',
-        why: 'The lower lip projects forward and casts a short, soft shadow.',
-        lookFor: 'A curved pink-to-lilac shadow with a soft lower edge.',
-        avoid: 'A detached band. Bring the shadow against the bottom turn of the lip.',
-        finishedWhen: 'The curved underneath shadow supports the lip without making a second outline.',
-        halfway: 'The left shadow follows the lip. Connect it across the center and soften the far end.',
-        size: 'medium', color: 'shadow',
+        id: 'lips-lower-plane', title: 'Round the lower lip',
+        zone: frontLipLowerShape, source: false, previewPaint: frontLipLowerPaint,
+        mark: 'M177 322 C260 370 348 416 438 421 Q584 413 704 332',
+        partial: 'M110 272 C207 259 346 267 447 278 C462 339 441 437 458 481H114Z',
+        feather: 14, tool: 'soft', size: 'large', color: 'base', preset: 'Soft coral lower plane',
+        copy: 'Fill the lower lip with soft coral. Carry the color from the left corner around the wide lower curve and back into the right corner.',
+        why: 'The lower lip bulges forward most strongly in its middle.',
+        lookFor: 'One rounded form, with the widest part under the middle of the seam.',
+        avoid: 'Flattening the lower lip into a stripe. Follow its curved bowl.',
+        finishedWhen: 'The lower lip has a full center and small, quieter corners.',
+        halfway: 'The coral under the left half is in place. Fill the right side and soften the edges before adding the pale glow.',
+        refine: {
+          title: 'Lift a broad glow through the middle', color: 'bloom', tool: 'soft', size: 'large', preset: 'Diffuse pale coral',
+          mark: 'M248 351 C327 369 377 375 437 375 Q542 371 607 347',
+          copy: 'Glaze pale coral through the middle. Keep the glow broad and soft before the small ivory reflections are added later.',
+        },
       },
       {
-        id: 'lips-gleam', title: 'Catch the bow and lower plane',
-        zone: 'M182 253 Q266 183 315 170 Q364 157 411 187 Q435 204 473 178 Q529 157 559 193 L544 206 Q495 196 458 215 Q433 226 403 211 Q343 187 298 208 L191 273Z M294 324 C356 326 386 350 418 350 C473 352 503 341 551 327 Q531 361 480 374 Q420 387 364 369 Q321 354 294 337Z',
-        mark: 'M272 208 Q338 165 392 195 M338 346 Q366 359 394 359 M458 359 Q493 356 525 341',
-        partial: 'M169 146 H570 V275 H169Z',
-        note: 'Break the gloss into short cream shapes',
-        copy: 'Brush a thin cream rim over the peaks of the bow. Place a few short, separated gleams across the fuller lower plane.',
-        why: 'The bow catches light at an edge, while the smooth lower lip reflects it in small patches.',
-        lookFor: 'A fine upper rim and a broken group of highlights below the seam.',
-        avoid: 'A solid line of gloss. Leave rose between the small highlights.',
-        finishedWhen: 'The cream lights reinforce the bow and lower curve.',
-        halfway: 'The thin rim across the bow is placed. Add two or three smaller gleams below.',
-        tool: 'pen', size: 'small', color: 'light',
+        id: 'lips-seam', title: 'Taper the mouth seam',
+        zone: 'M112 269 C179 285 245 275 300 269 C359 261 394 276 431 283 C475 279 521 262 564 270 C629 269 689 293 744 264 L763 294 C725 330 632 325 564 309 C515 302 469 326 430 324 C388 324 350 302 306 307 C239 314 173 330 118 301Z',
+        mark: frontLipSeam,
+        partial: 'M109 255H445 Q465 290 448 334H109Z',
+        feather: 6, tool: 'pen', size: 'small', color: 'accent', preset: 'Tapered brick rose',
+        copy: 'Follow the shallow rises and the small dip in the middle. Press a little more through the fuller parts and lift into the fine corners.',
+        why: 'The seam shows where the lips meet and how the surface turns at each corner.',
+        lookFor: 'A narrow join with a soft center dip and tapered ends.',
+        avoid: 'Making a thick band of even width. Ease the pressure as the seam turns out.',
+        finishedWhen: 'Both lips meet along one softly varying line.',
+        halfway: 'The first corner and middle dip are set. Follow the shallow rise into the other corner.',
+        repair: {
+          title: 'The seam looks heavy',
+          copy: 'Glaze rose into the broadest stretches. Keep a little depth at the middle dip and lift to finer points at the corners.',
+        },
+      },
+      {
+        id: 'lips-cast', title: 'Seat the lip with a soft shadow',
+        zone: 'M168 358 C239 388 299 408 350 413 Q433 424 513 411 C575 407 646 381 702 352 C695 432 625 495 561 520 C488 553 407 553 338 531 C257 506 193 451 168 358Z',
+        mark: 'M247 435 C304 476 364 494 433 496 C497 495 567 475 630 426',
+        partial: 'M173 356 H433 Q466 461 445 553 H173Z',
+        feather: 12, tool: 'soft', size: 'large', color: 'shadow', preset: 'Soft lilac cast shadow',
+        copy: 'Brush lilac rose underneath the lower lip. Keep it closest to the lip and fade it as you move down into skin.',
+        why: 'The rounded lower lip projects forward and casts a shadow beneath it.',
+        lookFor: 'A quiet lilac shadow following the curve, with a soft outside edge.',
+        avoid: 'Leaving a pale gap below the lip. Let the shadow sit right under its turn.',
+        finishedWhen: 'The lip feels lifted and the shadow fades into the skin.',
+        halfway: 'The left half sits against the lip. Carry the shadow across the middle and soften the far end.',
+        refine: {
+          title: 'Warm the lip’s lower turn', tool: 'soft', size: 'small', color: 'lower-turn', preset: 'Warm lower roll',
+          mark: 'M282 422 C340 454 388 464 435 465 Q523 466 601 423',
+          copy: 'Glaze a little warm rose on the lower edge of the lip. Keep this warmer than the shadow underneath and ease off at both ends.',
+        },
+      },
+      {
+        id: 'lips-gleam', title: 'Place the small ivory lights',
+        zone: 'M169 256 C238 220 301 157 357 161 C387 163 410 184 431 188 C466 172 494 156 528 167 Q568 175 596 205 L582 226 C547 198 509 200 482 207 Q433 230 405 217 Q352 180 297 218 L179 277Z M299 329 C342 322 383 334 417 343 Q476 351 544 330 C541 350 495 371 450 376 Q375 392 307 354Z',
+        mark: ['M233 240 Q302 184 349 182 Q388 179 429 201', 'M434 204 Q480 176 516 182 Q548 185 567 196'],
+        partial: 'M151 146H605V274H151Z',
+        feather: 6, tool: 'soft', size: 'small', color: 'light', preset: 'Soft ivory bow edge',
+        copy: 'Brush a thin ivory light along the bow. Let it follow the peaks and narrow as each edge turns away.',
+        why: 'The bow catches a thin edge light and the fuller lower lip reflects several small patches.',
+        lookFor: 'A light bow with a few separate reflections below the seam.',
+        avoid: 'Joining all the gloss into one stripe. Leave coral between the small shapes.',
+        finishedWhen: 'The light picks out the bow and the lower curve without hiding either shape.',
+        halfway: 'The thin bow light is placed. Put the separated gleams on the lower lip next.',
+        refine: {
+          title: 'Place the lower-lip gleams', tool: 'pen', size: 'small', color: 'light', preset: 'Broken ivory reflections',
+          mark: ['M321 339 L360 353', 'M376 355 Q391 357 404 362', 'M452 361 C477 359 508 351 530 343'],
+          copy: 'Place one short gleam, lift to leave a gap, then place the next. Taper the longer reflection at the right without joining it to the others.',
+        },
       },
     ],
   },
   {
     key: 'ear',
     title: 'Ear',
-    intro: 'Find the broad pink bowl inside the peach rim, then lift an inner ridge and shape the soft lobe.',
-    background: '#fee9da',
-    base: '#f8c4b0',
-    shadow: '#e7a0ae',
-    light: '#fff0d7',
-    accent: '#bf6258',
-    outline: 'M360 170 C392 103 458 58 518 62 C602 60 660 134 662 221 C673 311 626 387 576 437 C536 476 493 509 458 548 C422 585 364 590 338 557 C309 525 328 476 351 438 C334 408 347 378 379 343 Q414 306 383 263 C377 221 384 202 360 170Z',
+    subject: 'Ear', view: 'Side', gender: 'Female', lighting: 'Daylight',
+    intro: 'Block the peach outer rim and the pink hollow. Raise the soft inner Y between them, then round off the lobe.',
+    background: '#fce7dc',
+    authoredStages: true,
+    base: '#f6c3ad',
+    shadow: '#e8a0a2',
+    light: '#fff1d9',
+    accent: '#bf6c5e',
+    colorLabels: {base: 'Soft peach', shadow: 'Warm rose', light: 'Peach cream', accent: 'Warm coral'},
+    swatches: [
+      {id: 'cast', color: '#d2a0b7', label: 'Lilac rose'},
+      {id: 'ridge', color: '#fbd8bd', label: 'Light peach'},
+      {id: 'pocket', color: '#ce827e', label: 'Deep rose'},
+    ],
+    outline: earOuter,
     lines: [
-      'M358 173 C392 111 456 65 518 65 C594 65 647 138 649 217 C654 316 598 396 533 451 C478 491 461 529 428 550 C381 580 336 562 332 529',
-      'M407 228 C405 173 458 108 512 108 C581 106 619 168 615 239 C611 309 568 371 516 417',
-      'M409 223 C459 233 516 248 529 297 C546 355 501 392 448 401 C409 403 383 417 356 444',
-      'M518 157 C561 177 587 235 581 301 C570 350 549 373 516 396',
-      'M399 309 C416 352 377 380 360 421',
+      'M409 222 C411 173 446 123 487 112 C548 93 603 143 612 205 C624 275 592 345 550 391',
+      'M406 221 C436 228 473 232 500 251 C534 274 543 321 521 357 C504 386 472 401 436 404 C404 407 376 428 350 451',
+      'M523 157 C548 177 559 204 570 239 C587 292 572 346 532 385 C500 413 463 423 431 445',
+      'M391 311 C411 339 387 365 369 385 C358 399 353 415 354 431',
     ],
     landmarks: [
-      ['Outer rim', 204, 106, 428, 94],
-      ['Inner ridge', 722, 202, 570, 246],
-      ['Inner pocket', 163, 281, 424, 258],
-      ['Bowl', 726, 378, 497, 329],
-      ['Lobe', 193, 532, 386, 529],
+      ['Outer rim', 318, 105, 447, 88],
+      ['Upper hollow', 719, 143, 504, 151],
+      ['Inner Y', 725, 280, 555, 274],
+      ['Lower bowl', 320, 329, 480, 324],
+      ['Lobe', 255, 554, 390, 528],
     ],
     stages: [
       {
-        id: 'ear-bowl', title: 'Block the inner bowl',
-        zone: 'M398 203 C424 134 458 108 506 110 C572 104 615 147 617 214 C617 292 581 352 529 396 C491 428 454 417 414 430 Q371 449 351 474 C321 437 351 385 384 352 Q407 324 401 295 Q377 253 398 203Z',
-        mark: 'M443 166 Q476 141 508 156 M439 255 Q516 270 516 325 C516 362 473 385 422 385',
-        partial: 'M341 95 H624 V270 H341Z',
-        note: 'Join the upper and lower pink hollows',
-        copy: 'Brush rose into the upper hollow and the deeper, hook-shaped bowl below. Join their middle values with a soft pink transition.',
-        why: 'The recessed cartilage catches less direct light inside the rim.',
-        lookFor: 'A soft rose hollow high in the ear and a wider sweep at the bottom.',
-        avoid: 'Drawing around each hollow. Use broad pink shapes and soften the edges where they meet.',
-        finishedWhen: 'The interior sits behind the peach rim and retains two distinct hollows.',
-        halfway: 'The upper hollow is blocked. Bring the same rose into the lower hook.',
-        size: 'large', color: 'shadow',
-      },
-      {
-        id: 'ear-cast', title: 'Seat the ear with a soft cast shadow',
-        zone: 'M624 159 C681 187 707 239 694 306 C677 396 606 460 544 509 C499 555 428 612 373 610 Q323 601 317 560 L338 527 Q369 580 418 553 C448 529 480 481 531 447 C596 394 645 316 649 244Z',
-        mark: 'M656 263 C662 339 598 417 538 472 Q473 534 414 562',
-        partial: 'M561 149 H709 V456 H561Z',
-        note: 'Tuck the lilac against the outer curve',
-        copy: 'Blur a lilac shadow along the right side of the rim and into the space below the lobe. Keep the strongest part against the ear.',
-        why: 'The ear stands forward and the far edge shades the surface behind it.',
-        lookFor: 'A soft violet cast shadow hugging the right edge and the lobe.',
-        avoid: 'A ring around the silhouette. Concentrate the shadow to the right and just below.',
-        finishedWhen: 'The rim sits forward while the cast shadow fades into the peach field.',
-        halfway: 'The shadow follows the upper rim. Let it taper past the lobe.',
-        size: 'large', color: '#d6a1b6',
-      },
-      {
-        id: 'ear-ridge', title: 'Raise the inner ridge',
-        zone: 'M409 209 Q454 230 486 210 Q521 198 512 154 C529 133 557 154 574 194 C600 242 593 297 563 354 C538 392 497 410 461 415 Q403 423 362 461 L345 444 C381 405 409 398 448 392 C493 387 527 355 525 318 C525 281 497 253 414 239Z',
-        mark: 'M538 175 C570 203 581 260 574 292 C564 341 525 378 484 396',
-        partial: 'M407 133 H611 V311 H407Z',
-        note: 'Soften the inner peach ridge into the bowl',
-        copy: 'Lay a soft peach hook down the inner right side. Broaden the lit edge as it curves past the bowl and guide it toward the lobe.',
-        why: 'Raised cartilage catches light and turns toward the deeper pocket on the left.',
-        lookFor: 'One raised turn with a soft broadening at the bottom.',
-        avoid: 'Making the ridge one width. Feather the lower turn across a wider area.',
-        finishedWhen: 'The peach ridge feels raised against both rose hollows.',
-        halfway: 'The upper ridge is raised. Broaden the turn as it approaches the lobe.',
-        size: 'medium', color: 'base',
-      },
-      {
-        id: 'ear-pocket', title: 'Place the inner pocket',
-        zone: 'M394 210 C439 221 495 230 521 267 C551 304 531 350 510 371 L478 361 Q525 320 495 286 Q467 255 399 246Z M386 301 Q416 302 429 338 Q409 385 353 438 L339 426 Q353 382 371 362 Q396 338 386 301Z',
-        mark: 'M413 230 C463 239 499 253 516 292 M401 315 Q411 348 373 391',
-        partial: 'M386 205 H536 V297 H386Z',
-        note: 'Keep the deeper rose near overlaps',
-        copy: 'Deepen the short curved edge where the high hollow folds into the bowl. Glaze warm rose through the smaller hook below it.',
-        why: 'The overlapping cartilage hides light along the edges of the pocket.',
-        lookFor: 'One narrow upper accent and a softer hook leading down.',
-        avoid: 'Filling the whole bowl with dark. Return some pink inside the curve.',
-        finishedWhen: 'The deepest accent stays at the overlap and the middle turns softly.',
-        halfway: 'The top of the pocket is set. Pull a softer warm turn below it.',
-        tool: 'pen', size: 'small', color: 'accent',
-      },
-      {
-        id: 'ear-rim-lobe', title: 'Finish the rim and lobe',
-        zone: 'M339 171 C375 90 465 50 523 57 C596 57 653 115 658 193 L632 221 C623 156 585 106 518 106 C458 104 407 147 366 200Z M356 444 C405 400 448 401 495 389 L519 417 C465 458 420 483 426 509 Q420 553 377 566 Q334 569 324 539 C317 502 339 472 356 444Z',
-        mark: 'M379 149 C422 95 491 67 544 78 M349 513 C360 474 396 453 439 444',
-        partial: 'M317 50 H668 V216 H317Z',
-        note: 'Light the rim and soften the lobe',
-        copy: 'Sweep ivory along the broad top rim. Add a more diffuse peach-cream glow at the bend above the lobe.',
-        why: 'The upper rim turns into direct light, and the softer lobe catches a wider glow.',
-        lookFor: 'A clear upper rim and a broad light near the lobe.',
-        avoid: 'A continuous white border. Leave peach through the middle of the outer rim.',
-        finishedWhen: 'The rim wraps around the bowl and the lobe feels soft and round.',
-        halfway: 'The upper rim catches the light. Add the softer glow at the lobe.',
-        size: 'small', color: 'light',
-      },
-    ],
-  },
-  {
-    key: 'jaw',
-    title: 'Jaw',
-    intro: 'Sweep the lower cheek into a rounded chin, then join the dusty-rose underside to the neck.',
-    background: '#fee9da',
-    base: '#f7c6b0',
-    shadow: '#cc8790',
-    light: '#fff1d8',
-    accent: '#b95f50',
-    outline: 'M170 15 C317 11 437 11 580 21 Q699 21 792 64 C752 142 754 215 762 288 C774 395 815 468 893 524 Q901 571 807 593 C686 616 560 604 439 608 Q317 618 241 595 Q278 552 335 528 Q359 485 329 430 C310 399 243 414 214 393 C172 376 194 326 186 294 C178 240 161 185 159 146 C139 135 114 122 114 97 Q137 64 170 15Z',
-    lines: [
-      'M168 17 C153 49 133 73 116 95 C106 116 135 131 163 144 Q184 153 188 176',
-      'M161 142 C159 213 190 271 194 311 C196 348 186 385 223 397',
-      'M219 397 C272 415 343 391 417 359 C494 329 576 298 619 269 C650 249 652 204 670 159 Q725 170 782 82',
-      'M229 400 C290 412 331 385 341 444 Q349 487 357 535',
-      'M782 90 C750 159 754 223 760 281 C768 387 811 468 874 516',
-      'M176 215 Q200 206 223 210 Q276 202 331 219',
-    ],
-    landmarks: [
-      ['Chin', 82, 402, 212, 387],
-      ['Jaw hinge', 884, 172, 652, 228],
-      ['Underside', 188, 505, 380, 406],
-      ['Neck turn', 837, 567, 719, 406],
-    ],
-    stages: [
-      {
-        id: 'jaw-underplane', title: 'Turn under the jaw',
-        zone: 'M212 387 C308 414 419 357 529 314 C611 284 639 260 652 202 L670 155 Q709 167 768 95 C737 168 733 208 719 234 C686 290 647 339 594 376 C517 417 449 466 406 515 Q366 475 339 429 C313 404 259 421 217 408Z',
-        mark: 'M233 402 C335 419 462 363 570 318 Q650 286 684 219',
-        partial: 'M206 316 H486 V479 H206Z',
-        note: 'Sweep from the chin toward the hinge',
-        copy: 'Lay a dusty-rose plane just below the chin and broaden it back toward the hinge. Let the lower edge taper diagonally into the throat.',
-        why: 'The underside turns away from the light and casts a broad shadow across the upper neck.',
-        lookFor: 'A narrow turn beneath the chin, widening behind the jaw.',
-        avoid: 'A thin dark outline. Widen the rose into the plane beneath the jaw.',
-        finishedWhen: 'The lit cheek and chin stand forward of the neck.',
-        halfway: 'The chin already turns into shadow. Widen that shadow beneath the back of the jaw.',
-        size: 'large', color: 'shadow',
-      },
-      {
-        id: 'jaw-neck', title: 'Block the neck planes',
-        zone: 'M337 427 C413 453 447 419 504 376 C564 326 652 294 717 226 L764 155 C756 243 770 371 805 434 Q842 503 901 528 C899 589 792 599 707 608 C601 618 539 589 449 612 L241 599 Q288 563 339 530 Q355 483 337 427Z',
-        mark: 'M656 288 C603 361 588 445 539 533 M774 371 Q801 451 848 492',
-        partial: 'M543 223 H909 V618 H543Z',
-        note: 'Pull the neck planes down at a slant',
-        copy: 'Glaze warm peach down the middle of the neck. Carry softer rose down the back edge and fade the two planes into the base.',
-        why: 'A long diagonal change in value shows how the neck turns under the angled head.',
-        lookFor: 'A pale diagonal beside a broad, warm back plane.',
-        avoid: 'A dark stripe down the neck. Soften the lower edge into the pale peach base.',
-        finishedWhen: 'The neck turns gradually from the lighter throat to the farther plane.',
-        halfway: 'The warm back plane is set. Sweep a lighter peach diagonal through the center.',
-        size: 'large', color: 'base',
-      },
-      {
-        id: 'jaw-cheek', title: 'Connect the cheek and chin lights',
-        zone: 'M210 127 C280 65 419 32 568 39 C664 39 725 71 731 112 Q713 161 670 165 C650 208 658 247 600 275 C515 314 417 352 327 385 C282 402 227 408 208 387 C178 359 206 318 184 283 Q172 236 200 228 Q208 196 196 170Z',
-        mark: 'M552 146 C470 182 378 238 298 283 Q257 314 237 361',
-        partial: 'M304 24 H737 V314 H304Z',
-        note: 'Ease the broad cheek light into the small chin',
-        copy: 'Glaze pale peach under the cheek and carry the light toward the round chin. Let a warmer edge separate the light from the underplane.',
-        why: 'The broad side of the face catches light before it rolls down into the shadow.',
-        lookFor: 'A wide peach wash narrowing into a softly lit chin.',
-        avoid: 'A bright stripe along the edge. Feather the pale color up into the cheek.',
-        finishedWhen: 'The cheek and chin connect in light and the shadow below stays legible.',
-        halfway: 'The larger cheek plane is lit. Bring a smaller, rounded pass onto the chin.',
-        size: 'large', color: 'light',
-      },
-      {
-        id: 'jaw-contact', title: 'Set the jaw hinge and throat edge',
-        zone: 'M615 247 C647 211 643 159 672 146 C701 144 731 129 762 90 L790 79 C782 122 739 163 696 172 C672 187 672 240 643 268Z M208 378 C233 400 306 395 347 389 L359 412 Q345 432 357 468 L331 477 C321 430 317 421 280 417 Q227 417 206 399Z',
-        mark: 'M744 124 Q711 161 672 161 Q660 187 652 221 M239 402 Q310 399 331 423',
-        partial: 'M600 73 H799 V275 H600Z',
-        note: 'Keep each contact close to the turn',
-        copy: 'Strengthen the short warm edge where the back of the jaw meets the ear. Taper a smaller stroke beneath the chin where the throat joins it.',
-        why: 'Short contacts show where the jaw overlaps the throat and turns under the ear.',
-        lookFor: 'One firm turn at the hinge and a softer corner beneath the chin.',
-        avoid: 'Darkening the entire jaw. Let the accents blend toward the middle.',
-        finishedWhen: 'The two contacts clarify the overlaps and leave room for the soft cheek wash.',
-        halfway: 'The hinge is attached. Taper the smaller accent beneath the chin.',
-        size: 'small', color: 'accent',
-        repair: {
-          title: 'The jaw edge looks heavy',
-          copy: 'Glaze cheek peach along the long middle edge. Keep the rose stronger just beneath the ear and where the chin meets the throat.',
-        },
-      },
-      {
-        id: 'jaw-context', title: 'Finish the chin and nearby edges',
-        zone: 'M106 13 L196 11 Q155 88 202 99 Q259 103 255 131 Q243 157 198 178 C157 161 121 137 102 107 Q104 79 129 58Z M161 172 Q221 172 335 204 L349 232 Q300 238 259 228 Q216 240 190 283 L168 258Z M190 277 Q214 279 237 294 Q227 329 235 363 Q225 393 206 387 Q184 380 192 350Z',
-        mark: 'M182 122 Q198 109 223 122 M188 221 Q229 202 292 215',
-        partial: 'M96 9 H353 V275 H96Z',
-        note: 'Use small accents around the chin',
-        copy: 'Set two short muted rose marks for the mouth and nostril.',
-        why: 'The nearby cues place the chin beneath the mouth, and the short light makes the chin feel rounded.',
-        lookFor: 'A quiet mouth and nose with a slightly brighter chin turn.',
-        avoid: 'Making the mouth and nose as strong as the jaw shadow. Keep their accents small and warm.',
-        finishedWhen: 'The jaw remains the main shape and the smaller cues place it in the face.',
-        halfway: 'The mouth and nose cues are placed. Set the small light on the chin.',
-        size: 'small', color: 'accent',
+        id: 'ear-bowl', title: 'Block the rim and hollow',
+        zone: earShape, source: false, previewPaint: earBlock,
+        mark: 'M368 156 C409 102 463 75 515 79 C590 79 629 140 635 214 C642 294 594 379 536 429 C479 478 459 536 409 550',
+        halfwayPaint: `<defs><linearGradient id="ear-block-first" x1=".30" y1=".04" x2=".46" y2=".71">
+          <stop stop-color="#ffead0"/><stop offset=".63" stop-color="#f9cdb7"/><stop offset="1" stop-color="#f9cdb7" stop-opacity="0"/>
+        </linearGradient></defs><path d="${earShape}" fill="url(#ear-block-first)"/>`,
+        feather: 23, size: 'large', color: 'base', preset: 'Soft peach block-in',
+        copy: 'Lay soft peach inside the ear outline. Keep one connected shape from the broad outer rim to the rounded lobe.',
+        why: 'The peach mass establishes the raised outside shape before you paint the folds inside.',
+        lookFor: 'One broad ear shape with a soft front edge, a curved rim, and a rounded bottom.',
+        avoid: 'Painting the rim as a narrow outline. Keep the peach broad enough for the hollow to sit within it.',
+        finishedWhen: 'Both rose hollows sit inside one continuous peach shape.',
+        halfway: 'The upper half is blocked in peach. Carry it down through the lobe, then place rose in both hollows.',
         refine: {
-          title: 'Soften the chin light',
-          mark: 'M210 316 Q204 344 210 363',
-          copy: 'Glaze a short cream stroke where the pale front rolls into the chin.',
-          tool: 'soft', size: 'small', color: 'light',
+          title: 'Place the warmer hollows', color: 'shadow', tool: 'soft', size: 'large', preset: 'Warm rose hollows',
+          mark: ['M459 158 Q489 134 529 151', 'M435 258 Q497 276 507 314 Q507 359 454 381'],
+          copy: 'Lay warm rose in the shallow upper cup and the wider hollow below. Leave a pale bridge between them and a peach border around them.',
         },
+      },
+      {
+        id: 'ear-cast', title: 'Seat the ear with a soft shadow',
+        zone: 'M615 111 C672 143 705 221 699 302 C696 408 612 488 552 538 C503 579 441 608 391 615 C319 626 280 585 295 535 Q323 516 338 539 C356 577 407 580 450 545 C475 516 492 483 526 452 C620 378 663 301 657 214 C656 179 644 142 615 111Z',
+        mark: 'M660 218 C667 300 621 384 564 437 C506 491 476 542 434 565 Q402 582 363 573',
+        partial: 'M616 125 Q690 157 709 220 V355 Q679 378 625 383 L607 300Z',
+        feather: 9, size: 'large', color: 'cast', preset: 'Soft lilac shadow',
+        copy: 'Brush lilac rose just behind the right edge. Follow the curve down and fade the shadow just under the lobe.',
+        why: 'The cast shadow gives the ear depth against the surrounding skin.',
+        lookFor: 'A soft violet strip hugging the right and lower edges, fading into peach.',
+        avoid: 'An even shadow around the whole ear. Keep it strongest on the right.',
+        finishedWhen: 'The outer edge feels forward and the shadow melts into the surrounding skin.',
+        halfway: 'The shadow hugs the right side. Carry it around the lower turn and under the lobe with lighter pressure.',
+      },
+      {
+        id: 'ear-ridge', title: 'Raise the soft inner Y',
+        zone: 'M398 193 C436 203 479 217 503 201 Q531 183 503 149 C505 132 529 135 546 158 C569 185 583 243 585 284 C591 329 565 375 527 403 C487 431 452 421 418 437 C387 449 373 466 343 472 L339 450 C375 414 411 401 444 396 C492 389 522 360 525 322 C525 280 494 244 438 235 Q408 229 400 222Z',
+        mark: 'M525 160 C555 191 575 247 572 285 C574 331 550 371 517 395 Q486 419 442 428',
+        partial: 'M492 128 C528 125 558 151 575 200 C588 226 587 250 584 267 Q561 274 531 258 C528 213 514 181 493 157Z',
+        feather: 8, size: 'medium', color: 'ridge', preset: 'Light peach ridge',
+        copy: 'Lay light peach down the raised inner ridge. Its upper branch curves up into the top hollow, and its stem bends downward toward the lobe.',
+        why: 'The raised strip splits near the top like a soft Y and separates the two rose hollows.',
+        lookFor: 'A rounded inner Y, with two short arms joining a wider stem.',
+        avoid: 'Drawing a literal Y as thin lines. Use peach planes and soften them into the rose.',
+        finishedWhen: 'The lighter inner ridge rises clearly between the two recessed areas.',
+        halfway: 'The first arm curves upward into the hollow. Broaden the stem downward and add the short arm that turns left.',
+        refine: {
+          title: 'Join the short arm of the Y', tool: 'soft', size: 'small', color: 'ridge', preset: 'Soft fork',
+          mark: 'M409 208 C440 218 471 216 501 228 Q523 239 537 260',
+          copy: 'Lay a shorter peach band across the top of the lower hollow. Join it softly into the longer raised strip.',
+        },
+      },
+      {
+        id: 'ear-pocket', title: 'Deepen the overlaps in the hollow',
+        zone: 'M400 199 C407 152 454 110 496 106 C547 96 588 121 606 166 C632 223 617 288 590 347 C569 397 535 434 489 479 C469 502 451 530 414 546 C375 563 338 549 332 520 C328 498 336 469 355 446 C336 423 351 391 374 369 C397 343 400 329 388 299 C377 270 378 239 400 199Z',
+        mark: 'M413 225 C448 233 487 244 508 269 Q529 293 528 319',
+        partial: 'M385 200 C427 207 491 199 522 243 C533 264 537 284 514 297 C482 280 465 263 426 255 Q402 253 387 245Z',
+        feather: 9, tool: 'pen', size: 'small', color: 'pocket', preset: 'Deep rose overlap',
+        copy: 'Place a short deep-rose accent under the left arm of the inner Y. Feather it into the bowl so the darkest part stays close to the fold.',
+        why: 'The raised fold blocks light at its upper lip and in the smaller pocket below.',
+        lookFor: 'A deep edge just beneath the fold and a softer pink lower bowl.',
+        avoid: 'Filling the hollow with the darkest rose. Reserve it for the places where the folds meet.',
+        finishedWhen: 'The upper cup, overlap, and small bottom hook read clearly, with soft rose through the centers.',
+        halfway: 'The overlap has a deep edge. Glaze the smaller pocket below and shade the inside of the upper cup.',
+        refine: {
+          title: 'Turn the lower pocket', tool: 'soft', size: 'small', color: 'shadow', preset: 'Warm lower pocket',
+          mark: 'M397 311 C418 326 413 347 389 373 Q361 398 356 429',
+          copy: 'Glaze warm rose through the small hook above the lobe. Keep it soft where it joins the wider hollow.',
+        },
+        extraActions: [{
+          title: 'Shade the inside of the upper cup', tool: 'soft', size: 'small', color: 'pocket', preset: 'Soft cup edge',
+          mark: 'M414 210 C427 154 471 112 512 113 C542 110 566 126 581 146',
+          copy: 'Brush a narrow deep-rose arc just inside the upper rim. Ease off as it turns down toward the outer side, keeping the middle of the cup soft.',
+        }],
+      },
+      {
+        id: 'ear-rim-lobe', title: 'Finish the rim and round lobe',
+        zone: 'M314 191 Q370 75 474 51 Q578 27 633 113 C678 181 673 258 646 332 C624 403 566 453 505 503 C462 563 418 591 371 582 Q312 576 309 521 Q318 470 367 431 C414 398 458 420 504 382 C595 305 612 214 580 151 C550 100 498 99 454 126 C411 151 399 185 391 218Z',
+        mark: 'M368 163 C409 107 466 74 515 77 C549 76 577 90 595 107',
+        halfwayPaint: `<defs>
+          <linearGradient id="ear-rim-first" x1="0" y1=".30" x2="1" y2=".55">
+            <stop stop-color="#fff2d9" stop-opacity="0"/><stop offset=".25" stop-color="#fff2d9" stop-opacity=".78"/>
+            <stop offset=".70" stop-color="#fff2d9" stop-opacity=".82"/><stop offset="1" stop-color="#fff2d9" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="soft-ear-cream"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs><path d="M368 162 C409 107 466 77 515 79 C554 80 575 91 594 110" fill="none"
+          stroke="url(#ear-rim-first)" stroke-width="13" stroke-linecap="round" filter="url(#soft-ear-cream)"/>`,
+        feather: 7, color: 'light', size: 'small', preset: 'Peach cream rim',
+        copy: 'Glaze peach cream along the upper left rim, where it faces the light. Soften the pass into peach before it reaches the darker outer turn.',
+        why: 'The rim catches a narrow light and the softer lobe catches a broader one.',
+        lookFor: 'A wide light on the high rim, a thin warm far edge, and a softly rounded lobe.',
+        avoid: 'Tracing a white border all around the ear. Taper each light or edge into the adjoining color.',
+        finishedWhen: 'The rim wraps around the hollow and the lobe feels soft and round.',
+        halfway: 'The upper rim catches the light. Finish the warmer far edge and soften the lobe below.',
+        refine: {
+          title: 'Taper the warm outer edge', tool: 'pen', size: 'small', color: 'accent', preset: 'Warm coral edge',
+          mark: 'M586 93 C646 133 666 207 643 285 C620 369 555 430 492 485 Q447 543 409 560',
+          copy: 'Use warm coral sparingly where the outer edge overlaps the cast shadow. Ease pressure at each end so the edge stays tapered.',
+        },
+        extraActions: [{
+          title: 'Round the lobe with soft peach', tool: 'soft', size: 'medium', color: 'base', preset: 'Soft lobe light',
+          mark: 'M352 500 Q368 460 420 446',
+          copy: 'Sweep soft peach up through the lobe. Let the light broaden across the rounded pad and fade before the lower edge.',
+        }],
       },
     ],
   },

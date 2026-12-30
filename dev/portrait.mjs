@@ -1,3 +1,6 @@
+import {legacyBrowBackdrop} from './brow-geometry.mjs'
+import {legacyShortHair} from './hair-studies.mjs'
+
 // Paths and landmarks use sheet coordinates, mapped to padded 960 × 640 artwork.
 const skin = {
   base: '#edb4a4', shadow: '#ca8086', light: '#ffe6cb', accent: '#854c53',
@@ -15,25 +18,25 @@ const warmHair = {id: 'hair', color: '#865143', label: 'Warm brown'}
 const deepHair = {id: 'hair-shadow', color: '#4b2c32', label: 'Wine brown'}
 
 const crops = {
-  brow: [0, 0, 19], lashes: [384, 0, 19], cheek: [768, 0, 19], forehead: [1152, 0, 19],
-  chin: [0, 348, 47], 'ear-rim': [384, 348, 47], 'chestnut-lock': [768, 346, 33],
-  'paired-locks': [1152, 348, 47], 'short-hair': [0, 660, 1], 'wavy-hair': [384, 660, 1],
+  forehead: [1152, 0, 19],
+  'ear-rim': [384, 348, 47], 'chestnut-lock': [768, 346, 33],
+  'paired-locks': [1152, 348, 47], 'wavy-hair': [384, 660, 1],
   'combined-face': [768, 700, 36], 'full-head': [1152, 660, 1],
 }
 
 function stage(id, title, shape, action, feedback) {
-  const {zone, mark, partial, feather} = shape
-  const {copy, tool = 'soft', size = 'medium', color, refine} = action
+  const {zone, mark, partial, feather, fill, source, previewPaint, halfwayPaint} = shape
+  const {copy, tool = 'soft', size = 'medium', color, preset, refine, extraActions} = action
   const {why, lookFor, avoid, finishedWhen, halfway, repair} = feedback
-  return {id, title, zone, mark, partial, feather, copy, tool, size, color, refine,
+  return {id, title, zone, mark, partial, feather, fill, source, previewPaint, halfwayPaint, copy, tool, size, color, preset, refine, extraActions,
     why, lookFor, avoid, finishedWhen, halfway, repair}
 }
 
 function study(unit, key, title, intro, art, stages, checkpoint = false) {
-  const [left, top, padding] = crops[key]
-  const x = value => Math.round(144 + (+value - left) * 1.75)
-  const y = value => Math.round(padding + (+value - top) * 1.75)
-  const path = source => source?.replace(/(-?\d+) (-?\d+)/g, (_, sx, sy) => `${x(sx)} ${y(sy)}`)
+  const crop = crops[key]
+  const x = value => crop ? Math.round(144 + (+value - crop[0]) * 1.75) : value
+  const y = value => crop ? Math.round(crop[2] + (+value - crop[1]) * 1.75) : value
+  const path = source => crop ? source?.replace(/(-?\d+) (-?\d+)/g, (_, sx, sy) => `${x(sx)} ${y(sy)}`) : source
   return {
     key, title, intro, unit, checkpoint, subject: title, view: 'Detail', lighting: 'Soft daylight',
     background: '#fee8d9', ...skin, ...art,
@@ -46,142 +49,310 @@ function study(unit, key, title, intro, art, stages, checkpoint = false) {
   }
 }
 
+const browMass = 'M235 351 C260 299 296 265 351 238 C405 210 465 193 529 192 C632 187 723 225 797 295 C736 253 675 238 609 237 C546 235 484 249 412 272 C329 298 270 326 235 351Z'
+
+const lashCrease = 'M250 306 C279 275 319 307 395 312 C509 326 620 291 676 268'
+const lashRoots = 'M260 319 C310 323 361 352 436 353 C525 355 645 312 710 268 C683 302 640 333 594 350 C542 374 486 388 439 384 C368 383 310 347 260 319Z'
+const lashSweep = 'M275 327 C322 337 371 366 435 366 C522 368 631 332 699 279'
+const lidPlane = `<defs>
+  <radialGradient id="lash-peach">
+    <stop stop-color="#f9cbb7"/><stop offset=".62" stop-color="#f7c4b1" stop-opacity=".76"/>
+    <stop offset="1" stop-color="#f5bdac" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="lash-violet">
+    <stop stop-color="#c589a9" stop-opacity=".88"/><stop offset=".48" stop-color="#d79bae" stop-opacity=".67"/>
+    <stop offset="1" stop-color="#edb4b6" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="lash-peach-light">
+    <stop stop-color="#ffe4cb" stop-opacity=".83"/><stop offset="1" stop-color="#ffe4cb" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse cx="475" cy="269" rx="286" ry="137" fill="url(#lash-peach)" transform="rotate(-10 475 269)"/>
+<ellipse cx="631" cy="326" rx="184" ry="117" fill="url(#lash-violet)" transform="rotate(-26 631 326)"/>
+<ellipse cx="456" cy="288" rx="175" ry="92" fill="url(#lash-peach-light)"/>`
+const lidStrip = `<defs><filter id="lash-strip-edge" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="640">
+  <feGaussianBlur stdDeviation="5"/>
+</filter></defs>
+<path d="M310 318 C356 332 406 338 451 336 C514 332 573 317 622 300"
+  fill="none" stroke="#ffe0c4" stroke-width="13" stroke-linecap="round" opacity=".67" filter="url(#lash-strip-edge)"/>`
+
+const cheekboneSweep = 'M423 285 C463 258 512 240 571 236 C602 232 636 228 658 213'
+const cheekLowerTurn = 'M442 400 C498 403 555 395 603 370 C630 355 651 333 664 306'
+const cheekField = 'M408 232 C465 208 533 183 602 181 C688 176 742 212 742 273 C743 335 688 394 642 428 C586 467 534 485 471 478 C433 472 425 445 435 402 C437 374 408 347 391 317 C375 288 385 249 408 232Z'
+// The reverse winding keeps the surrounding profile visible behind the open cheek.
+const cheekContext = 'M0 0H960V640H0Z M408 232 C385 249 375 288 391 317 C408 347 437 374 435 402 C425 445 433 472 471 478 C534 485 586 467 642 428 C688 394 743 335 742 273 C742 212 688 176 602 181 C533 183 465 208 408 232Z'
+
+function cheekGlaze(id, color, opacity, cx, cy, rx, ry, rotation) {
+  return `<defs><radialGradient id="${id}">
+    <stop stop-color="${color}" stop-opacity="${opacity}"/>
+    <stop offset=".46" stop-color="${color}" stop-opacity="${opacity * .71}"/>
+    <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+  </radialGradient></defs><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"
+    transform="rotate(${rotation} ${cx} ${cy})" fill="url(#${id})"/>`
+}
+
+const cheekCanvas = `<rect width="960" height="640" fill="#fee7d8"/>` +
+  cheekGlaze('cheek-prepared-base', '#fad2c0', .92, 550, 320, 250, 180, -15)
+const cheekShadow = cheekGlaze('cheek-lower-turn', '#f3beb3', .76, 569, 346, 168, 97, -23)
+const cheekLight = cheekGlaze('cheek-light', '#fdd4c0', .94, 508, 268, 112, 61, -24)
+
+const frontChinTurn = 'M331 321 C368 349 401 370 432 382 C471 398 511 395 550 380 C590 361 628 339 655 318'
+const frontChinLight = 'M418 327 Q484 348 554 326'
+const frontChinHollow = 'M424 243 C459 255 509 256 545 243'
+const frontChinHollowPaint = `<defs><radialGradient id="front-chin-hollow">
+  <stop stop-color="#d99395" stop-opacity=".86"/>
+  <stop offset=".52" stop-color="#d99395" stop-opacity=".58"/>
+  <stop offset="1" stop-color="#d99395" stop-opacity="0"/>
+</radialGradient></defs>
+<ellipse cx="484" cy="250" rx="70" ry="16" fill="url(#front-chin-hollow)"/>`
+const frontChinField = 'M317 272 C350 243 389 232 432 232 C474 235 519 235 560 230 C604 231 648 242 671 269 C694 309 669 356 651 391 C627 436 572 467 529 478 C479 491 429 477 388 450 C350 426 322 384 306 348 Q286 302 317 272Z'
+const frontChinContext = 'M0 0H960V640H0Z M317 272 Q286 302 306 348 C322 384 350 426 388 450 C429 477 479 491 529 478 C572 467 627 436 651 391 C669 356 694 309 671 269 C648 242 604 231 560 230 C519 235 474 235 432 232 C389 232 350 243 317 272Z'
+const frontChinCanvas = `<defs><radialGradient id="front-chin-skin">
+  <stop stop-color="#fbd5c3" stop-opacity=".88"/>
+  <stop offset=".63" stop-color="#fbd5c3" stop-opacity=".78"/>
+  <stop offset=".84" stop-color="#fbd5c3" stop-opacity=".42"/>
+  <stop offset="1" stop-color="#fbd5c3" stop-opacity="0"/>
+</radialGradient></defs>
+<rect width="960" height="640" fill="#fce7d8"/>
+<ellipse cx="487" cy="339" rx="279" ry="199" fill="url(#front-chin-skin)"/>`
+const frontChinGlow = `<defs><radialGradient id="front-chin-light">
+  <stop stop-color="#fee0ca" stop-opacity=".94"/>
+  <stop offset=".54" stop-color="#fedfc9" stop-opacity=".68"/>
+  <stop offset="1" stop-color="#fedfc9" stop-opacity="0"/>
+</radialGradient></defs>
+<ellipse cx="490" cy="326" rx="163" ry="76" fill="url(#front-chin-light)"/>`
+
+
 export const portrait = [
   study('Face', 'brow', 'Brow', 'Build a single chestnut sweep with a lifted head and a fine, tapered tail.', {
-    subject: 'Brow', colorLabels: {...skin.colorLabels, accent: 'Chestnut'}, accent: '#763d37',
-    outline: 'M28 212 C42 132 130 94 209 98 C281 93 335 124 375 160 C313 127 266 118 218 125 C124 137 58 170 28 212Z',
-    lines: ['M32 205 C47 150 141 110 219 111 Q308 108 370 156', 'M50 182 C77 144 134 120 171 113'],
-    landmarks: [['Brow head', 15, 243, 44, 184], ['Arch', 210, 75, 220, 101], ['Tail', 366, 198, 368, 154]],
+    subject: 'Brow', gender: 'Female', view: 'Front', lighting: 'Daylight', background: '#fee7d8', authoredStages: true,
+    preparedBackdrop: legacyBrowBackdrop,
+    accent: '#91504a', shadow: '#743936', light: '#a55e54', base: '#c78777',
+    colorLabels: {accent: 'Chestnut', shadow: 'Deep chestnut', light: 'Warm chestnut', base: 'Soft rose brown'},
+    outline: browMass,
+    lines: [
+      'M205 372 C194 345 197 309 212 285',
+      'M215 366 C217 319 244 273 281 244',
+      'M223 361 C242 309 287 263 326 242',
+      'M246 340 C291 296 349 258 418 238',
+      'M388 239 C442 213 494 204 545 204 C581 205 616 211 650 222',
+    ],
+    landmarks: [['Inner head', 155, 407, 217, 354], ['Upper arch', 557, 146, 542, 194], ['Tapered tail', 820, 320, 785, 286]],
   }, [
     stage('mass', 'Block the chestnut sweep', {
-      zone: 'M54 181 C89 127 169 99 227 99 C283 97 334 123 374 158 C326 132 275 119 219 125 C149 132 95 156 54 181Z',
-      mark: 'M66 168 C138 116 258 87 350 143', partial: 'M48 93 L222 93 L222 186 L48 186Z',
-    }, {copy: 'Sweep chestnut from the broad inner third through the arch. Ease pressure after the crest and finish the narrow tail.', color: 'accent'}, {
-      why: 'A connected mass establishes the brow shape before individual marks break its edge.',
-      lookFor: 'The sweep thickens before the arch and narrows continuously past it.',
-      avoid: 'A uniform band. Pull the tail out of the arch with progressively less pressure.',
-      halfway: 'The inner sweep is placed. Carry the chestnut over the crest into the tail.',
+      zone: browMass, feather: 1.6, fill: true,
+      mark: 'M247 337 C324 274 418 225 524 214 C633 202 721 239 785 286',
+      partial: 'M226 358 C290 284 421 206 525 188 Q562 188 575 199 Q549 203 542 225 Q535 244 502 254 C398 281 301 312 226 358Z',
+    }, {copy: 'Lay chestnut inside the outline. Start just to the right of the loose hairs and pull through the arch. Use the side of the brush through the broad middle, then lift slowly toward the point.', color: 'accent', size: 'large', preset: 'Chestnut sweep'}, {
+      why: 'One connected shape gives the brow its lift and taper.',
+      lookFor: 'A broad middle and a tail that narrows to a point.',
+      avoid: 'A band of even width. Begin lifting as the arch turns down.',
+      halfway: 'The broad left sweep is in place. Carry it over the arch and narrow it toward the tip.',
     }),
     stage('head', 'Lift the inner hairs', {
-      zone: 'M27 212 C24 174 53 140 91 126 L115 123 C83 141 54 169 40 204Z',
-      mark: 'M33 202 Q35 175 55 156 M44 195 Q57 156 92 135', feather: 3,
-    }, {copy: 'Use a small pen in chestnut. Start at the low inner edge and flick up, aiming each new root more toward the arch.', tool: 'pen', size: 'small', color: 'accent'}, {
-      why: 'The direction changes as upright inner hairs merge into the sideways sweep.',
-      lookFor: 'Pale gaps remain between the upright tips and close near the arch.',
-      avoid: 'Parallel strokes of equal length. Start the next flick a little farther toward the arch.',
-      halfway: 'The first upright hairs are visible. Aim the remaining ones diagonally into the mass.',
+      zone: 'M180 388 C168 324 193 273 245 242 C280 221 320 215 359 216 C360 241 348 274 310 314 C275 359 218 397 180 388Z',
+      mark: [
+        'M205 369 C197 345 197 311 211 289',
+        'M215 361 C217 320 243 273 276 249',
+        'M225 353 C246 304 285 265 321 244',
+      ],
+      partial: 'M179 386 C178 322 192 271 226 262 Q258 265 252 291 C231 323 226 359 222 385Z', feather: 10,
+    }, {copy: 'With the small pen and soft rose brown, start near the low inner edge. Flick almost straight up for the first hair, then lean each following hair farther toward the arch. Leave slivers of peach between the tips.', tool: 'pen', size: 'small', color: 'base', preset: 'Inner hair flicks'}, {
+      why: 'Changing the angle joins the upright inner hairs to the sideways sweep.',
+      lookFor: 'A few distinct tips with small gaps that close where the hairs meet the mass.',
+      avoid: 'A row of identical hairs. Vary the length and the direction of each flick.',
+      halfway: 'The upright hairs are in place. Angle the longer flicks into the chestnut sweep.',
     }),
-    stage('ridge', 'Warm the top ridge', {
-      zone: 'M46 182 C95 128 149 102 221 97 C268 98 307 109 332 129 C268 111 202 112 151 128 C103 143 71 162 46 182Z',
-      mark: 'M94 146 Q156 108 227 105 Q266 105 307 119',
-    }, {copy: 'Glaze warm rose over the upper side of the mass. Break the pass where the ridge bends into the tail.', color: 'shadow', size: 'small'}, {
-      why: 'A warmer ridge shows the direction of the group and keeps the upper edge from looking cut out.',
-      lookFor: 'A narrow warm turn near the arch and darker color underneath.',
-      avoid: 'A pale contour around the entire brow. Confine the warmth to the top sweep.',
-      halfway: 'Warm color is visible over the inner sweep. Taper the glaze over the arch.',
+    stage('ridge', 'Warm the upper turn', {
+      zone: 'M209 381 C250 271 365 211 474 184 C534 170 612 178 660 199 C672 226 677 250 666 269 C555 244 425 277 341 323 Q274 369 209 381Z',
+      mark: 'M299 282 C361 233 445 207 527 202 C572 199 613 208 648 220',
+      partial: 'M207 379 C253 273 373 204 485 182 Q514 187 510 216 Q508 244 479 264 C405 280 314 326 207 379Z', feather: 17,
+    }, {copy: 'Glaze warm chestnut along the upper turn with a small soft brush. Follow the hair from the rising left sweep over the arch. Ease off as the arch turns into the tail.', color: 'light', size: 'small', preset: 'Warm arch glaze'}, {
+      why: 'A warm ribbon across the top makes the arch turn and keeps the brown mass from looking flat.',
+      lookFor: 'A slim warm sweep over the crest with deeper chestnut still visible underneath.',
+      avoid: 'A bright rim around the brow. Keep the warmth along the upper turn.',
+      halfway: 'The warm pass follows the rising side. Carry it over the crest and let it fade.',
     }),
-    stage('tail', 'Taper the lowest accents', {
-      zone: 'M82 168 C150 136 218 120 270 122 Q326 126 374 159 C327 134 278 128 230 132 C166 138 112 156 82 174Z',
-      mark: 'M110 159 C169 137 223 124 266 127 M300 129 Q338 137 369 155', feather: 3,
-    }, {copy: 'Trace a narrow chestnut edge through the lower arch. Lift before the tip and soften a few breaks toward the inner hairs.', tool: 'pen', color: 'accent', size: 'small'}, {
-      why: 'A thin darker lower edge anchors the sweep and gives the tail a clear direction.',
-      lookFor: 'The arch holds its shape and the tail ends in a sharp point.',
-      avoid: 'Tracing the underside back to the head. Let the first upright hairs interrupt the edge.',
-      halfway: 'The lower arch has a clear edge. Pull out the fine tail.',
+    stage('tail', 'Taper the dark tail', {
+      zone: 'M526 219 C631 194 720 225 813 293 L819 315 C742 284 671 260 603 253 Q551 249 531 243Z',
+      mark: 'M551 235 C638 219 719 240 790 291',
+      partial: 'M526 217 C592 198 649 199 708 222 Q728 238 710 264 C637 248 572 259 528 249Z', feather: 9,
+    }, {copy: 'Pick up deep chestnut with the small pen. Pull a narrow accent along the lower arch and down into the tail. Lift as you move so the last stretch ends in a fine point.', tool: 'pen', color: 'shadow', size: 'small', preset: 'Tapered tail'}, {
+      why: 'A dark pull through the lower arch gives the tail a clear direction.',
+      lookFor: 'A dark lower arch and a tail that thins all the way to the tip.',
+      avoid: 'Stopping with the pen pressed down. Lift gradually on the last pull.',
+      halfway: 'The lower arch has a clear dark edge. Carry the stroke into the fine tail.',
     }),
   ]),
-  study('Face', 'lashes', 'Closed eyelid and lashes', 'Turn a closed lid in peach and violet, then connect the curved roots and flick out the lashes.', {
-    subject: 'Lashes', light: '#ffe7d2', accent: '#562f31',
-    colorLabels: {...skin.colorLabels, accent: 'Deep chestnut'},
-    swatches: [{id: 'outer-shadow', color: '#ba829c', label: 'Violet rose'}],
-    outline: 'M423 181 C411 140 448 93 508 78 C581 58 673 78 749 99 C728 179 681 241 578 256 C517 262 442 244 423 181Z',
-    lines: ['M434 129 C486 69 586 52 697 85', 'M445 163 C468 143 515 184 601 164 Q677 153 722 124', 'M451 173 C546 208 639 194 717 136'],
-    landmarks: [['Lid fold', 491, 106, 489, 160], ['Lash roots', 570, 271, 570, 200], ['Outer turn', 745, 225, 700, 179]],
+  study('Face', 'lashes', 'Closed eyelid and lashes', 'Turn the closed lid, join the lash roots, and paint tapered groups with a few finer hairs between them.', {
+    subject: 'Lashes', gender: 'Female', view: 'Front', lighting: 'Daylight', authoredStages: true,
+    background: '#fee7d8', base: '#f4bda7', light: '#ffe0c4', shadow: '#ce877c', accent: '#653433',
+    colorLabels: {base: 'Lid peach', shadow: 'Muted coral rose', light: 'Pale peach', accent: 'Deep chestnut'},
+    swatches: [
+      {id: 'outer-shadow', color: '#c28ba6', label: 'Violet rose'},
+      {id: 'fine-lash', color: '#985954', label: 'Soft lash brown'},
+    ],
+    preparedDetail: 'M219 248 C246 172 372 132 483 135 C575 134 668 146 731 182 Q747 193 731 194 C635 161 566 152 485 155 C375 160 290 186 231 249Z',
+    outline: 'M257 319 C310 323 361 352 436 353 C525 355 645 312 710 268 Q744 244 770 217',
+    lines: [
+      lashCrease,
+      'M256 319 C310 347 368 383 439 384 C486 388 542 374 594 350 C640 333 683 302 710 268',
+    ],
+    landmarks: [
+      ['Lid fold', 329, 243, 402, 312],
+      ['Inner roots', 185, 425, 300, 341],
+      ['Deep center', 410, 478, 445, 372],
+      ['Lift at the outer corner', 804, 389, 663, 309],
+    ],
   }, [
-    stage('plane', 'Turn the lid into its outer shadow', {
-      zone: 'M562 146 C622 142 692 116 749 96 C730 161 688 224 625 247 Q584 255 568 237 Q623 202 562 146Z',
-      mark: 'M708 149 C702 191 663 221 613 234',
-    }, {copy: 'Glaze violet rose around the right corner. Feather the edge toward the pale middle and under the lash roots.', color: 'outer-shadow', size: 'large'}, {
-      why: 'The rounded lid turns away from light at the outside corner.',
-      lookFor: 'A broad violet turn with the center still lighter.',
-      avoid: 'A violet spot with a sharp inner edge. Use a lighter pass of peach at the transition.',
-      halfway: 'The outer violet is placed. Feather it beneath the right half of the lash line.',
+    stage('plane', 'Turn the lid into shadow', {
+      zone: 'M0 0 H960 V640 H0Z', source: false, previewPaint: lidPlane,
+      mark: 'M735 253 C697 304 642 350 577 378',
+      partial: 'M542 224 C594 190 703 188 759 226 C806 261 797 328 744 356 C689 383 607 364 554 331 C515 314 498 258 542 224Z',
+      feather: 31,
+    }, {
+      copy: 'Brush violet rose around the outer corner. Feather it down and toward the peach, leaving the center of the lid lighter.',
+      color: 'outer-shadow', size: 'large', preset: 'Violet rose turn',
+      refine: {
+        title: 'Lay in the peach lid', color: 'base', tool: 'soft', size: 'large', preset: 'Lid peach',
+        mark: 'M289 249 C358 208 450 191 552 202',
+        copy: 'Lay a broad peach pass through the middle of the lid. Let the outer rose show through on the right.',
+      },
+    }, {
+      why: 'The lid curves away from the light at the outside corner.',
+      lookFor: 'A smooth change from peach to violet, with the darkest color toward the outer turn.',
+      avoid: 'A hard-edged violet patch. Feather it into the warmer middle.',
+      halfway: 'Violet rose sits at the outside corner. Feather it down into the skin beneath the roots.',
     }),
-    stage('fold', 'Shape the crease and lid light', {
-      zone: 'M435 145 C464 136 512 162 557 160 C621 160 685 132 724 112 L721 145 C648 189 544 213 448 180Z',
-      mark: 'M444 160 C480 145 515 182 587 167 Q659 155 711 130',
-    }, {copy: 'Glaze muted rose in a shallow dip above the roots. Leave the peach strip underneath widest in the middle.', color: 'shadow', size: 'small'}, {
-      why: 'The crease and the roots describe two different edges of the same curved lid.',
-      lookFor: 'A thin crease running above a broad lit strip.',
-      avoid: 'Joining the fold to the roots across the center. Reopen the peach strip with a light glaze.',
-      halfway: 'The fold is visible over the inner half. Extend its arc toward the outside corner.',
+    stage('fold', 'Shape the fold and the lit lid', {
+      zone: 'M239 307 C277 269 318 294 374 300 C476 321 599 292 673 261 Q690 265 675 281 C596 316 487 333 388 321 C319 315 278 289 245 315Z',
+      mark: lashCrease,
+      partial: 'M229 284 C294 269 378 282 448 295 Q465 315 449 328 C380 337 308 304 239 321Z',
+      feather: 3, previewPaint: lidStrip,
+    }, {
+      copy: 'Glaze a thin muted coral rose crease in a shallow dip. Let it taper where the lid turns toward the outer corner.',
+      color: 'shadow', size: 'small', preset: 'Muted crease glaze',
+      refine: {
+        title: 'Lighten the strip below the crease', color: 'light', tool: 'soft', size: 'small', preset: 'Pale lid strip',
+        mark: 'M307 315 C356 327 405 337 451 335 C514 331 574 317 623 299',
+        copy: 'Lay a little pale peach under the fold. Leave the strip widest through the middle and taper it at both ends.',
+      },
+    }, {
+      why: 'The fold turns into shadow above the lighter part of the closed lid.',
+      lookFor: 'A narrow coral fold and a wider peach strip beneath it.',
+      avoid: 'Joining the fold to the lash roots. Leave a band of skin between them.',
+      halfway: 'The crease is placed over the inner half. Follow its curve and lift into the outer turn.',
     }),
     stage('roots', 'Connect the lash roots', {
-      zone: 'M421 185 Q439 184 458 168 C543 201 625 199 715 136 L738 114 Q691 178 649 196 C572 224 501 206 421 188Z',
-      mark: 'M444 184 C525 209 630 208 718 135', feather: 4,
-    }, {copy: 'Use deep chestnut and a small pen to join the roots in one slow arc. Ease off toward the rise at the outer end.', color: 'accent', tool: 'pen', size: 'small'}, {
-      why: 'The connected roots support the tips and give the closed eyelid its silhouette.',
-      lookFor: 'A continuous arc with its heaviest part low in the center.',
-      avoid: 'Painting a flat shelf. Follow the rising curve toward the right.',
-      halfway: 'The left half reads as a continuous root line. Pull the right half toward the lifted corner.',
+      zone: lashRoots, mark: lashSweep, fill: true, feather: 1.8,
+      partial: 'M245 310 C313 310 382 346 433 350 Q464 351 485 351 Q468 354 457 364 Q445 380 415 385 C348 377 295 351 242 324Z',
+    }, {
+      copy: 'Join the roots in deep chestnut with a small pen. Widen the stroke through the low center, then ease pressure as it rises toward the outer corner.',
+      color: 'accent', tool: 'pen', size: 'small', preset: 'Joined lash roots',
+    }, {
+      why: 'The closed lid carries one connected root line that supports the lash groups.',
+      lookFor: 'A low, heavier middle with finer ends. Keep the skin strip above it open.',
+      avoid: 'A flat, evenly thick band. Follow the dip and rise of the lid.',
+      halfway: 'The inner roots reach the low middle. Continue the line upward and taper it at the corner.',
     }),
-    stage('flicks', 'Flick the lashes from the arc', {
-      zone: 'M428 190 C473 177 559 199 602 191 Q659 187 713 161 C685 201 632 236 569 243 Q486 246 428 216Z',
-      mark: 'M483 190 Q461 208 435 210 M548 202 Q538 224 509 233 M580 204 Q573 229 550 239 M642 189 Q659 207 678 190',
-      partial: 'M421 181 L564 181 L564 250 L421 250Z', feather: 3,
-    }, {copy: 'Pull short chestnut flicks from the underside of the arc. Let the longest center lashes bend down and the outside group turn back up.', tool: 'pen', size: 'small', color: 'accent'}, {
-      why: 'Changing the direction and length makes the lashes follow the round surface.',
-      lookFor: 'Grouped roots and clear points with gaps between them.',
-      avoid: 'Even spacing or blunt tips. Vary the length and lift while moving.',
-      halfway: 'The inner and middle points are grouped. Turn the outside tips upward.',
+    stage('flicks', 'Taper the groups and fine lashes', {
+      zone: 'M0 0 H960 V640 H0Z',
+      mark: [
+        'M287 332 C268 341 241 345 218 341',
+        'M314 350 C296 371 265 385 231 386',
+        'M365 370 C351 394 330 414 303 421',
+        'M470 376 C462 404 447 428 426 439',
+      ],
+      partial: 'M210 339 Q241 338 268 316 Q286 314 298 331 Q268 351 221 346Z M215 384 C243 379 270 372 293 347 Q314 343 326 352 C310 374 289 393 250 392 Q230 392 215 384Z M287 421 C313 419 339 399 352 369 Q370 361 387 372 C372 398 344 423 315 425Z M416 443 C447 421 450 389 456 372 Q467 371 483 373 C478 404 459 437 416 443Z',
+      feather: 3,
+    }, {
+      copy: 'Pull a few chestnut groups out of the root line. Press near the base, then ease pressure as you move. The left groups fan left and the longest middle group curves downward.',
+      tool: 'pen', color: 'accent', size: 'small', preset: 'Tapered lash groups',
+      refine: {
+        title: 'Turn the outer groups', color: 'accent', tool: 'pen', size: 'small', preset: 'Outer lash flicks',
+        mark: ['M551 364 C563 389 579 399 600 398', 'M589 353 C607 372 623 381 642 376', 'M644 320 C667 335 693 326 708 315'],
+        copy: 'Turn the strokes gradually to the right as the lid rises. Use shorter strokes at the corner and keep a wedge of bare skin between each group.',
+      },
+      extraActions: [{
+        title: 'Add a few finer hairs', color: 'fine-lash', tool: 'pen', size: 'small', preset: 'Fine single lashes',
+        mark: ['M331 362 Q307 394 273 404', 'M392 376 Q385 406 360 421', 'M490 376 Q490 405 515 418'],
+        copy: 'Flick a few single hairs with soft lash brown and lighter pressure. Let each one taper before it fills the gap around the next group.',
+      }],
+    }, {
+      why: 'Grouped roots carry the silhouette and a few finer hairs soften its edge.',
+      lookFor: 'Longer central groups, shorter outer flicks, and open skin gaps between the tips.',
+      avoid: 'A row of evenly spaced marks or blunt tips. Change direction across the lid and lift while moving.',
+      finishedWhen: 'The roots are connected, and the groups and finer hairs taper without closing all the gaps.',
+      halfway: 'Several broad groups are placed. Turn the outer groups to the right, then add a few finer hairs while leaving the skin gaps open.',
     }),
   ]),
-  study('Face', 'cheek', 'Cheek in profile', 'Glaze rose behind the lit nose and blend it into a warm cheek and rounded jaw.', {
-    subject: 'Cheek', view: 'Profile',
-    outline: 'M849 49 Q856 86 864 103 C862 130 834 158 820 176 C816 194 854 196 858 211 C853 226 858 237 871 241 Q858 255 883 269 C887 299 877 323 901 326 C953 328 1028 278 1073 232 C1109 189 1119 99 1093 59 Q1027 16 935 16 Q881 19 849 49Z',
-    lines: ['M896 68 C927 49 967 56 1005 52 Q973 82 925 103', 'M848 190 Q858 184 873 194', 'M859 227 Q871 240 918 237', 'M901 325 Q983 318 1062 245'],
-    landmarks: [['Cheekbone', 1138, 108, 1014, 129], ['Nose light', 810, 133, 840, 159], ['Jaw turn', 1069, 309, 999, 277]],
+  study('Face', 'cheek', 'Cheek in profile', 'Build the lower turn, glaze warm rose over the cheekbone, then lift and soften the light-facing plane. Use the prepared profile to place each pass.', {
+    subject: 'Cheek', view: 'Side', gender: 'Female', lighting: 'Daylight',
+    background: '#fee7d8', authoredStages: true, composeFinal: true,
+    preparedBackdrop: cheekCanvas, preparedDetail: cheekContext, preparedDetailOpacity: .43,
+    base: '#fbd0bf', shadow: '#f3beb3', light: '#fdd4c0', accent: '#f8b6ad',
+    colorLabels: {base: 'Warm peach', shadow: 'Muted rose', light: 'Pale peach', accent: 'Warm rose'},
+    outline: cheekboneSweep,
+    lines: [cheekLowerTurn],
+    landmarks: [
+      ['Cheekbone', 753, 184, 595, 232],
+      ['Light-facing cheek', 250, 298, 451, 296],
+      ['Lower turn', 758, 380, 618, 366],
+      ['Prepared eye', 230, 156, 414, 160],
+    ],
   }, [
-    stage('shadow', 'Join the cheek to the jaw shadow', {
-      zone: 'M986 220 Q1033 215 1101 175 C1085 269 1043 308 1007 334 L972 334 Q992 304 959 309 C987 282 1002 254 986 220Z',
-      mark: 'M1083 233 C1054 272 1017 296 984 308',
-    }, {copy: 'Sweep muted rose just behind the jaw. Blend its upper edge into the rear cheek while the underside of the chin stays pale.', color: 'shadow', size: 'large'}, {
-      why: 'A cooler turn behind the jaw moves the neck back from the lit face.',
-      lookFor: 'The neck recedes behind one continuous cheek-to-chin curve.',
-      avoid: 'A narrow dark border along the jaw. Broaden the rose into the neck.',
-      halfway: 'The shadow is strongest at the rear jaw. Carry it toward the softer chin turn.',
+    stage('shadow', 'Shade under the cheekbone', {
+      zone: cheekField, source: false, previewPaint: cheekShadow,
+      mark: 'M655 308 C623 341 583 358 520 370',
+      partial: 'M570 218 C646 202 725 240 749 301 C734 381 656 410 581 411 C566 364 550 276 570 218Z',
+      feather: 22,
+    }, {copy: 'Sweep muted rose along the lower cheek. Start under the back of the cheekbone, then ease pressure as you move forward. Stay above the jaw.', color: 'shadow', size: 'large', preset: 'Soft lower turn'}, {
+      why: 'The cheekbone faces the light while the plane underneath turns away.',
+      lookFor: 'A soft diagonal band that is slightly darker toward the back and fades toward the mouth.',
+      avoid: 'Drawing a dark line along the jaw. Keep the shadow wide and inside the cheek.',
+      finishedWhen: 'The lower plane has a soft turn and the upper cheek still has room for light.',
+      halfway: 'The back of the lower turn is placed. Carry the rose forward with a lighter touch.',
     }),
-    stage('blush', 'Glaze the cheekbone', {
-      zone: 'M928 115 C975 78 1052 64 1093 93 C1120 135 1080 202 1041 225 C1003 255 935 255 914 211 C897 169 902 139 928 115Z',
-      mark: 'M1049 111 C1026 135 980 157 942 166', feather: 19,
-    }, {copy: 'Glaze diluted rose below and behind the eye. Use a broad soft pass, moving diagonally down toward the nose before lifting.', color: 'shadow', size: 'large'}, {
-      why: 'Color spreads across the broad plane under the eye before fading as the cheek turns forward.',
-      lookFor: 'A broad warm bloom with the strongest pink behind the eye.',
-      avoid: 'An isolated blush circle. Extend the edges diagonally along the cheekbone.',
-      halfway: 'The upper blush is visible. Fade its front edge toward the nose.',
+    stage('blush', 'Add warmth', {
+      zone: 'M455 248 C476 207 535 187 600 180 C677 175 734 200 734 253 C734 303 694 330 651 343 C599 361 553 355 510 335 C480 321 432 291 455 248Z',
+      mark: 'M657 231 C601 252 547 260 485 283',
+      partial: 'M547 168 C636 164 717 191 742 264 Q734 329 666 344 C621 348 564 332 540 304 Q524 233 547 168Z',
+      feather: 24,
+    }, {copy: 'Glaze warm rose below and behind the eye. Sweep it diagonally toward the nose and lift gradually so the color fades into the skin.', color: 'accent', size: 'large', preset: 'Warm cheek glaze'}, {
+      why: 'The warm glaze follows the broad cheekbone plane and softens into the lower turn.',
+      lookFor: 'An elongated rose glaze with the strongest color behind the eye.',
+      avoid: 'Painting a round blush spot. Continue the edge along the curve of the cheekbone.',
+      finishedWhen: 'The warm rose spreads across the cheek and blends softly into the first pass.',
+      halfway: 'The rose is strongest behind the eye. Blend its front edge toward the nose.',
     }),
-    stage('turn', 'Light the front-facing planes', {
-      zone: 'M864 112 Q868 127 895 121 C930 112 960 134 949 179 C938 219 921 257 930 302 Q905 337 888 314 L883 270 Q862 251 870 242 Q847 229 859 210 Q838 186 823 184 Q842 157 864 112Z',
-      mark: 'M871 126 Q859 153 835 174 M913 194 Q926 228 903 271', feather: 12,
-    }, {copy: 'Place peach cream on the nose ridge and soften a wider veil from beside the nostril through the forward cheek.', color: 'light', size: 'large'}, {
-      why: 'A narrow nose light and a diffuse cheek light distinguish the front-facing planes.',
-      lookFor: 'The nose remains the clearest light and the cheek fades gently into the glaze.',
-      avoid: 'A sharp stripe next to the nose. Use the broadest pass on the cheek.',
-      halfway: 'The light catches the nose. Widen and soften it as it reaches the cheek.',
+    stage('turn', 'Light the top of the cheek', {
+      zone: 'M402 254 C440 220 503 202 561 197 C603 199 627 224 610 261 C595 305 552 335 494 349 C452 359 416 342 400 308 Q389 277 402 254Z',
+      source: false, previewPaint: cheekLight,
+      mark: 'M430 288 C462 266 500 253 554 239',
+      partial: 'M401 223 C429 208 469 201 495 207 Q523 239 514 290 C494 324 441 342 402 328Z',
+      feather: 17,
+    }, {copy: 'Glaze pale peach over the upper cheekbone, starting on the forward cheek beside the nose. Soften the pass into the rose below and behind it.', color: 'light', size: 'large', preset: 'Pale cheek light'}, {
+      why: 'The top of the cheekbone faces the light while the rose wraps around its turn.',
+      lookFor: 'A broad peach light across the upper cheek that fades into the warm middle.',
+      avoid: 'Making a bright stripe beside the nose. Keep the light soft and wide.',
+      finishedWhen: 'The upper plane reads lighter and the warmth still shows farther back.',
+      halfway: 'The front of the upper cheek catches light. Widen it along the cheekbone and let it fade into the rose.',
     }),
-    stage('accents', 'Place the nearby features', {
-      zone: 'M845 183 Q862 178 873 194 Q862 204 845 193Z M850 225 Q877 220 922 233 Q918 256 889 270 Q866 274 860 253Z M886 54 Q946 48 1007 49 L1007 69 Q976 60 935 102 Q911 115 894 100Z',
-      mark: 'M900 66 Q941 53 983 61 M848 190 Q863 186 872 194 M864 238 Q892 243 916 236',
-      partial: 'M822 168 L931 168 L931 279 L822 279Z', feather: 4,
-    }, {copy: 'Use a small pen for the short nostril and mouth seam. Set a deeper mauve edge where the iris tucks under the upper lid.', tool: 'pen', size: 'small', color: 'accent'}, {
-      why: 'A few compact anchors clarify the contour and keep the cheek from needing a drawn border.',
-      lookFor: 'Distinct facial accents surrounding an uninterrupted cheek glaze.',
-      avoid: 'Extending the nostril into the blush. End it beneath the nose wing.',
-      halfway: 'The nostril and lips locate the front of the cheek. Restore the clear upper lid above it.',
+    stage('accents', 'Soften the lower edge', {
+      zone: 'M427 342 C463 333 508 340 539 349 C582 359 620 343 666 318 C697 306 725 310 724 335 C706 384 660 415 625 438 C568 473 525 486 474 481 C435 478 421 452 431 409 C434 382 418 367 427 342Z',
+      mark: 'M643 343 C601 380 532 395 467 395',
+      partial: 'M598 301 C657 286 704 274 740 284 C736 346 707 395 658 428 Q595 462 548 439 Q548 366 598 301Z',
+      feather: 12,
+    }, {copy: 'Float warm peach across the lower boundary where the rose rolls into the shadow. Use less pressure on the return pass so the two colors meet without a line.', color: 'base', size: 'large', preset: 'Soft peach transition'}, {
+      why: 'An even transition keeps the cheekbone raised without making the edge look drawn.',
+      lookFor: 'A broad cheekbone light, a warm middle and a muted turn underneath.',
+      avoid: 'Flattening the whole cheek to one color. Soften the meeting edge and keep the three values.',
+      finishedWhen: 'The cheek reads as one round form and the prepared eye, nose and mouth remain quiet landmarks.',
+      halfway: 'The back edge of the glaze is softer. Continue until it melts into the lower cheek toward the front.',
     }),
   ]),
-  study('Face', 'forehead', 'Forehead and hairline', 'Set the roots around a soft peach forehead and show the light passing across its rounded plane.', {
-    subject: 'Forehead', view: 'Front', swatches: [warmHair, deepHair],
+  study('Hair', 'forehead', 'Hairline and roots', 'Paint the roots around the part, soften their shadow on the skin and taper the hairline at the temples.', {
+    subject: 'Hairline', view: 'Front', swatches: [warmHair, deepHair],
     outline: 'M1167 247 C1160 177 1191 106 1248 68 Q1329 25 1372 47 Q1390 56 1396 65 C1468 56 1522 173 1513 233 Q1514 289 1486 301 Q1343 323 1184 291Z',
     lines: ['M1179 267 C1180 197 1260 123 1358 153 Q1368 132 1393 151 C1430 146 1491 194 1500 257', 'M1184 163 C1230 108 1328 95 1359 149', 'M1233 83 Q1332 47 1368 145', 'M1398 75 Q1413 109 1382 145', 'M1401 141 Q1469 134 1505 208'],
     landmarks: [['Part', 1386, 32, 1369, 149], ['Left temple', 1191, 313, 1191, 236], ['Forehead light', 1379, 267, 1350, 187]],
@@ -225,47 +396,72 @@ export const portrait = [
       halfway: 'The left boundary has a few tapered breaks. Add a smaller group on the right.',
     }),
   ]),
-  study('Face', 'chin', 'Chin and lower face', 'Round the chin below the lower lip and widen the jaw shadow into the throat.', {
-    subject: 'Chin', view: 'Front', swatches: [{id: 'lip', color: '#dc8584', label: 'Coral rose'}],
-    outline: 'M23 371 Q188 350 369 371 C362 430 341 461 308 484 C296 524 294 578 308 627 Q200 647 90 624 C104 584 104 526 91 492 C55 465 35 439 23 371Z',
-    lines: ['M26 381 C39 448 52 464 91 492 C140 527 177 548 203 542 C229 542 276 514 308 484 Q357 443 367 384', 'M118 408 Q147 415 171 407 Q197 415 211 407 Q246 415 275 407', 'M151 446 Q197 459 242 441'],
-    landmarks: [['Lip seam', 64, 394, 168, 409], ['Chin plane', 192, 477, 193, 517], ['Throat shadow', 321, 562, 251, 549]],
+  study('Face', 'chin', 'Chin · Front', 'Shade beneath the chin, lighten its broad front and place a small shadow in the shallow dip above it.', {
+    subject: 'Chin', view: 'Front', lighting: 'Daylight', background: '#fce7d8',
+    authoredStages: true, composeFinal: true, preparedBackdrop: frontChinCanvas, previewFromBackdrop: true,
+    preparedDetail: frontChinContext, preparedDetailOpacity: .57, preparedDetailFeather: 17, preparedDetailFadeTop: [233, 297],
+    base: '#f6c5b5', shadow: '#c9879d', light: '#fee0ca', accent: '#be7b71',
+    colorLabels: {base: 'Warm peach', shadow: 'Muted mauve', light: 'Pale peach', accent: 'Warm edge rose'},
+    swatches: [{id: 'hollow-shadow', color: '#d99395', label: 'Soft rose shadow'}],
+    outline: frontChinTurn,
+    lines: [frontChinLight, frontChinHollow],
+    landmarks: [
+      ['Shallow dip', 223, 224, 482, 250],
+      ['Lit front plane', 780, 314, 488, 324],
+      ['Turning edge', 779, 396, 554, 372],
+      ['Underside shadow', 200, 452, 482, 427],
+    ],
   }, [
-    stage('throat', 'Widen the throat shadow', {
-      zone: 'M92 492 C133 521 173 543 199 542 C226 541 278 514 308 484 Q294 532 298 578 C257 599 224 613 193 606 C153 603 123 573 99 551Z',
-      mark: 'M111 511 Q165 569 200 568 Q252 563 289 514',
-    }, {copy: 'Brush a wide rose wedge under the jaw. Keep its top edge close to the chin and fade toward the bottom of the throat.', size: 'large', color: 'shadow'}, {
-      why: 'The jaw casts its strongest shadow immediately below the overlapping edge.',
-      lookFor: 'A broad rose wedge with a softer point down the throat.',
-      avoid: 'A dark stripe of equal width. Open the wedge beneath the center of the chin.',
-      halfway: 'The jaw underside is shaded on the left. Join it to the right turn.',
+    stage('throat', 'Shade beneath the chin', {
+      zone: 'M300 293 C353 330 405 370 458 379 C488 386 526 383 561 370 C606 353 649 327 680 291 L670 363 C648 428 588 465 529 481 C475 497 425 474 386 446 C346 418 320 379 304 347Z',
+      mark: 'M333 348 C383 395 442 430 491 432 C539 429 599 399 642 348',
+      partial: 'M281 288H485 Q531 411 489 513H295Z', feather: 17,
+    }, {copy: 'Brush muted mauve just beneath the curved bottom of the chin. Keep the strongest shade close to the turn and use lighter pressure as it fades toward the throat.', size: 'large', color: 'shadow', preset: 'Soft underside shadow',
+      refine: {title: 'Taper the overlap', tool: 'soft', size: 'small', color: 'accent', preset: 'Warm chin contact',
+        mark: frontChinTurn, copy: 'Lay a little warm rose where the chin turns over the shadow. Soften along the center and ease the color outward.'}}, {
+      why: 'The chin projects over the throat and blocks light directly underneath.',
+      lookFor: 'A broad shaded underside attached to the chin, with a soft lower edge.',
+      avoid: 'Making a flat stripe or extending the darkest color far down the throat.',
+      finishedWhen: 'The underside follows the chin and fades gently below it.',
+      halfway: 'The underside shade is placed on the left. Connect it across the center and fade it toward the right.',
     }),
-    stage('chin-light', 'Round the chin in light', {
-      zone: 'M85 439 Q121 456 185 450 Q245 449 306 427 Q323 455 304 482 C260 522 222 540 193 538 C153 532 114 513 90 488 Q76 469 85 439Z',
-      mark: 'M127 483 Q195 516 265 477', feather: 13,
-    }, {copy: 'Glaze peach cream in a shallow upward curve across the front of the chin. Blend outward before it meets the jaw edge.', size: 'large', color: 'light'}, {
-      why: 'The chin projects into light and rolls away toward the darker jaw underside.',
-      lookFor: 'A broad pale plane and a narrow peach transition at the edge.',
-      avoid: 'A stripe that follows the outline all the way around. Keep the glaze on the front plane.',
-      halfway: 'The pale plane is visible in the middle. Feather it toward both sides.',
+    stage('chin-light', 'Light the front of the chin', {
+      zone: frontChinField, source: false, previewPaint: frontChinGlow,
+      mark: 'M362 311 C411 329 450 341 490 341 Q560 340 619 309',
+      partial: 'M296 251H495 Q526 347 491 405H296Z', feather: 22,
+    }, {copy: 'Glaze pale peach across the front of the chin. Start in the middle and spread the light outward, leaving space before the shaded underside.', size: 'large', color: 'light', preset: 'Broad chin light'}, {
+      why: 'The front of the chin faces the light before it rolls under.',
+      lookFor: 'A broad, rounded light in the center that fades toward both sides.',
+      avoid: 'Running a bright line along the jaw boundary.',
+      finishedWhen: 'The lit plane sits above the shadow and both sides turn away gradually.',
+      halfway: 'The front starts to catch light. Carry the glaze across the remaining half and lift on its outer edge.',
     }),
-    stage('lower-lip', 'Set the lip and its small shadow', {
-      zone: 'M113 401 C147 396 167 375 185 381 Q197 388 212 381 C231 378 254 403 278 403 Q277 420 245 447 Q196 478 151 452 Q126 438 113 401Z',
-      mark: 'M129 412 Q193 432 263 414 M154 446 Q195 460 238 445',
-    }, {copy: 'Glaze coral rose across the lips with a softer center. Add a diluted pass just under the lower lip and leave peach between that shadow and the chin light.', size: 'medium', color: 'lip'}, {
-      why: 'The lower lip projects above its shadow, and the pale gap gives it space above the chin.',
-      lookFor: 'A muted shadow under the lip with a distinct pale chin below.',
-      avoid: 'Dragging the lip shadow through the chin light. Keep the shadow in a short band.',
-      halfway: 'The coral lower lip is placed. Soften the small shadow underneath.',
+    stage('lower-lip', 'Shade the shallow dip above the chin', {
+      zone: 'M405 226H565V277H405Z', source: false, previewPaint: frontChinHollowPaint,
+      mark: frontChinHollow,
+      partial: 'M396 225H488 Q505 248 489 278H396Z', feather: 7,
+    }, {copy: 'Sweep a little soft rose across the middle just above the chin’s light. Keep the pass short and lift at both ends.', size: 'medium', color: 'hollow-shadow', preset: 'Short rose shadow'}, {
+      why: 'The skin dips inward before it reaches the rounded front of the chin.',
+      lookFor: 'A muted rose patch with a soft edge and pale peach below it.',
+      avoid: 'Spreading the small shadow into the broad chin light.',
+      finishedWhen: 'The shallow dip reads as a small shadow above the larger chin form.',
+      halfway: 'One half of the dip is shaded. Carry the rose across the center and lift into the skin.',
     }),
-    stage('edges', 'Taper the seam and jaw contacts', {
-      zone: 'M113 400 Q146 409 173 399 Q193 401 211 400 Q252 409 278 400 L280 415 Q247 420 212 411 Q197 420 170 411 Q149 420 113 416Z M88 486 C143 524 182 546 201 539 Q253 530 310 480 L313 492 Q254 544 200 550 Q146 543 86 501Z',
-      mark: 'M116 408 Q150 413 173 407 Q196 413 213 406 Q246 414 273 407 M100 497 Q147 531 179 539', feather: 3,
-    }, {copy: 'Use a small pen to connect the mouth corners through the soft center dip. Add warm accents where the jaw edge overlaps the neck.', size: 'small', tool: 'pen', color: 'accent'}, {
-      why: 'Firm contacts under the lip and jaw clarify the two overlaps.',
-      lookFor: 'A thin mouth seam and a jaw edge that eases near the lit chin.',
-      avoid: 'Darkening the entire jaw. Keep the edge warm and use less pressure near its midpoint.',
-      halfway: 'The mouth seam is clear. Taper the separate contacts under the jaw.',
+    stage('edges', 'Refine the chin’s turning edge', {
+      zone: 'M296 291 C354 323 410 353 466 364 C518 375 574 351 614 326 C643 310 665 298 686 280 C684 330 639 374 587 401 C546 423 499 436 452 425 C384 410 332 366 296 291Z',
+      mark: 'M337 328 C379 356 435 381 487 386 C542 384 605 352 649 324',
+      halfwayPaint: `<defs><filter id="chin-half-turn"><feGaussianBlur stdDeviation="7"/></filter></defs>
+        <path d="M489 376 C545 373 608 341 643 321" fill="none" stroke="#f6c5b5" stroke-width="15"
+          stroke-linecap="round" opacity=".53" filter="url(#chin-half-turn)"/>`,
+      feather: 15,
+    }, {copy: 'Glaze warm peach where the front of the chin rolls into its underside. Let the glaze taper toward both sides and keep the light broad above it.', size: 'medium', color: 'base', preset: 'Warm chin transition',
+      refine: {title: 'Taper the fine contact edge', tool: 'pen', size: 'small', color: 'accent', preset: 'Fine warm chin contact',
+        mark: frontChinTurn, copy: 'Place a thin warm line where the lower contour overlaps the shadow. Keep it fine and lift at both ends.'}}, {
+      why: 'A soft value change connects the light-facing chin to the darker underside.',
+      lookFor: 'A soft turn with a fine contact immediately above the underside shadow.',
+      avoid: 'Drawing one hard line around the entire jaw.',
+      finishedWhen: 'The chin stays bright at the front and turns smoothly into shadow below.',
+      halfway: 'The turn is softened on one side. Blend across the middle, then add the small tapered contact.',
     }),
   ]),
   study('Face', 'ear-rim', 'Ear rim and inner bowl', 'Wrap a pale rim around the ear, then use short rose accents to show the folds inside it.', {
@@ -402,53 +598,7 @@ export const portrait = [
       halfway: 'The wide underside is defined. Add a shorter accent to the second ribbon.',
     }),
   ]),
-  study('Hair', 'short-hair', 'Short swept hair', 'Group the crown and side sections of a short haircut, then taper the fringe around the forehead.', {
-    ...chestnut, subject: 'Short hair', view: 'Three-quarter',
-    base: '#634045', shadow: '#462c38', light: '#ce937e', accent: '#352431',
-    colorLabels: {base: 'Umber plum', shadow: 'Wine brown', light: 'Copper peach', accent: 'Dark plum'},
-    swatches: [warmSkin, coolSkin],
-    outline: 'M60 787 C78 799 71 764 70 752 Q58 748 61 728 Q74 748 99 719 Q93 712 95 683 Q108 708 158 679 C200 662 236 661 257 699 Q289 686 307 729 Q330 775 340 751 Q336 776 320 775 Q339 805 303 833 C302 864 293 876 273 886 Q261 942 281 991 L144 1000 Q157 969 146 927 C126 908 123 883 111 857 Q88 854 83 821 Q70 822 60 787Z',
-    lines: ['M114 824 C126 815 152 799 171 763 Q193 744 213 760 C235 751 242 773 247 794 Q248 814 261 827', 'M120 854 C131 914 145 945 183 957 C214 960 252 923 269 887', 'M93 756 Q146 688 214 711 Q229 726 222 751', 'M230 752 Q253 698 302 746', 'M259 795 Q279 836 303 833'],
-    landmarks: [['Crown', 178, 692, 231, 713], ['Fringe', 60, 871, 166, 791], ['Side section', 341, 858, 270, 809]],
-    baseShapes: [{path: 'M112 820 Q153 806 173 765 Q192 742 212 760 Q240 747 247 794 Q250 816 263 828 Q278 845 266 861 Q278 818 294 829 Q308 843 295 866 Q285 884 271 886 Q261 943 280 997 L144 1001 Q155 960 146 927 C127 904 121 882 112 860Z', color: 'skin'}],
-  }, [
-    stage('crown', 'Block the crown', {
-      zone: 'M64 732 Q74 746 97 719 Q93 708 95 683 Q113 706 158 680 Q227 648 257 699 Q298 688 323 756 Q293 741 263 753 Q225 780 212 758 C172 741 121 777 82 788 Q59 785 64 732Z',
-      mark: 'M222 751 C235 691 175 684 124 714 M225 746 Q267 690 303 736',
-    }, {copy: 'Lay umber plum in two broad groups over the crown. Follow the larger sweep left and a tighter curve back around the right side.', size: 'large', color: 'base'}, {
-      why: 'The crown gives both groups a shared origin and establishes the roundness of the head.',
-      lookFor: 'One dominant sweep over the crown with a smaller turn behind it.',
-      avoid: 'Equal arcs on both sides. Let the front sweep carry across more of the head.',
-      halfway: 'The broad sweep is in place. Wrap a smaller group over the far side.',
-    }),
-    stage('fringe', 'Divide the fringe from the side', {
-      zone: 'M65 777 C113 771 168 715 209 729 Q228 741 211 762 Q185 742 171 776 C153 800 130 826 112 851 Q75 851 70 808Z M220 753 Q291 715 322 765 Q341 811 303 839 Q283 820 264 858 L261 823 Q244 816 244 794 Q239 768 220 753Z',
-      mark: 'M208 750 C182 745 157 771 139 809 M249 756 Q260 803 297 818',
-    }, {copy: 'Lay wine brown into the side masses. Pull two tapered fringe shapes down over the left forehead and keep the far section tight against the ear.', color: 'shadow'}, {
-      why: 'The fringe falls forward while the shorter side hugs the head around the ear.',
-      lookFor: 'Tapered fringe ends and a more compact mass above the ear.',
-      avoid: 'Repeating one fringe shape. Change how far each lock falls into the forehead.',
-      halfway: 'The fringe turns into the forehead. Fit the tighter side section above the ear.',
-    }),
-    stage('light', 'Follow the lifted copper planes', {
-      zone: 'M82 734 C108 693 182 670 223 690 L233 711 C179 684 126 718 99 749Z M95 772 Q149 717 197 718 Q161 736 139 765 L112 789Z M232 722 Q276 706 304 742 L312 768 Q281 744 237 749Z',
-      mark: 'M103 733 Q165 682 219 699 M116 770 Q145 739 180 730 M245 729 Q274 716 298 746',
-    }, {copy: 'Glaze copper peach across the lifted center of the main sweep. Use small broken passes on the fringe and far side.', color: 'light'}, {
-      why: 'The raised sections catch short lights that follow the round head.',
-      lookFor: 'A broad crown light and two quieter curves as the hair turns away.',
-      avoid: 'Painting continuous light bars over every lock. Let dark gaps divide the main planes.',
-      halfway: 'The crown catches the largest light. Add two smaller broken passes.',
-    }),
-    stage('overlaps', 'Sharpen selected overlaps', {
-      zone: 'M173 720 Q226 715 230 748 Q249 726 272 733 L293 757 Q262 744 229 771 Q194 750 172 770Z M104 804 Q139 787 161 776 Q149 821 120 847 L105 864Z M250 795 Q273 813 295 808 L302 831 Q281 831 269 856Z',
-      mark: 'M182 732 Q209 724 227 750 Q245 736 265 735 M127 812 Q116 837 110 846 M263 819 Q275 825 292 822', feather: 3,
-    }, {copy: 'With a small dark plum pen, strengthen the joins behind the crown, under the fringe, and above the ear. Taper each mark.', size: 'small', tool: 'pen', color: 'accent'}, {
-      why: 'Short dark contacts make the previously painted groups overlap clearly.',
-      lookFor: 'A few deep accents with room for copper between them.',
-      avoid: 'Tracing the edge of every lock. Stop as soon as each overlap reads.',
-      halfway: 'The crown overlap is clear. Add one contact at the fringe and one above the ear.',
-    }),
-  ]),
+  legacyShortHair,
   study('Hair', 'wavy-hair', 'Long wavy hair', 'Carry chestnut waves down from the crown and vary the size of the copper turns.', {
     ...chestnut, subject: 'Wavy hair', view: 'Back',
     outline: 'M437 863 C439 842 462 824 487 806 Q497 796 486 778 C475 758 492 741 506 707 C526 665 565 653 596 667 C640 685 637 728 654 751 C683 794 670 799 666 822 C645 850 700 860 709 888 C724 915 691 937 677 952 Q649 976 672 979 Q656 1005 624 984 Q643 1000 606 1004 Q575 1014 557 999 Q514 1006 495 981 Q490 1000 469 972 C447 957 451 945 462 949 Q486 949 479 924 C465 908 443 903 448 880Z',

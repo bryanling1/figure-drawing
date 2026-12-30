@@ -1,14 +1,14 @@
 // Guides use crop-local coordinates, aligned to each padded 960 × 640 reference.
 const tiles = {
-  'overcast-portrait': [418, 640, 160, '#fddecf'],
-  'hard-sun-portrait': [418, 640, 160, '#fedbca'],
-  'dappled-portrait': [418, 640, 160, '#fedaca'],
-  'underlit-portrait': [349, 766, 97, '#171538'],
-  'moonlit-portrait': [349, 766, 97, '#171739'],
-  'dual-neon-portrait': [349, 766, 97, '#161538'],
-  'daylight-walk': [487, 550, 205, '#fddacc'],
-  'rim-light-suit': [487, 550, 205, '#673e5f'],
-  'neon-runner': [487, 550, 205, '#17173d'],
+  'overcast-portrait': [418, 640, 160, '#fddecf', 'Female'],
+  'hard-sun-portrait': [418, 640, 160, '#fedbca', 'Female'],
+  'dappled-portrait': [418, 640, 160, '#fedaca', 'Female'],
+  'underlit-portrait': [349, 766, 97, '#171538', 'Male'],
+  'moonlit-portrait': [349, 766, 97, '#171739', 'Male'],
+  'dual-neon-portrait': [349, 766, 97, '#161538', 'Male'],
+  'daylight-walk': [487, 550, 205, '#fddacc', 'Female'],
+  'rim-light-suit': [487, 550, 205, '#673e5f', 'Male'],
+  'neon-runner': [487, 550, 205, '#17173d', 'Female'],
 }
 
 const swatch = (id, color, label) => ({id, color, label})
@@ -31,14 +31,14 @@ function blockAction(title, color, size, mark, copy) {
 }
 
 function study(key, title, lighting, intro, colors, form, stages, checkpoint = false) {
-  const [height, width, inset, background] = tiles[key]
+  const [height, width, inset, background, gender] = tiles[key]
   const x = value => Math.round(inset + +value * width / 418)
   const y = value => Math.round(+value * 640 / height)
   const path = source => source?.replace(/(-?\d+) (-?\d+)/g, (_, px, py) => `${x(px)} ${y(py)}`)
   const [base, shadow, light, accent, swatches] = colors
   const unit = checkpoint ? 'Full characters' : 'Advanced lighting'
   return {
-    key, title, intro, lighting, unit, checkpoint, background, view: form.view ?? 'Three-quarter',
+    key, title, intro, lighting, unit, checkpoint, background, gender, view: form.view ?? 'Three-quarter',
     subject: form.subject ?? 'Portrait', base: base.color, shadow: shadow.color, light: light.color, accent: accent.color,
     colorLabels: {base: base.label, shadow: shadow.label, light: light.label, accent: accent.label},
     swatches, outline: path(form.outline), lines: form.lines.map(path),

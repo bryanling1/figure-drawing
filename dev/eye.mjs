@@ -83,6 +83,7 @@ const palette = [
   {id: 'gold', label: 'Amber gold', color: '#ffbf57', why: 'Light warms the lower point of the iris to gold.'},
   {id: 'iris', label: 'Iris brown', color: '#a04f38', why: 'A warm brown anchors the narrow profile iris.'},
   {id: 'dark', label: 'Deep burgundy', color: '#682b2b', why: 'The pupil and upper lash roots carry the strongest dark accents.'},
+  {id: 'lower-lash', label: 'Warm lash brown', color: '#ae6251', why: 'The short lower lashes are lighter than the upper groups.'},
 ]
 const swatch = id => palette.find(color => color.id === id)
 
@@ -93,13 +94,14 @@ const crease = 'M324 273C350 182 452 175 631 256'
 const rim = 'M337 550C351 522 371 512 390 507C484 480 576 416 633 337'
 const iris = 'M365 307Q393 285 426 292C439 353 424 458 390 503C365 484 350 369 365 307Z'
 const pupil = 'M390 340C404 342 405 386 393 425C385 413 380 358 390 340Z'
-const brow = 'M173 211C189 139 276 77 401 66C539 46 684 81 805 146'
+const browContext = 'M151 227 C149 135 225 60 375 45 C532 32 684 63 827 153 L818 166 C667 110 537 104 421 129 C293 159 213 191 150 233Z'
+const upperLashHalf = 'M230 287 C254 315 286 312 319 294 C284 280 271 263 265 234 C282 265 306 275 334 276 L358 266 C337 255 326 235 320 208 C337 238 352 249 379 258 C489 248 581 289 663 305 C708 312 749 300 789 274 C753 310 710 339 662 341 C615 333 568 318 528 311 C475 298 419 286 386 296 C365 306 364 319 350 335 C335 354 315 368 292 378 C310 361 322 344 327 327 C294 340 251 328 230 287Z'
 const openPaint = fill => path(opening, fill)
 const useMaster = () => '<use href="#master"/>'
 const softened = id => `filter="url(#${id})"`
 
 function sketch(opacity = 1) {
-  return `<g opacity="${opacity}">` + stroke(brow, '#a97668', 1.7) + stroke(upperLid, '#8b4d47', 2.7) +
+  return `<g opacity="${opacity}">` + stroke(upperLid, '#8b4d47', 2.7) +
     stroke(lowerLid, '#a46556', 2.4) + stroke(crease, '#bd7b66', 2.1) +
     stroke(rim, '#b47462', 1.4) + stroke(iris, '#ad7555', 1.9) + '</g>'
 }
@@ -109,12 +111,12 @@ const defs = [
   master ? `<image id="master" href="${master}" width="960" height="640"/>` : '',
   clip('opening', opening),
   blur('feather', 9), blur('soft', 5), blur('edge', 2),
+  `<mask id="brow-context" mask-type="alpha" maskUnits="userSpaceOnUse" width="960" height="640">${path(browContext, 'white', softened('edge'))}</mask>`,
   `<mask id="above-opening" mask-type="alpha" maskUnits="userSpaceOnUse" width="960" height="640">${path(aboveOpening, 'white', softened('feather'))}</mask>`,
   '<linearGradient id="sclera" x1="0" y1=".8" x2=".55" y2="0"><stop stop-color="#fff0db"/><stop offset=".62" stop-color="#f6d8d3"/><stop offset="1" stop-color="#e7b7c6"/></linearGradient>',
-  '<linearGradient id="no-brow" x1="0" y1=".25" x2=".3" y2="1"><stop stop-color="#fee8d9"/><stop offset=".60" stop-color="#fee6d5"/><stop offset="1" stop-color="#fbd2c1"/></linearGradient>',
-  '<linearGradient id="skin-patch"><stop stop-color="#fee8d9"/><stop offset=".44" stop-color="#fcdfcb"/><stop offset=".76" stop-color="#f5c4bc"/><stop offset="1" stop-color="#efb7be"/></linearGradient>',
   '<linearGradient id="iris-light" x1="0" y1="0" x2=".08" y2="1"><stop stop-color="#843a32"/><stop offset=".5" stop-color="#a75337"/><stop offset=".76" stop-color="#ed9f49"/><stop offset="1" stop-color="#ffdc7e"/></linearGradient>',
   '<linearGradient id="lid-shadow" x1="0" y1="0" x2=".12" y2=".91"><stop stop-color="#935b73" stop-opacity=".83"/><stop offset="1" stop-color="#bc7f98" stop-opacity="0"/></linearGradient>',
+  '<linearGradient id="profile-under-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#713631"/><stop offset="1" stop-color="#924b3a"/></linearGradient>',
   arrowHead,
 ].join('')
 
@@ -128,21 +130,18 @@ function block(stage, halfway) {
   return base + (stage === 2 ? upperPlane + (halfway ? '' : lowerPlane) : '') + openPaint(paper)
 }
 
-const capBrow = path('M137 251C119 128 223 33 391 26C554 12 745 76 853 163C795 178 670 135 547 121C386 119 253 159 137 251Z',
-  'url(#no-brow)', softened('feather'))
-const capLashes = path('M205 206Q263 225 300 189Q318 186 348 244C406 241 478 248 539 266Q666 306 749 264L800 248Q769 325 656 356L599 368Q486 330 404 322C362 326 316 381 280 409L204 339Z',
-  'url(#skin-patch)', softened('soft'))
-const capRimLight = stroke('M346 533Q363 511 397 508Q443 494 488 469', '#ecad94', 7, softened('edge'))
+const preparedBrow = master ? `<g mask="url(#brow-context)">${useMaster()}</g>` : ''
+const socketTurn = wash(655, 343, 232, 119, '#e4a6b7', .72, -42) +
+  wash(491, 422, 200, 108, '#efb5a7', .44, -27)
 const capSheen = stroke('M349 255Q382 222 440 224Q476 227 503 238', '#fbdbc1', 24, softened('soft'))
-const capCatchlight = wash(383, 328, 15, 30, '#813c34', 1, 9) +
-  stroke('M385 312Q381 327 380 343', '#813c34', 17, softened('edge'))
+const capCatchlight = `<ellipse cx="383" cy="328" rx="18" ry="29" transform="rotate(10 383 328)"
+  fill="url(#profile-under-light)" ${softened('edge')}/>`
 const rimFront = stroke('M349 530Q369 513 395 510Q429 499 449 488', '#fff0d5', 4.3, softened('edge'))
 const rimFar = stroke('M451 488Q539 446 601 380', swatch('rim').color, 3.0, softened('edge'))
 
 function underpainting(stage, halfway) {
-  if (!master) return block(2, false)
-  const finished = useMaster() + capBrow + capLashes + capRimLight + capSheen
-  return stage === 3 && halfway ? block(2, false) + `<g mask="url(#above-opening)">${finished}</g>` : finished
+  const turn = stage === 3 && halfway ? `<g mask="url(#above-opening)">${socketTurn}</g>` : socketTurn
+  return block(2, false) + turn
 }
 
 const sclera = openPaint('url(#sclera)')
@@ -173,8 +172,10 @@ function painting(stage, {halfway, mistake}) {
   if (stage === 0) return ''
   if (stage < 3) return block(stage, halfway)
   if (stage >= 8 && master) {
-    const unfinished = stage === 8 ? capSheen + (halfway ? capBrow : '') : ''
-    return useMaster() + unfinished + (stage === 8 || halfway ? capCatchlight : '') + (repairs[mistake] ?? '')
+    const upperOnly = stage === 8 && halfway
+    if (upperOnly) return painting(7, {halfway: false}) + preparedBrow + path(upperLashHalf, swatch('dark').color)
+    return useMaster() + (stage === 8 ? capSheen : '') +
+      (stage === 8 || halfway ? capCatchlight : '') + (repairs[mistake] ?? '')
   }
   return underpainting(stage, halfway) + eyePaint(stage, halfway, mistake) +
     (stage >= 7 ? rimFront + (halfway ? '' : rimFar) : '') + (repairs[mistake] ?? '')
@@ -196,9 +197,9 @@ const finalStage = 9
 function image(stage, {guide = '', halfway = false, mistake, showSketch = true} = {}) {
   if (stage === finalStage && !guide && !halfway && !mistake) return masterImage
   const showOutline = showSketch && stage < 3
-  return svgImage(svgOpen + (stage || guide ? `<defs>${defs}</defs>` : '') +
+  return svgImage(svgOpen + (stage || guide || preparedBrow ? `<defs>${defs}</defs>` : '') +
     `<rect width="960" height="640" fill="${paper}"/>` +
-    painting(stage, {halfway, mistake}) + (showOutline ? sketch(stage ? .54 : 1) : '') +
+    painting(stage, {halfway, mistake}) + (stage < 8 ? preparedBrow : '') + (showOutline ? sketch(stage ? .54 : 1) : '') +
     `<g font-family="system-ui,sans-serif">${guide}</g></svg>`)
 }
 
@@ -307,17 +308,17 @@ export const eye = {
       ['The rim looks like an outline', 'Break the bright line before the corner. Keep the lightest touch under the iris and let the pink return farther along.', 'outline'],
     ], [['Edge map', edges]]),
 
-    segment(8, 'eye-lashes', 'Group the lashes and shape the brow', [
+    segment(8, 'eye-lashes', 'Shape the upper and lower lashes', [
       action(8, ['M372 288Q307 335 244 297', [167, 256, 289, 311], 'Sweep from the roots'],
         'Sweep the upper groups', 'Start near the front of the upper lid with a small cluster. Sweep each lash out and lift, then use shorter turns toward the far corner.',
-        'pen', 'small', 5, 'dark', 'The upper lash groups are in place. The eyebrow is still bare.'),
-      action(8, ['M291 104Q477 28 669 97', [749, 93, 592, 81], 'Taper the brow arc'],
-        'Sweep the eyebrow', 'Use warm brown along the brow guide. Build a broad arc with a few overlapping strokes and lift into a fine tail at the far end.',
-        'pen', 'small', 16, 'iris'),
+        'pen', 'small', 5, 'dark', 'The upper groups and their roots are in place. Add the lighter flicks at the lower edge.'),
+      action(8, ['M442 489 Q458 484 468 495', [593, 531, 453, 489], 'Lift the lower tip'],
+        'Taper the lower lashes', 'Pick warm lash brown. Start at the lower rim near the iris, pull a short flick down and away, and lift early so the lower tips stay lighter and shorter.',
+        'pen', 'small', 4, 'lower-lash'),
     ], ['The lashes follow the lid around the eye. Most of the dark is at the roots, and the tips taper into the surrounding value.',
-      'A few strong upper lash clusters and a single tapered brow above the fold.',
-      'Connecting all the roots into a heavy stripe.',
-      'The lash groups follow the lid and the brow sweeps away in a fine tail.'], [
+      'Strong upper groups and short, lighter flicks on the lower edge.',
+      'Giving the lower lashes the same thickness and length as the upper ones.',
+      'The upper groups connect to the lid and the lower flicks taper into the skin.'], [
       ['The roots read as a heavy band', 'Lift some width from the thickest parts and redraw the tips in tapered clusters.', 'mascara'],
     ]),
 

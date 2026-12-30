@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import {paintingAssets} from '../assets.mjs'
 import {anatomy, anatomyKeys} from './anatomy.mjs'
+import {paintingMenuLocation, paintingStudySegments, sanitizePaintingProgress} from './pilot.mjs'
 import {labFingerprint, labGesture, labStroke} from './scenes.mjs'
 
 const progressKey = 'dev:paint-nose:progress'
@@ -13,7 +14,39 @@ const previewImagePath = path => path.startsWith(moduleDirectory)
 const screen = page => page.locator('[data-pilot-screen]')
 const press = (page, selector) => page.locator(selector).filter({visible: true}).first().click()
 const nextButton = page => page.locator('[data-pilot-next]').filter({visible: true})
-const start = (page, mode) => press(page, `[data-pilot-start="${mode}"]`)
+const studyCard = (page, key) => page.locator(`[data-pilot-card="${key}"]`)
+const subjectButton = (page, subject) => page.locator(`[data-pilot-subject="${subject}"]`)
+async function selectSubject(page, subject) {
+  const button = subjectButton(page, subject)
+  await button.waitFor()
+  if (await button.getAttribute('aria-pressed') !== 'true') await button.tap()
+}
+async function selectStudy(page, key) {
+  const {subject, gender, hairLength} = paintingMenuLocation(key)
+  await selectSubject(page, subject)
+  if (gender) {
+    const button = page.locator(`[data-pilot-gender="${gender}"]`)
+    if (await button.count() && await button.getAttribute('aria-pressed') !== 'true') await button.tap()
+  }
+  if (hairLength) {
+    const button = page.locator(`[data-pilot-hair-length="${hairLength}"]`)
+    if (await button.getAttribute('aria-pressed') !== 'true') await button.tap()
+  }
+  return studyCard(page, key)
+}
+async function start(page, mode) {
+  if (paintingMenuLocation(mode) &&
+      await screen(page).getAttribute('data-pilot-screen') === 'menu') {
+    await (await selectStudy(page, mode)).tap()
+  } else {
+    await press(page, `[data-pilot-start="${mode}"]`)
+  }
+}
+const practiceButton = page => page.locator('[data-pilot-start="practice"]')
+async function expectCardProgress(card, expect, done, total) {
+  await expect(card).toHaveAttribute('aria-description', `${done} of ${total} painting segments complete`)
+  await expect(card.locator('.pilot-study-check')).toHaveCount(done === total ? 1 : 0)
+}
 const next = page => press(page, '[data-pilot-next]')
 const timeline = (page, id) => page.locator(`[data-segment="${id}"]`)
 const selected = (page, id) => timeline(page, id).click()
@@ -29,7 +62,29 @@ const lineArt = page => page.locator('#paint-surface .pilot-line-art')
 const retiredQuestion = 'light-question'
 const recallId = 'earlier-blend'
 const blendSource = {study: 'foundation', segment: 'foundation'}
-const newCheckpoints = ['combined-torso', 'combined-arm', 'combined-leg']
+const torsoAndLimbCheckpoints = ['combined-torso', 'combined-arm', 'combined-leg']
+const backCheckpoints = ['upper-back-checkpoint', 'upper-back-male-checkpoint']
+const neckCheckpoints = ['neck-checkpoint', 'neck-male-checkpoint']
+const shoulderCheckpoints = ['shoulder-female-checkpoint', 'shoulder-male-checkpoint']
+const browCheckpoints = ['brow-female-checkpoint', 'brow-male-checkpoint']
+const eyeCheckpoints = ['eye-female-checkpoint', 'eye-male-checkpoint']
+const lashCheckpoints = ['lashes-female-checkpoint', 'lashes-male-checkpoint']
+const earCheckpoints = ['ear-female-checkpoint', 'ear-male-checkpoint']
+const noseCheckpoints = ['nose-female-checkpoint']
+const cheekCheckpoints = ['cheek-checkpoint', 'cheek-male-checkpoint']
+const lipCheckpoints = ['lips-checkpoint']
+const chinCheckpoints = ['chin-checkpoint']
+const jawCheckpoints = ['jaw-female-checkpoint', 'jaw-male-checkpoint']
+const hairCheckpoints = ['hair-short-checkpoint', 'hair-long-checkpoint']
+const faceCheckpoints = ['face-female-checkpoint', 'face-male-checkpoint']
+const chestCheckpoints = ['chest-female-checkpoint', 'chest-male-checkpoint']
+const armCheckpoints = ['arm-female-checkpoint', 'arm-male-checkpoint']
+const handCheckpoints = ['hand-female-checkpoint', 'hand-male-checkpoint']
+const kneeCheckpoints = ['knee-female-checkpoint', 'knee-male-checkpoint']
+const footCheckpoints = ['foot-female-checkpoint', 'foot-male-checkpoint']
+const newCheckpoints = [...torsoAndLimbCheckpoints, ...backCheckpoints, ...neckCheckpoints, ...shoulderCheckpoints, ...browCheckpoints, ...eyeCheckpoints, ...lashCheckpoints,
+  ...earCheckpoints, ...noseCheckpoints, ...cheekCheckpoints, ...lipCheckpoints, ...chinCheckpoints, ...jawCheckpoints, ...hairCheckpoints, ...faceCheckpoints,
+  ...chestCheckpoints, ...armCheckpoints, ...handCheckpoints, ...kneeCheckpoints, ...footCheckpoints]
 const newAssignments = ['lighting-assignment', 'materials-assignment', 'portrait-assignment']
 const angledLights = {
   sun: 'Sunlight', rim: 'Golden rim light', neon: 'Cyan and pink neon',
@@ -76,6 +131,25 @@ async function expectCanvasImage(page, expect, path, message) {
     return actual.every((channel, index) => channel === expected[index])
   }, previewImagePath(path))
   expect(matchesMaster, message).toBe(true)
+}
+
+async function expectCheckpointStart(page, expect, key) {
+  const backdrop = await page.evaluate(async key => {
+    const {anatomy} = await import('/dev/anatomy.mjs')
+    const {content} = anatomy.find(study => study.key === key)
+    const [first] = content.segments
+    await content.prepare(first)
+    return first.startSurface
+  }, key)
+  await expectCanvasImage(page, expect, backdrop, `${key} starts on its prepared paint surface`)
+}
+
+function studyTarget(page, key, content) {
+  if (!content.preparePreview) return content.segments.at(-1).target
+  return page.evaluate(async key => {
+    const {anatomy} = await import('/dev/anatomy.mjs')
+    return anatomy.find(study => study.key === key).content.preparePreview()
+  }, key)
 }
 
 async function expectLessonArt(page, expect, file = 'nose', {exportName = file, drill = false, independent = false} = {}) {
@@ -197,7 +271,8 @@ async function guidedAttempt(page, expect, segments) {
   const [first, second, third] = segments
   const undo = page.locator('#undo')
   await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'menu')
-  await expectMaster(page.locator('[data-pilot-card="nose"] img'), expect, 'shelf artwork')
+  const noseCard = await selectStudy(page, 'nose')
+  await expectMaster(noseCard.locator('img'), expect, 'menu artwork')
   await start(page, 'foundation')
   await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'painting')
   await expect(lineArtButton(page)).toHaveCount(0)
@@ -371,21 +446,15 @@ async function returnToShelf(page, expect) {
 
 async function checkValueAndEdges(page, expect, study) {
   const [first, second, final] = study.segments
-  const card = page.locator('[data-pilot-study="edges"]')
-  const practice = card.locator('[data-pilot-start="practice"]')
+  const card = await selectStudy(page, 'edges')
+  const practice = practiceButton(page)
   const undo = page.locator('#undo')
   await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'menu')
-  const units = [...new Set(anatomy.map(({options}) => options.unit))]
-  const groupedAnatomy = units.flatMap(unit =>
-    anatomy.filter(({options}) => options.unit === unit).map(({key}) => key))
-  expect(await page.locator('[data-pilot-card]').evaluateAll(cards => cards.map(card => card.dataset.pilotCard)))
-    .toEqual(['brush-control', 'foundation', 'edges', 'color-judgment', 'lighting-3d', 'light-interaction',
-      'shape-finish', 'foundation-challenge', 'nose', 'eye', 'lips', ...groupedAnatomy])
-  await expect(card).toContainText('0 of 3 painting segments complete')
-  await expect(practice).toHaveCount(0)
-  await expectMaster(card.locator('img'), expect, 'Value and edges shelf artwork', final.target)
-  await page.locator('[data-pilot-card="edges"]').tap()
+  await expectCardProgress(card, expect, 0, 3)
+  await expectMaster(card.locator('img'), expect, 'Value and edges menu artwork', final.target)
+  await card.tap()
   await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'intro')
+  await expect(practice).toHaveCount(0)
   await expect(page.locator('.pilot-sheet h2')).toHaveText('Value and edges')
   await expect(page.locator('.pilot-sheet h2')).toBeFocused()
   await expectMaster(finishedImage(page), expect, 'Value and edges introduction', final.target)
@@ -455,7 +524,8 @@ async function checkValueAndEdges(page, expect, study) {
     current: final.id, completed: [first.id, second.id, final.id], repaint: false,
   })
   await returnToShelf(page, expect)
-  await expect(card).toContainText('3 of 3 painting segments complete')
+  await expectCardProgress(await selectStudy(page, 'edges'), expect, 3, 3)
+  await card.tap()
   await expect(practice).toBeVisible()
   await practice.click()
   await expect(timeline(page, first.id)).toHaveAttribute('aria-current', 'step')
@@ -465,15 +535,15 @@ async function checkValueAndEdges(page, expect, study) {
 
 async function checkColorJudgment(page, expect, {key, title, lesson}) {
   const segments = lesson.segments
-  const card = page.locator(`[data-pilot-study="${key}"]`)
-  const practice = card.locator('[data-pilot-start="practice"]')
+  const card = await selectStudy(page, key)
+  const practice = practiceButton(page)
   expect(segments.map(segment => segment.id)).toEqual(['swatch-match', 'temperature-shift', 'limited-palette'])
-  await expect(card).toContainText('0 of 3 painting segments complete')
-  await expect(practice).toHaveCount(0)
+  await expectCardProgress(card, expect, 0, 3)
   const final = segments.at(-1)
   await expectMaster(card.locator('img'), expect, `${title} shelf artwork`, final.target)
-  await page.locator(`[data-pilot-card="${key}"]`).tap()
+  await card.tap()
   await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'intro')
+  await expect(practice).toHaveCount(0)
   await expect(page.locator('.pilot-sheet h2')).toHaveText(title)
   await expectMaster(finishedImage(page), expect, `${title} introduction`, final.target)
   await start(page, 'guided')
@@ -543,24 +613,25 @@ async function checkColorJudgment(page, expect, {key, title, lesson}) {
     otherStudies: {[lesson.id]: {current: final.id, completed: segments.map(segment => segment.id), repaint: false}},
   })
   await returnToShelf(page, expect)
-  await expect(card).toContainText('3 of 3 painting segments complete')
+  await expectCardProgress(await selectStudy(page, key), expect, 3, 3)
+  await card.tap()
   await expect(practice).toBeVisible()
+  await returnToShelf(page, expect)
 }
 
 async function checkLighting(page, expect, {key, title, lesson}) {
   const segments = lesson.segments
   const ids = segments.map(segment => segment.id)
   const final = segments.at(-1)
-  const card = page.locator(`[data-pilot-study="${key}"]`)
-  const practice = card.locator('[data-pilot-start="practice"]')
+  const card = await selectStudy(page, key)
+  const practice = practiceButton(page)
   const prediction = page.locator('[data-pilot-prediction]')
   const previous = await readProgress(page)
   expect(ids).toEqual(['box-light', 'cylinder-light', 'sphere-light', 'joined-shadow'])
-  await expect(card).toContainText('Foundations')
-  await expect(card).toContainText('0 of 4 painting segments complete')
-  await expect(practice).toHaveCount(0)
+  await expectCardProgress(card, expect, 0, 4)
   await expectMaster(card.locator('img'), expect, `${title} shelf artwork`, segments[0].target)
-  await card.locator('[data-pilot-card]').tap()
+  await card.tap()
+  await expect(practice).toHaveCount(0)
   await expect(page.locator('.pilot-sheet h2')).toHaveText(title)
   await expect(page.locator('.pilot-sheet h2')).toBeFocused()
   await start(page, 'guided')
@@ -631,7 +702,8 @@ async function checkLighting(page, expect, {key, title, lesson}) {
     otherStudies: {...previous.otherStudies, [lesson.id]: {current: final.id, completed: ids, repaint: false}},
   })
   await returnToShelf(page, expect)
-  await expect(card).toContainText('4 of 4 painting segments complete')
+  await expectCardProgress(await selectStudy(page, key), expect, 4, 4)
+  await card.tap()
   await practice.tap()
   await expect(timeline(page, ids[0])).toHaveAttribute('aria-current', 'step')
   await expect(page.locator('.pilot-instructions')).toHaveJSProperty('open', false)
@@ -643,18 +715,18 @@ async function checkLighting(page, expect, {key, title, lesson}) {
 async function checkFoundationLesson(page, expect, {key, title, lesson, assignment, pressureDrill}) {
   const {segments} = lesson
   const final = segments.at(-1)
-  const card = page.locator(`[data-pilot-study="${key}"]`)
+  const card = await selectStudy(page, key)
   const compare = page.locator('.pilot-compare-dialog')
-  const practice = card.locator('[data-pilot-start="practice"]')
+  const practice = practiceButton(page)
   const shelfImage = card.locator('img')
-  await expect(card).toContainText(`0 of ${segments.length} painting segments complete`)
-  await expect(practice).toHaveCount(0)
+  await expectCardProgress(card, expect, 0, segments.length)
   if (assignment) {
     await expectMaster(shelfImage, expect, `${title} shelf brief`, final.prediction.image)
   } else {
     await expectMaster(shelfImage, expect, `${title} shelf artwork`, final.target)
   }
-  await card.locator('[data-pilot-card]').tap()
+  await card.tap()
+  await expect(practice).toHaveCount(0)
   await expect(page.locator('.pilot-sheet h2')).toHaveText(title)
   if (assignment) await expectMaster(finishedImage(page), expect, `${title} introduction brief`, final.prediction.image)
   await start(page, 'guided')
@@ -711,15 +783,16 @@ async function checkFoundationLesson(page, expect, {key, title, lesson, assignme
     current: final.id, completed: segments.map(segment => segment.id), repaint: false,
   })
   await returnToShelf(page, expect)
-  await expect(card).toContainText(`${segments.length} of ${segments.length} painting segments complete`)
+  await expectCardProgress(await selectStudy(page, key), expect, segments.length, segments.length)
+  await card.tap()
   await expect(practice).toBeVisible()
   if (assignment) {
     await practice.tap()
     await expect(targetImage(page)).toBeHidden()
     await page.locator('[data-pilot-reveal]').tap()
     await expectMaster(targetImage(page), expect, `${title} on-request Practice target`, final.target)
-    await returnToShelf(page, expect)
   }
+  await returnToShelf(page, expect)
 }
 
 async function checkAdditionalStudies(page, expect, studies) {
@@ -728,12 +801,12 @@ async function checkAdditionalStudies(page, expect, studies) {
 
   for (const studySpec of studies) {
     const [key, title, study] = studySpec
-    const card = page.locator(`[data-pilot-study="${key}"]`)
+    const card = await selectStudy(page, key)
     const first = study.segments[0]
     const final = study.segments.at(-1)
     const master = `/dev/${key}-reference.webp`
     await expectMaster(card.locator('img'), expect, `${title} card`, master)
-    await press(page, `[data-pilot-card="${key}"]`)
+    await card.tap()
     await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'intro')
     await expect(page.locator('.pilot-sheet h2')).toHaveText(title)
     await expectMaster(finishedImage(page), expect, `${title} introduction`, master)
@@ -774,7 +847,7 @@ async function checkAdditionalStudies(page, expect, studies) {
     await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'finish')
     await expectMaster(finishedImage(page), expect, `${title} finish`, master)
     await returnToShelf(page, expect)
-    await expect(card).toContainText(`3 of ${study.segments.length} painting segments complete`)
+    await expectCardProgress(await selectStudy(page, key), expect, 3, study.segments.length)
   }
 
   const progress = await readProgress(page)
@@ -785,8 +858,13 @@ async function checkAdditionalStudies(page, expect, studies) {
       current: study.segments.at(-1).id,
       completed: [study.segments[0].id, beforeShadow, 'earlier-blend', study.segments.at(-1).id],
     })
-    if (key !== progress.activeStudy) await expect(page.locator(`[data-pilot-resume-study="${key}"]`)).toBeVisible()
+    if (key !== progress.activeStudy) {
+      await start(page, key)
+      await expect(page.locator(`[data-pilot-resume-study="${key}"]`)).toBeVisible()
+      await returnToShelf(page, expect)
+    }
   }
+  await start(page, 'eye')
   await press(page, '[data-pilot-resume-study="eye"]')
   await expect(page.locator('h1')).toHaveText('Eye in profile')
   await page.reload()
@@ -801,7 +879,7 @@ async function checkAnatomy(page, expect) {
   const [first, second, third] = content.segments
   const final = content.segments.at(-1)
   await returnToShelf(page, expect)
-  await expectMaster(page.locator(`[data-pilot-card="${key}"] img`), expect, 'anatomy shelf artwork', master)
+  await expectMaster((await selectStudy(page, key)).locator('img'), expect, 'anatomy menu artwork', master)
   await start(page, key)
   await expect(page.locator('.pilot-sheet h2')).toHaveText(options.title)
   await expectMaster(finishedImage(page), expect, 'anatomy introduction', master)
@@ -879,10 +957,10 @@ async function checkAngledAnatomy(page, expect) {
 
   await returnToShelf(page, expect)
   for (const study of newKeys) {
-    const card = page.locator(`[data-pilot-study="${study}"]`)
-    const [, feature, lighting] = study.split('-')
-    await expect(card.locator('h3')).toHaveText(`Three-quarter ${feature}`)
-    await expect(card.locator('.pilot-kicker')).toHaveText(angledLights[lighting])
+    const card = await selectStudy(page, study)
+    const lighting = study.split('-').at(-1)
+    const angle = study.startsWith('quarter-lips-') ? 'near profile' : 'Three-quarter'
+    await expect(card).toHaveAccessibleName(new RegExp(`${angle}.*${angledLights[lighting]}`, 'i'))
   }
   await start(page, key)
   await press(page, '[data-pilot-intro-image="light"]')
@@ -937,74 +1015,390 @@ async function checkAngledAnatomy(page, expect) {
   await expectInstructorRaster(page, expect, `/dev/${key}-reference.webp`)
 }
 
-async function checkAnatomyFilters(page, expect) {
+async function checkModelMatrix(page, expect, {subject, prefix, checkpoints, legacy, extras = [[], []], keyFor, composite = false,
+  angles = ['front', 'quarter', 'side', 'above', 'below'],
+  rows = ['Front', '¾ front', 'Side', 'Above', 'Below'],
+}) {
+  await selectSubject(page, subject)
+  const matrix = page.getByRole('table', {name: `${subject} studies`})
+  const additional = page.getByRole('region', {name: 'Additional studies'})
+  const pane = page.locator('.pilot-menu-content')
+  const lights = ['daylight', 'side-light', 'rim-light', 'neon']
+  const artwork = new Set()
+  for (const [index, model] of ['Female', 'Male'].entries()) {
+    const toggle = page.getByRole('button', {name: model, exact: true})
+    await toggle.tap()
+    await expect(toggle).toBeFocused()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(await pane.evaluate(element => element.scrollTop), 'switching models returns to the first view').toBe(0)
+    await expect(matrix.getByRole('columnheader')).toHaveText(['Daylight', 'Side light', 'Rim light', 'Neon'])
+    await expect(matrix.getByRole('rowheader')).toHaveText(rows)
+    const expectedKeys = angles.flatMap(view => lights.map(light => {
+      if (keyFor) return keyFor(model, view, light)
+      const coordinate = `${model.toLowerCase()}-${view}-${light}`
+      return coordinate === legacy?.coordinate ? legacy.key : `${prefix}-${coordinate}`
+    }))
+    const actualKeys = await matrix.locator('[data-pilot-card]').evaluateAll(nodes =>
+      nodes.map(node => node.dataset.pilotCard))
+    expect(actualKeys, `${subject} ${model} lesson grid`).toEqual(expectedKeys)
+    await expect(page.locator('.pilot-menu-content > .pilot-checkpoints [data-pilot-card]')).toHaveCount(1)
+    const extraKeys = await additional.locator('[data-pilot-card]').evaluateAll(nodes =>
+      nodes.map(node => node.dataset.pilotCard))
+    expect(extraKeys, `${subject} ${model} additional studies`).toEqual(extras[index])
+    if (extraKeys.length) {
+      const extra = studyCard(page, extraKeys[0])
+      await extra.scrollIntoViewIfNeeded()
+      const scroll = await pane.evaluate(element => element.scrollTop)
+      expect(scroll, 'content can scroll below the matrix').toBeGreaterThan(0)
+      await extra.tap()
+      await expect(page.locator('[data-pilot-start="guided"]')).toBeVisible()
+      await returnToShelf(page, expect)
+      await expect(extra).toBeFocused()
+      expect(await pane.evaluate(element => element.scrollTop), 'returning keeps the additional study in view')
+        .toBeCloseTo(scroll, -1)
+    }
+    const checkpoint = studyCard(page, checkpoints[index])
+    await checkpoint.tap()
+    await expect(page.locator('[data-pilot-start="guided"]')).toBeVisible()
+    await returnToShelf(page, expect)
+    await expect(checkpoint).toBeFocused()
+    for (const key of expectedKeys) {
+      const image = studyCard(page, key).locator('img')
+      if (composite) {
+        await expect(image).toHaveAttribute('src', /^blob:/)
+        await image.evaluate(img => img.decode())
+      } else {
+        const referenceKey = key === legacy?.key ? legacy.reference ?? key : key
+        await expectMaster(image, expect, key, `/dev/${referenceKey}-reference.webp`)
+      }
+      artwork.add(await image.getAttribute('src'))
+    }
+  }
+  expect(artwork.size, `${subject} references are unique across angle, light and model`).toBe(40)
+}
+
+export async function checkPaintingMenu(page, expect) {
   await returnToShelf(page, expect)
-  const controls = page.getByRole('group', {name: 'Filter lessons'})
-  const subject = controls.getByRole('combobox', {name: 'Subject'})
-  const view = controls.getByRole('combobox', {name: 'View'})
-  const light = controls.getByRole('combobox', {name: 'Lighting'})
-  const clear = controls.getByRole('button', {name: 'Clear filters'})
+  const subjects = page.locator('[data-pilot-subject]')
+  const search = page.locator('.pilot-subject-search')
   const cards = page.locator('[data-pilot-card]')
-  const originalOrder = await cards.evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))
-  const continuation = page.locator('[data-pilot-resume]')
-  const originalContinuation = await continuation.textContent()
+  const visibleStudyKeys = () => cards.evaluateAll(nodes => nodes.map(node => node.dataset.pilotStudy))
+  const menuSubjects = await subjects.evaluateAll(nodes => nodes.map(node => node.dataset.pilotSubject))
+  expect(new Set(menuSubjects).size).toBe(menuSubjects.length)
+  await expect(subjectButton(page, 'Forehead')).toHaveCount(0)
+  const sidebar = page.locator('.pilot-menu-sidebar')
+  await expect(sidebar.locator('.pilot-subject-group > h3')).toHaveText([
+    'Head and face', 'Upper body', 'Lower body', 'Other studies',
+  ])
+  const gridPane = page.locator('.pilot-menu-content')
+  const scrollTop = pane => pane.evaluate(element => element.scrollTop)
+  const scrollToEnd = pane => pane.evaluate(element => { element.scrollTop = element.scrollHeight })
   const theme = page.locator('#theme')
   const initialTheme = await theme.getAttribute('aria-pressed')
 
-  await expect(clear).toBeDisabled()
-  await view.selectOption('Back')
-  await expect(cards.first()).toHaveAttribute('data-pilot-card', 'upper-back')
-  await expect(page.locator('[data-pilot-card="hand"]')).toBeVisible()
-  await expect(page.locator('[data-pilot-card="collarbone"]')).toHaveCount(0)
-  await view.selectOption('Front')
-  await subject.selectOption('Collarbone')
-  await expect(cards.first()).toHaveAttribute('data-pilot-card', 'collarbone')
-  await expect(controls.getByRole('status')).toHaveText('1 lesson')
-  await clear.tap()
-  await subject.selectOption('Collarbone')
-  await expect(view.locator('option[value="Front"]')).toBeEnabled()
-  await expect(view.locator('option[value="Profile"]')).toBeDisabled()
-  await expect(light.locator('option[value="Cyan and pink neon"]')).toBeDisabled()
-  await subject.selectOption('Nose')
-  await view.selectOption('Three-quarter')
-  await light.selectOption('Cyan and pink neon')
-  await expect(controls.getByRole('status')).toHaveText('1 lesson')
-  await expect(cards.first()).toHaveAttribute('data-pilot-card', 'quarter-nose-neon')
-  await expect(page.locator('[data-pilot-card="quarter-eye-neon"]')).toHaveCount(0)
-  await expect(page.locator('[data-pilot-card="foundation"]')).toBeVisible()
-  await expect(continuation).toHaveText(originalContinuation)
+  await selectSubject(page, 'Upper back')
+  const matrix = page.getByRole('table', {name: 'Upper back studies'})
+  const matrixCards = matrix.locator('[data-pilot-card]')
+  await expect(matrixCards).toHaveCount(20)
+  await expect(matrix.getByRole('columnheader')).toHaveText(['Daylight', 'Side light', 'Rim light', 'Neon'])
+  await expect(matrix.getByRole('rowheader')).toHaveText(['Back', '¾ back', 'Side', 'Above', 'Below'])
+  const originalGridScroll = await scrollTop(gridPane)
+  await scrollToEnd(sidebar)
+  expect(await scrollTop(sidebar), 'subject list can scroll').toBeGreaterThan(0)
+  expect(await scrollTop(gridPane), 'scrolling subjects preserves the grid position').toBe(originalGridScroll)
+  const sidebarEnd = await scrollTop(sidebar)
+  await scrollToEnd(gridPane)
+  expect(await scrollTop(gridPane), 'grid can scroll to the lower views').toBeGreaterThan(originalGridScroll)
+  expect(await scrollTop(sidebar), 'scrolling the grid preserves the subject list position').toBe(sidebarEnd)
 
+  await page.locator('[data-pilot-search]').tap()
+  await expect(search).toBeFocused()
+  await search.fill('upper back')
+  await expect(subjectButton(page, 'Upper back')).toBeVisible()
+  await expect(subjectButton(page, 'Eyes')).toBeHidden()
+  await search.fill('eye in profile')
+  await expect(subjectButton(page, 'Eyes')).toBeVisible()
+  await expect(subjectButton(page, 'Nose')).toBeHidden()
+  await search.fill('neon runner')
+  await expect(subjectButton(page, 'Full characters')).toBeVisible()
+  await expect(subjectButton(page, 'Portrait lighting')).toBeHidden()
+  await search.fill('hairline and roots')
+  await expect(subjectButton(page, 'Hair')).toBeVisible()
+  await search.fill('a subject that does not exist')
+  await expect(subjectButton(page, 'Upper back')).toBeHidden()
+  await expect(page.getByText(/no (matching )?subjects/i)).toBeVisible()
+  await search.fill('')
+  await expect(subjectButton(page, 'Eyes')).toBeVisible()
+  await page.locator('[data-pilot-search]').tap()
+  await expect(search).toBeHidden()
+  await selectSubject(page, 'Upper back')
   await theme.tap()
   await expect(theme).toHaveAttribute('aria-pressed', String(initialTheme !== 'true'))
-  await cards.first().tap()
-  await expect(page.locator('.pilot-sheet h2')).toHaveText('Three-quarter nose')
+  const chromeColors = await gridPane.evaluate(pane =>
+    [pane, pane.querySelector('table'), pane.querySelector('button[data-pilot-card]')].flatMap(element => {
+      const style = getComputedStyle(element)
+      return [style.backgroundColor, style.color, style.borderTopColor]
+    }))
+  for (const color of chromeColors) {
+    const channels = color.match(/\d+/g)?.slice(0, 3)
+    expect(new Set(channels).size, color).toBe(1)
+  }
+
+  const variantIds = ['female', 'male'].flatMap(gender => ['back', 'quarter', 'side', 'above', 'below'].flatMap(view =>
+    ['daylight', 'side-light', 'rim-light', 'neon'].map(light =>
+      gender === 'female' && view === 'back' && light === 'daylight' ? 'upper-back' : `upper-back-${gender}-${view}-${light}`)))
+  const allArtwork = []
+  for (const [index, gender] of ['Female', 'Male'].entries()) {
+    await page.getByRole('button', {name: gender, exact: true}).tap()
+    await expect(page.getByRole('button', {name: gender, exact: true})).toHaveAttribute('aria-pressed', 'true')
+    const sexIds = variantIds.slice(index * 20, (index + 1) * 20)
+    expect(await matrixCards.evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))).toEqual(sexIds)
+    for (const key of sexIds) {
+      const image = studyCard(page, key).locator('img')
+      await expectMaster(image, expect, key, `/dev/${key}-reference.webp`)
+      allArtwork.push(await image.getAttribute('src'))
+    }
+  }
+  expect(new Set(allArtwork).size, 'each angle and light uses its own finished artwork').toBe(40)
+  const maleTile = studyCard(page, 'upper-back-male-below-neon')
+  await maleTile.tap()
+  await expectMaster(finishedImage(page), expect, 'male Upper back from below under neon', '/dev/upper-back-male-below-neon-reference.webp')
   await returnToShelf(page, expect)
-  await expect(subject).toHaveValue('Nose')
-  await expect(light).toHaveValue('Cyan and pink neon')
-  await clear.tap()
-  await expect(subject).toBeFocused()
-  await expect(clear).toBeDisabled()
-  expect(await cards.evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))).toEqual(originalOrder)
+  await expect(maleTile).toBeFocused()
+  await expect(page.getByRole('button', {name: 'Male', exact: true})).toHaveAttribute('aria-pressed', 'true')
+
+  await checkModelMatrix(page, expect, {
+    subject: 'Neck', prefix: 'neck', checkpoints: neckCheckpoints,
+    legacy: {coordinate: 'female-front-daylight', key: 'collarbone'},
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Shoulders', prefix: 'shoulder', checkpoints: shoulderCheckpoints,
+    legacy: {coordinate: 'male-quarter-daylight', key: 'shoulder'},
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Chest', prefix: 'chest', checkpoints: chestCheckpoints,
+    extras: [[], ['chest']],
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Arms', prefix: 'arm', checkpoints: armCheckpoints,
+    angles: ['front', 'flexed', 'rear', 'palm-up', 'reach'],
+    rows: ['Front', 'Flexed elbow', 'Back of arm', 'Palm up', 'Reaching'],
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Hands', prefix: 'hand', checkpoints: handCheckpoints,
+    angles: ['palm', 'back', 'relaxed', 'fist', 'pointing'],
+    rows: ['Palm', 'Back', 'Relaxed', 'Fist', 'Pointing'],
+    extras: [['hand', 'open-palm', 'fist'], ['hand', 'open-palm', 'fist']],
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Knees', prefix: 'knee', checkpoints: kneeCheckpoints,
+    angles: ['front', 'profile', 'quarter', 'rear', 'kneeling'],
+    rows: ['Front', 'Side bend', 'Three-quarter', 'Back', 'Kneeling'],
+    extras: [['knee'], ['knee']],
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Feet', prefix: 'foot', checkpoints: footCheckpoints,
+    angles: ['quarter', 'side', 'rear', 'tiptoe', 'step-away'],
+    rows: ['Three-quarter', 'Side', 'Back of heel', 'Tiptoe', 'Step away'],
+    extras: [['foot'], ['foot']],
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Brows', prefix: 'brow', checkpoints: browCheckpoints,
+    legacy: {coordinate: 'female-front-daylight', key: 'brow'},
+  })
+  const eyeExtras = ['eye', 'quarter-eye-sun', 'quarter-eye-rim', 'quarter-eye-neon']
+  await checkModelMatrix(page, expect, {
+    subject: 'Eyes', prefix: 'eye', checkpoints: eyeCheckpoints,
+    legacy: {coordinate: 'female-front-daylight', key: 'front-eye'},
+    extras: [eyeExtras, eyeExtras],
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Lashes', prefix: 'lashes', checkpoints: lashCheckpoints,
+    legacy: {coordinate: 'female-front-daylight', key: 'lashes'},
+  })
+  await checkModelMatrix(page, expect, {
+    subject: 'Ears', prefix: 'ear', checkpoints: earCheckpoints,
+    angles: ['front', 'quarter', 'side', 'quarter-rear', 'rear'],
+    rows: ['Front', '¾ front', 'Side', '¾ rear', 'Rear'],
+    legacy: {coordinate: 'female-side-daylight', key: 'ear'},
+    extras: [['ear-rim'], ['ear-rim']],
+  })
+  const noseExtras = ['nose', 'quarter-nose-sun', 'quarter-nose-rim', 'quarter-nose-neon']
+  await selectSubject(page, 'Nose')
+  const noseMatrix = page.getByRole('table', {name: 'Nose studies'})
+  await expect(page.getByRole('group', {name: 'Study models'})).toHaveCount(0)
+  await expect(noseMatrix.getByRole('rowheader')).toHaveText(['Front', '¾ front', 'Side', 'Above', 'Below'])
+  await expect(noseMatrix.getByRole('columnheader')).toHaveText(['Daylight', 'Side light', 'Rim light', 'Neon'])
+  const noseKeys = ['front', 'quarter', 'side', 'above', 'below'].flatMap(view =>
+    ['daylight', 'side-light', 'rim-light', 'neon'].map(light => view === 'front' && light === 'daylight'
+      ? 'front-nose' : `nose-female-${view}-${light}`))
+  expect(await noseMatrix.locator(cards).evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))).toEqual(noseKeys)
+  expect(await noseMatrix.locator(cards).evaluateAll(nodes => nodes.some(node =>
+    /\b(female|male)\b/i.test(node.getAttribute('aria-label'))))).toBe(false)
+  await expect(page.locator('.pilot-menu-content > .pilot-checkpoints [data-pilot-card]')).toHaveText('Nose checkpoint')
+  const noseAdditional = page.getByRole('region', {name: 'Additional studies'})
+  expect(await noseAdditional.locator(cards).evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))).toEqual(noseExtras)
+  await checkModelMatrix(page, expect, {
+    subject: 'Cheeks', checkpoints: cheekCheckpoints, composite: true,
+    keyFor: (model, view, light) => model === 'Female' && view === 'side' && light === 'daylight'
+      ? 'cheek' : `cheek-${model === 'Male' ? 'male-' : ''}${view}-${light}`,
+  })
+  await selectSubject(page, 'Lips')
+  const lipMatrix = page.getByRole('table', {name: 'Lips studies'})
+  await expect(page.getByRole('group', {name: 'Study models'})).toHaveCount(0)
+  await expect(lipMatrix.getByRole('rowheader')).toHaveText(['Front', '¾ front', 'Side', 'Above', 'Below'])
+  await expect(lipMatrix.getByRole('columnheader')).toHaveText(['Daylight', 'Side light', 'Rim light', 'Neon'])
+  const lipKeys = ['front', 'quarter', 'side', 'above', 'below'].flatMap(view =>
+    ['daylight', 'side-light', 'rim-light', 'neon'].map(light => {
+      if (light === 'daylight' && view === 'front') return 'front-lips'
+      if (light === 'daylight' && view === 'side') return 'lips'
+      return `lips-${view}-${light}`
+    }))
+  expect(await lipMatrix.locator(cards).evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))).toEqual(lipKeys)
+  await expect(page.locator('.pilot-menu-content > .pilot-checkpoints [data-pilot-card]')).toHaveText('Lips checkpoint')
+  const lipAdditional = page.getByRole('region', {name: 'Additional studies'})
+  expect(await lipAdditional.locator(cards).evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard)))
+    .toEqual(['quarter-lips-sun','quarter-lips-rim','quarter-lips-neon'])
+  await expect(lipAdditional.locator('[data-pilot-card="quarter-lips-sun"]')).toHaveAccessibleName(/near profile/i)
+  await selectSubject(page, 'Chin')
+  const chinMatrix = page.getByRole('table', {name: 'Chin studies'})
+  await expect(page.getByRole('group', {name: 'Study models'})).toHaveCount(0)
+  await expect(chinMatrix.getByRole('rowheader')).toHaveText(['Front', '¾ front', 'Side', 'Above', 'Below'])
+  await expect(chinMatrix.getByRole('columnheader')).toHaveText(['Daylight', 'Side light', 'Rim light', 'Neon'])
+  const chinKeys = ['front', 'quarter', 'side', 'above', 'below'].flatMap(view =>
+    ['daylight', 'side-light', 'rim-light', 'neon'].map(light => view === 'front' && light === 'daylight'
+      ? 'chin' : `chin-${view}-${light}`))
+  expect(await chinMatrix.locator(cards).evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))).toEqual(chinKeys)
+  await expect(page.locator('.pilot-menu-content > .pilot-checkpoints [data-pilot-card]')).toHaveText('Chin checkpoint')
+  await checkModelMatrix(page, expect, {
+    subject: 'Jaw', prefix: 'jaw', checkpoints: jawCheckpoints,
+    legacy: {coordinate: 'female-quarter-daylight', key: 'jaw', reference: 'jaw-female-quarter-daylight'},
+  })
+  await selectSubject(page, 'Hair')
+  const hairMatrix = page.getByRole('table', {name: 'Hair studies'})
+  const lengths = page.getByRole('group', {name: 'Hair length'})
+  const hairAdditional = page.getByRole('region', {name: 'Additional studies'})
+  for (const [index, length] of ['Short', 'Long'].entries()) {
+    const toggle = lengths.getByRole('button', {name: length, exact: true})
+    await toggle.tap()
+    await expect(toggle).toBeFocused()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('group', {name: 'Study models'})).toHaveCount(0)
+    await expect(hairMatrix.getByRole('rowheader')).toHaveText(['Front', '¾ front', 'Side', 'Above', 'Back'])
+    await expect(hairMatrix.getByRole('columnheader')).toHaveText(['Daylight', 'Side light', 'Rim light', 'Neon'])
+    const keys = ['front', 'quarter', 'side', 'above', 'back'].flatMap(view =>
+      ['daylight', 'side-light', 'rim-light', 'neon'].map(light => `hair-${length.toLowerCase()}-${view}-${light}`))
+    expect(await hairMatrix.locator(cards).evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard))).toEqual(keys)
+    const checkpoint = studyCard(page, hairCheckpoints[index])
+    await expect(checkpoint).toHaveText(`${length} hair checkpoint`)
+    expect(await hairAdditional.locator(cards).evaluateAll(nodes => nodes.map(node => node.dataset.pilotCard)))
+      .toEqual(['forehead', 'chestnut-lock', 'paired-locks', 'short-hair', 'wavy-hair'])
+  }
+  await checkModelMatrix(page, expect, {
+    subject: 'Combined face', prefix: 'face', checkpoints: faceCheckpoints,
+    extras: [['combined-face', 'full-head'], ['combined-face', 'full-head']],
+  })
+  for (const [subject, keys] of [
+    ['Abdomen', ['abdomen']], ['Upper arm', ['flexed-bicep']], ['Elbow', ['elbow']], ['Forearm', ['forearm']],
+    ['Hips', ['hip-tilt']], ['Thigh', ['thigh']], ['Shin', ['shin']], ['Calf', ['calf']],
+    ['Combined lower body', ['combined-leg']],
+  ]) {
+    await selectSubject(page, subject)
+    await expect(page.locator('.pilot-menu-gallery').locator(cards)).toHaveCount(keys.length)
+    expect((await visibleStudyKeys()).sort(), subject).toEqual(keys.sort())
+  }
+  for (const [subject, female, male] of [
+    ['Combined upper body', ['fitted-top', 'combined-arm'], ['combined-torso', 'combined-arm']],
+    ['Portrait lighting', ['overcast-portrait', 'hard-sun-portrait', 'dappled-portrait'],
+      ['underlit-portrait', 'moonlit-portrait', 'dual-neon-portrait']],
+    ['Full characters', ['daylight-walk', 'neon-runner'], ['rim-light-suit']],
+  ]) {
+    await selectSubject(page, subject)
+    for (const [model, keys] of [['Female', female], ['Male', male]]) {
+      await page.getByRole('button', {name: model, exact: true}).tap()
+      expect((await visibleStudyKeys()).sort(), `${subject} ${model} and shared lessons`).toEqual(keys.sort())
+    }
+  }
+
+  const savedStudy = 'shoulder-male-below-neon'
+  const saved = await selectStudy(page, savedStudy)
+  await saved.tap()
+  await start(page, 'guided')
+  const [completed, resumeAt] = paintingStudySegments[savedStudy]
+  await next(page)
+  await expect(timeline(page, resumeAt)).toHaveAttribute('aria-current', 'step')
+  await returnToShelf(page, expect)
+  await expect(saved).toBeFocused()
+  await expectCardProgress(saved, expect, 1, paintingStudySegments[savedStudy].length)
+  await page.getByRole('button', {name: 'Female', exact: true}).tap()
+  await expect(saved).toHaveCount(0)
+  await page.locator('[data-pilot-resume]').tap()
+  await expect(timeline(page, resumeAt)).toBeVisible()
+  await expect(timeline(page, resumeAt)).toHaveAttribute('aria-current', 'step')
+  await expect(timeline(page, completed)).toHaveAttribute('data-completed', 'true')
+  await returnToShelf(page, expect)
+  await expect(page.getByRole('button', {name: 'Female', exact: true})).toHaveAttribute('aria-pressed', 'true')
+
+  const seen = new Set()
+  for (const subject of menuSubjects) {
+    await selectSubject(page, subject)
+    const modelButtons = page.locator('[data-pilot-gender], [data-pilot-hair-length]')
+    const models = await modelButtons.evaluateAll(nodes => nodes.map(node => node.dataset.pilotGender ?? node.dataset.pilotHairLength))
+    for (const model of models.length ? models : [null]) {
+      if (model) await page.getByRole('button', {name: model, exact: true}).tap()
+      const visible = await visibleStudyKeys()
+      expect(new Set(visible).size, `unique lesson buttons in ${subject}`).toBe(visible.length)
+      for (const found of visible) {
+        const owner = paintingMenuLocation(found)
+        expect(owner, found).toBeTruthy()
+        expect(owner.subject, found).toBe(subject)
+        if (model && owner.gender) expect(owner.gender, found).toBe(model)
+        if (model && owner.hairLength) expect(owner.hairLength, found).toBe(model)
+        seen.add(found)
+      }
+    }
+  }
+  expect([...seen].sort(), 'every catalog study is reachable').toEqual(Object.keys(paintingStudySegments).sort())
   await theme.tap()
+
+  const hairline = await selectStudy(page, 'forehead')
+  const legacyHairline = {completed: ['forehead-turn'], current: 'forehead-contact', repaint: false}
+  const storedHairline = sanitizePaintingProgress({activeStudy: 'forehead', otherStudies: {forehead: legacyHairline}})
+  expect(storedHairline.activeStudy).toBe('forehead')
+  expect(storedHairline.otherStudies.forehead).toEqual(legacyHairline)
+  await expect(hairline).toContainText('Hairline and roots')
+  await hairline.tap()
+  await start(page, 'guided')
+  await next(page)
+  await expect(timeline(page, 'forehead-contact')).toHaveAttribute('aria-current', 'step')
+  await returnToShelf(page, expect)
+  await expect(subjectButton(page, 'Hair')).toHaveAttribute('aria-pressed', 'true')
+  await expect(hairline).toBeFocused()
+  await expectCardProgress(hairline, expect, 1, 4)
+  const hairContinue = page.locator('.pilot-menu-continue')
+  await expect(hairContinue).toContainText('Hairline and roots')
+  await hairContinue.getByRole('button', {name: 'Continue', exact: true}).tap()
+  await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'painting')
+  await expect(timeline(page, 'forehead-contact')).toHaveAttribute('aria-current', 'step')
+  await expect(timeline(page, 'forehead-turn')).toHaveAttribute('data-completed', 'true')
+  await returnToShelf(page, expect)
 }
 
 async function checkCheckpoint(page, expect, {key, content, options}) {
   const [first, second] = content.segments
   const final = content.segments.at(-1)
-  const master = `/dev/${key}-reference.webp`
-  const card = page.locator(`[data-pilot-card="${key}"]`)
-  const unit = page.getByRole('navigation', {name: 'Lesson units'}).getByRole('link', {name: options.unit, exact: true})
+  const master = await studyTarget(page, key, content)
   await returnToShelf(page, expect)
-  await unit.tap()
-  await expect(page.getByRole('heading', {name: options.unit, exact: true})).toBeFocused()
-  await expectMaster(card.locator('img'), expect, 'checkpoint shelf artwork', master)
-  const scroll = await page.locator('.pilot-sheet').evaluate(sheet => sheet.scrollTop)
-  expect(scroll, 'jumping to the checkpoint unit scrolls the shelf').toBeGreaterThan(0)
+  const card = await selectStudy(page, key)
+  await card.scrollIntoViewIfNeeded()
+  const pane = page.locator('.pilot-menu-content')
+  const scroll = await pane.evaluate(element => element.scrollTop)
   await card.tap()
   await returnToShelf(page, expect)
   await expect(card).toBeFocused()
-  expect(await page.locator('.pilot-sheet').evaluate(sheet => sheet.scrollTop)).toBeCloseTo(scroll, -1)
+  expect(await pane.evaluate(element => element.scrollTop)).toBeCloseTo(scroll, -1)
   await card.tap()
+  await expectMaster(finishedImage(page), expect, 'checkpoint introduction artwork', master)
   await start(page, 'guided')
   await expect(timeline(page, first.id)).toHaveAttribute('aria-current', 'step')
   await expect(timeline(page, 'earlier-blend')).toHaveCount(0)
@@ -1042,10 +1436,13 @@ async function checkCheckpoint(page, expect, {key, content, options}) {
     }
   }
   const prepared = await pixels(page)
-  expect(await hasUniformPaint(canvas(page)), 'the first checkpoint step opens on an unpainted canvas').toBe(true)
+  await expectCheckpointStart(page, expect, key)
   await expect(lineArt(page)).toBeVisible()
   await next(page)
-  if (await page.locator('[data-pilot-compare-next]').isVisible()) await press(page, '[data-pilot-compare-next]')
+  const compareNext = page.locator('[data-pilot-compare-next]')
+  const advanced = timeline(page, second.id).and(page.locator('[aria-current="step"]'))
+  await expect(advanced.or(compareNext).first(), `${key} advances or shows Compare`).toBeVisible({timeout: 12000})
+  if (await compareNext.isVisible()) await press(page, '[data-pilot-compare-next]')
   await expect(timeline(page, first.id)).toHaveAttribute('data-completed', 'true')
   await expect(timeline(page, second.id)).toHaveAttribute('aria-current', 'step')
   expect(await pixels(page), 'Next advances a blank attempt on the same outline').toBe(prepared)
@@ -1093,6 +1490,7 @@ async function checkCheckpoint(page, expect, {key, content, options}) {
   await expect(page.locator('#undo')).toBeDisabled()
   expect(await pixels(page), 'reloading opens the prepared start of the saved step').toBe(finalStart)
   await returnToShelf(page, expect)
+  await start(page, key)
   await start(page, 'checkpoint-outline')
   await expect(timeline(page, first.id)).toHaveAttribute('aria-current', 'step')
   await expect(lineArt(page)).toBeVisible()
@@ -1116,12 +1514,12 @@ async function checkAssignments(page, expect, assignments) {
     expect(options.independent).toBe(true)
     expect(content.segments).toHaveLength(1)
     await returnToShelf(page, expect)
-    const card = page.locator(`[data-pilot-study="${key}"]`)
-    const practice = card.locator('[data-pilot-start="practice"]')
-    await expect(card).toContainText('0 of 1 painting segments complete')
-    await expect(practice).toHaveCount(0)
+    const card = await selectStudy(page, key)
+    const practice = practiceButton(page)
+    await expectCardProgress(card, expect, 0, 1)
     await expectMaster(card.locator('img'), expect, `${options.title} shelf brief`, step.prediction.image)
     await start(page, key)
+    await expect(practice).toHaveCount(0)
     await expectMaster(finishedImage(page), expect, `${options.title} introduction brief`, step.prediction.image)
     await expectHiddenAssignment(page, expect, step.target)
     await start(page, 'guided')
@@ -1138,7 +1536,8 @@ async function checkAssignments(page, expect, assignments) {
     await press(page, '[data-pilot-compare-next]')
     await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'finish')
     await returnToShelf(page, expect)
-    await expect(card).toContainText('1 of 1 painting segments complete')
+    await expectCardProgress(await selectStudy(page, key), expect, 1, 1)
+    await card.tap()
     await practice.tap()
     await expectHiddenAssignment(page, expect, step.target)
     await press(page, '[data-pilot-reveal]')
@@ -1221,9 +1620,9 @@ async function checkLegacyProgress(page, expect, studies, drills) {
 }
 
 async function checkRecallSelection(page, expect) {
-  const host = anatomy.find(({key}) => key === 'brow')
+  const host = anatomy.find(({key}) => key === 'forehead')
   const neon = anatomy.find(({key}) => key === 'quarter-eye-neon')
-  const future = anatomy.find(({key}) => key === 'lashes')
+  const future = anatomy.find(({key}) => key === 'chest')
   const [first, second, third] = host.content.segments
   const [sourceStep] = neon.content.segments
   const source = {study: neon.key, segment: sourceStep.id}
@@ -1332,6 +1731,7 @@ async function checkRecallSelection(page, expect) {
   expect(completed.practiceHistory[sourceKey]).toBeGreaterThan(0)
   await returnToShelf(page, expect)
   const saved = page.locator(`[data-pilot-saved="${sourceKey}"]`)
+  await selectSubject(page, 'Saved practice')
   await saved.tap()
   await expect(star).toHaveAttribute('aria-pressed', 'true')
   await expect(hidden).toHaveCount(0)
@@ -1339,6 +1739,7 @@ async function checkRecallSelection(page, expect) {
   await star.tap()
   await expect(star).toHaveAttribute('aria-pressed', 'false')
   await returnToShelf(page, expect)
+  await expect(subjectButton(page, 'Saved practice')).toBeVisible()
   await expect(saved).toHaveCount(0)
   const after = await readProgress(page)
   expect(after.stars ?? []).toEqual([])
@@ -1383,7 +1784,7 @@ async function offlineReentry(browser, expect, segments, studies, drills) {
     await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'painting')
     await press(page, '.pilot-lessons')
     await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'menu')
-    await expectMaster(page.locator('[data-pilot-card="nose"] img'), expect, 'offline shelf artwork')
+    await expectMaster((await selectStudy(page, 'nose')).locator('img'), expect, 'offline menu artwork')
     await start(page, 'nose')
     await expect(screen(page)).toHaveAttribute('data-pilot-screen', 'intro')
     await press(page, '[data-pilot-intro-image="target"]')
@@ -1413,7 +1814,7 @@ async function offlineReentry(browser, expect, segments, studies, drills) {
     expect((await readProgress(page)).completed, 'offline re-entry retains progress').toContain('foundation')
     await returnToShelf(page, expect)
     for (const [key, title, study] of studies) {
-      await expectMaster(page.locator(`[data-pilot-card="${key}"] img`), expect, `${title} offline shelf artwork`, `/dev/${key}-reference.webp`)
+      await expectMaster((await selectStudy(page, key)).locator('img'), expect, `${title} offline menu artwork`, `/dev/${key}-reference.webp`)
       await expectLessonArt(page, expect, key)
       await start(page, key)
       await start(page, 'guided')
@@ -1423,9 +1824,11 @@ async function offlineReentry(browser, expect, segments, studies, drills) {
 
     for (const {key, content, options} of anatomy) {
       const [first, second] = content.segments
-      const master = options.independent ? first.prediction.image : content.segments.at(-1).target
-      await expectMaster(page.locator(`[data-pilot-card="${key}"] img`), expect, `${options.title} offline shelf artwork`, master)
+      const master = options.independent ? first.prediction.image : await studyTarget(page, key, content)
+      const card = await selectStudy(page, key)
+      if (!options.checkpoint) await expectMaster(card.locator('img'), expect, `${options.title} offline menu artwork`, master)
       await start(page, key)
+      await expectMaster(finishedImage(page), expect, `${options.title} offline introduction artwork`, master)
       await start(page, 'guided')
       await expect(timeline(page, first.id)).toHaveAttribute('aria-current', 'step')
       if (options.independent) {
@@ -1450,7 +1853,7 @@ async function offlineReentry(browser, expect, segments, studies, drills) {
       })
       expect(size, `${options.title} offline prepared art`).toEqual([960, 640])
       if (newCheckpoints.includes(key)) {
-        expect(await hasUniformPaint(canvas(page))).toBe(true)
+        await expectCheckpointStart(page, expect, key)
         await next(page)
         await expect(timeline(page, second.id)).toHaveAttribute('aria-current', 'step')
         await page.reload()
@@ -1537,7 +1940,6 @@ export async function checkPilot(page, expect) {
   await checkAdditionalStudies(page, expect, studies)
   await checkAnatomy(page, expect)
   await checkAngledAnatomy(page, expect)
-  await checkAnatomyFilters(page, expect)
   const assignments = anatomy.filter(({key}) => newAssignments.includes(key))
   expect(assignments.map(({key}) => key)).toEqual(newAssignments)
   await checkAssignments(page, expect, assignments)
@@ -1547,7 +1949,7 @@ export async function checkPilot(page, expect) {
   const checkpoints = anatomy.filter(({options}) => options.checkpoint)
   expect(checkpoints.filter(({key}) => !newCheckpoints.includes(key)).map(({key}) => key),
     'the existing checkpoints keep their course order').toEqual(['combined-face', 'full-head', 'daylight-walk', 'rim-light-suit', 'neon-runner'])
-  expect(checkpoints.filter(({key}) => newCheckpoints.includes(key)).map(({key}) => key)).toEqual(newCheckpoints)
+  expect(checkpoints.filter(({key}) => newCheckpoints.includes(key)).map(({key}) => key).sort()).toEqual([...newCheckpoints].sort())
   for (const checkpoint of checkpoints.filter(({key}) =>
     key === 'combined-face' || key === 'neon-runner' || newCheckpoints.includes(key))) {
     await checkCheckpoint(page, expect, checkpoint)

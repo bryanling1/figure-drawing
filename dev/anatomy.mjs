@@ -1,24 +1,56 @@
 import {angles} from './angles.mjs'
+import {armStudies} from './arm-studies.mjs'
+import {backStudies, legacyUpperBack} from './back-studies.mjs'
+import {browStudies} from './brow-studies.mjs'
 import {checkpoints, independentAssignments} from './checkpoints.mjs'
+import {cheekStudies} from './cheek-studies.mjs'
+import {chestStudies} from './chest-studies.mjs'
+import {chinStudies} from './chin-studies.mjs'
+import {earStudies} from './ear-studies.mjs'
+import {eyeStudies} from './eye-studies.mjs'
 import {features} from './features.mjs'
+import {faceStudies} from './face-studies.mjs'
+import {jawPilot, jawStudies} from './jaw-studies.mjs'
 import {figure} from './figure.mjs'
+import {hairStudies} from './hair-studies.mjs'
+import {footStudies} from './foot-studies.mjs'
+import {handStudies} from './hand-studies.mjs'
+import {kneeStudies} from './knee-studies.mjs'
+import {lashStudies} from './lash-studies.mjs'
+import {lipStudies} from './lip-studies.mjs'
 import {limbs} from './limbs.mjs'
 import {materials} from './materials.mjs'
+import {legacyNeck, neckStudies} from './neck-studies.mjs'
+import {noseStudies} from './nose-studies.mjs'
 import {portrait} from './portrait.mjs'
+import {legacyShoulder, shoulderStudies} from './shoulder-studies.mjs'
 import {studio} from './studio.mjs'
 
 export const anatomyModules = ['anatomy.mjs', 'features.mjs', 'limbs.mjs', 'angles.mjs', 'portrait.mjs',
-  'figure.mjs', 'materials.mjs', 'studio.mjs', 'checkpoints.mjs']
+  'figure.mjs', 'materials.mjs', 'studio.mjs', 'checkpoints.mjs', 'back-studies.mjs', 'brow-studies.mjs', 'brow-geometry.mjs', 'eye-studies.mjs',
+  'eye-neon-iris.mjs', 'eye-neon-patches.mjs', 'lash-studies.mjs', 'ear-studies.mjs', 'nose-studies.mjs', 'cheek-studies.mjs', 'lip-studies.mjs', 'chin-studies.mjs', 'jaw-studies.mjs',
+  'hair-studies.mjs', 'face-studies.mjs', 'neck-studies.mjs', 'shoulder-studies.mjs', 'chest-studies.mjs', 'arm-studies.mjs', 'hand-studies.mjs',
+  'knee-studies.mjs', 'foot-studies.mjs']
+
+const anatomyGridStudies = [...eyeStudies, ...lashStudies, ...earStudies, ...noseStudies, ...cheekStudies, ...lipStudies, ...chinStudies, ...jawStudies,
+  ...hairStudies, ...faceStudies, ...chestStudies, ...armStudies, ...handStudies, ...kneeStudies, ...footStudies]
+export const anatomyGridKeys = new Set(['front-eye', 'front-nose', 'lashes', 'ear', 'cheek', 'front-lips', 'lips', 'chin', 'jaw',
+  ...anatomyGridStudies.map(({key}) => key)])
 
 const originalKeys = [
   'front-eye', 'front-nose', 'front-lips', 'ear', 'jaw', 'collarbone',
   'upper-back', 'shoulder', 'elbow', 'hand', 'knee', 'foot',
 ]
-const laterStudies = [...portrait, ...figure, ...materials, ...studio, ...checkpoints, ...independentAssignments]
+const laterStudies = [...portrait, ...figure, ...materials, ...studio, ...checkpoints, ...independentAssignments,
+  ...backStudies, ...browStudies, ...neckStudies, ...shoulderStudies, ...anatomyGridStudies]
 export const anatomyKeys = [...originalKeys, ...angles.map(({key}) => key), ...laterStudies.map(({key}) => key)]
-const specifications = new Map([...features, ...limbs, ...angles, ...laterStudies].map(spec => [spec.key, spec]))
+const specifications = new Map([...features, ...limbs, jawPilot, ...angles, ...laterStudies,
+  legacyNeck, legacyShoulder, legacyUpperBack].map(spec => [spec.key, spec]))
 const masterFile = spec => (spec.reference ?? spec.key) + '-reference.webp'
-export const anatomyReferences = [...new Set(anatomyKeys.map(key => masterFile(specifications.get(key))))]
+export const anatomyReferences = [...new Set(anatomyKeys.flatMap(key => {
+  const spec = specifications.get(key)
+  return [masterFile(spec), ...(spec.layerAtlas ? [spec.layerAtlas] : [])]
+}))]
 
 const width = 960
 const height = 640
@@ -56,14 +88,26 @@ function landmark([name, x, y, tx, ty], color, backing) {
     text(name, labelX, y, side === 1 ? 'end' : 'start', color, backing)
 }
 
-function mask(shape, {feather, partial, halfway}) {
+function mask(shape, {feather, partial, halfway, zoneWidth, outline, fadeTop}) {
   const edge = feather ? `filter="url(#edge)"` : ''
+  if (zoneWidth) {
+    const first = halfway && !partial ? 'pathLength="1" stroke-dasharray=".55 1"' : ''
+    return svg(`<defs>
+      <filter id="edge" filterUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><feGaussianBlur stdDeviation="${feather}"/></filter>
+      <clipPath id="silhouette">${path(outline, '')}</clipPath>
+      </defs><g clip-path="url(#silhouette)">${stroke(partial ?? shape, '#fff', zoneWidth, `${edge} ${first}`)}</g>`)
+  }
   const sweep = halfway && !partial
+  const fade = fadeTop ? `<linearGradient id="top-ramp" gradientUnits="userSpaceOnUse" x1="0" x2="0"
+      y1="${fadeTop[0]}" y2="${fadeTop[1]}"><stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="top-fade"><rect width="${width}" height="${height}" fill="url(#top-ramp)"/></mask>` : ''
+  const area = path(partial ?? shape, `fill="${sweep ? 'url(#sweep)' : '#fff'}" ${partial ? 'clip-path="url(#area)"' : ''} ${edge}`)
   return svg(`<defs>
     <filter id="edge" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${feather}"/></filter>
     <clipPath id="area">${path(shape, '')}</clipPath>
     <linearGradient id="sweep"><stop offset=".28" stop-color="#fff"/><stop offset=".72" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    </defs>${path(partial ?? shape, `fill="${sweep ? 'url(#sweep)' : '#fff'}" ${partial ? 'clip-path="url(#area)"' : ''} ${edge}`)}`)
+    ${fade}</defs>${fadeTop ? `<g mask="url(#top-fade)">${area}</g>` : area}`)
 }
 
 async function loadImage(src) {
@@ -100,7 +144,7 @@ function lightDiagram(spec, lines, background, dark, labelColor, backing) {
   }
   const lights = spec.lightSources ?? sources[lighting] ?? [{label: lighting, color: labelColor, x: 226, y: 60,
     paths: ['M65 74L145 148', 'M98 47L177 119', 'M131 20L210 93']}]
-  return svg(`<rect width="${width}" height="${height}" fill="${background}"/>
+  return svg(`${spec.preparedBackdrop ?? `<rect width="${width}" height="${height}" fill="${background}"/>`}
     ${path(spec.outline, `fill="${dark ? spec.base ?? '#534057' : '#f4dfcb'}"`)}${lines}
     <defs>${lights.map(({color}, index) => arrowhead(`head-${index}`, color, backing)).join('')}</defs>
     ${lights.map(({label, color, x, y, align = 'start', paths}, index) =>
@@ -116,12 +160,12 @@ function subtractMasks(layer, masks) {
 function addMasked(output, layer, master, stencil, pending, color, alpha) {
   layer.clearRect(0, 0, width, height)
   layer.globalAlpha = alpha
-  layer.drawImage(master, 0, 0, width, height)
+  if (master) layer.drawImage(master, 0, 0, width, height)
   layer.globalAlpha = 1
   subtractMasks(layer, pending)
   if (color) {
     layer.globalCompositeOperation = 'destination-over'
-    layer.globalAlpha = .48
+    layer.globalAlpha = master ? .48 : 1
     layer.fillStyle = color
     layer.fillRect(0, 0, width, height)
     layer.globalAlpha = 1
@@ -132,13 +176,14 @@ function addMasked(output, layer, master, stencil, pending, color, alpha) {
   output.drawImage(layer.canvas, 0, 0)
 }
 
-function paintBase(output, outline, colors, background, dark, shapes, palette) {
+function paintBase(output, outline, colors, background, dark, shapes, palette, baseWash) {
   output.fillStyle = background
   output.fillRect(0, 0, width, height)
+  const stops = baseWash ?? [dark ? colors.base : colors.light, colors.base, dark ? colors.shadow : colors.base]
   const wash = output.createLinearGradient(245, 85, 735, 570)
-  wash.addColorStop(0, dark ? colors.base : colors.light)
-  wash.addColorStop(.48, colors.base)
-  wash.addColorStop(1, dark ? colors.shadow : colors.base)
+  wash.addColorStop(0, stops[0])
+  wash.addColorStop(.48, stops[1])
+  wash.addColorStop(1, stops[2])
   output.fillStyle = wash
   output.fill(outline)
   if (!shapes?.length) return
@@ -156,7 +201,9 @@ function stageActions(stage) {
 }
 
 function createAnatomy(spec) {
-  const {key, title, intro, stages, checkpoint = false, brief} = spec
+  const {key, title, intro, stages, checkpoint = false, brief, authoredStages, preparedBackdrop,
+    preparedDetail, preparedDetailOpacity = 1, preparedDetailFeather = 7, preparedDetailFadeTop,
+    composeFinal, previewFromBackdrop} = spec
   const masterPath = new URL(masterFile(spec), import.meta.url).href
   const background = spec.background ?? paper
   const channels = background.slice(1).match(/../g).map(value => parseInt(value, 16))
@@ -174,6 +221,7 @@ function createAnatomy(spec) {
   const light = {label: 'Light direction',
     get image() { return lightImage ??= lightDiagram(spec, getLines(), background, dark, labelColor, backing) }}
   const blank = `<rect width="${width}" height="${height}" fill="${background}"/>`
+  const fallbackTarget = previewFromBackdrop ? svg(preparedBackdrop ?? blank) : masterPath
   const outlineStart = brief && {
     start: svg(blank + getLines()),
     startSurface: svg(blank),
@@ -202,7 +250,7 @@ function createAnatomy(spec) {
         label: 'Painting brief', image: brief.showLight ? light.image : outlineStart.start,
         prompt: brief.prompt, alt: brief.alt,
       }} : {}),
-      ...(index === stages.length - 1 ? {target: masterPath, targetSurface: masterPath} : {})}
+      ...(index === stages.length - 1 ? {target: fallbackTarget, targetSurface: fallbackTarget} : {})}
   })
 
   // All generated views use one decoded master and one compositing layer for the
@@ -212,54 +260,89 @@ function createAnatomy(spec) {
   const targets = new Map()
   let assets
   let layer
+  let previewPromise
+  let composedTarget
 
-  async function getAssets() {
-    if (!assets) {
-      assets = Promise.all([
-        loadImage(masterPath),
-        loadImage(svg(getLines())),
-        loadImage(svg(spec.landmarks.map(point => landmark(point, labelColor, backing)).join(''))),
-        Promise.all(stages.map(({zone, feather = 7}) => loadImage(mask(zone, {feather})))),
-      ]).catch(error => {
-        assets = undefined
-        throw error
-      })
-    }
-    return assets
+  async function getAssets(previewOnly = false) {
+    if (!previewOnly && assets) return assets
+    const pending = Promise.all([
+      loadImage(masterPath),
+      !previewOnly && loadImage(svg(getLines())),
+      !previewOnly && loadImage(svg(spec.landmarks.map(point => landmark(point, labelColor, backing)).join(''))),
+      Promise.all(stages.map(({zone, zoneWidth, feather = 7, atlasStage, atlasFrame}) =>
+        atlasStage === undefined && !atlasFrame && loadImage(mask(zone, {feather, zoneWidth, outline: spec.outline})))),
+      preparedBackdrop && loadImage(svg(preparedBackdrop)),
+      authoredStages && Promise.all(stages.map(stage =>
+        stage.previewPaint && loadImage(svg(stage.previewPaint)))),
+      preparedDetail && loadImage(mask(preparedDetail, {feather: preparedDetailFeather, fadeTop: preparedDetailFadeTop})),
+      spec.layerAtlas && loadImage(new URL(spec.layerAtlas, import.meta.url).href),
+    ]).catch(error => {
+      if (!previewOnly) assets = undefined
+      throw error
+    })
+    if (!previewOnly) assets = pending
+    return pending
   }
 
-  function encode(output, type = 'image/webp') {
+  function encode(output, type = 'image/webp', keep = false) {
     return new Promise((resolve, reject) => {
       output.canvas.toBlob(blob => {
         if (!blob) return reject(new Error('Could not render the anatomy guide'))
         const url = URL.createObjectURL(blob)
-        urls.add(url)
+        if (!keep) urls.add(url)
         resolve(url)
       }, type, .94)
     })
   }
 
-  async function render(index) {
+  async function render(index, previewOnly = false) {
     const output = drawing()
-    if (checkpoint && index < 0) {
+    if (checkpoint && index < 0 && !preparedBackdrop && !preparedDetail) {
       output.fillStyle = background
       output.fillRect(0, 0, width, height)
       return output
     }
-    const [master, , , masks] = await getAssets()
+    const [master, , , masks, backdropImage, authoredLayers, detailMask, layerAtlas] = await getAssets(previewOnly)
+    const compositor = previewOnly ? drawing() : (layer ??= drawing())
+    if (authoredStages) {
+      if (backdropImage) output.drawImage(backdropImage, 0, 0)
+      else {
+        output.fillStyle = background
+        output.fillRect(0, 0, width, height)
+      }
+      const atlasStage = stages[index]?.atlasStage
+      if (layerAtlas && atlasStage !== undefined) {
+        output.drawImage(layerAtlas, 0, atlasStage * height, width, height, 0, 0, width, height)
+        return output
+      }
+      for (let part = 0; part <= index; part++) {
+        const {fill, source, atlasFrame} = stages[part]
+        if (atlasFrame && layerAtlas) {
+          const [x, y, frameWidth, frameHeight, atlasY] = atlasFrame
+          output.drawImage(layerAtlas, 0, atlasY, frameWidth, frameHeight, x, y, frameWidth, frameHeight)
+        }
+        if (source !== false) {
+          addMasked(output, compositor, fill ? null : master, masks[part], [],
+            fill ? segments[part].actions[0].color : null, 1)
+        }
+        const paint = authoredLayers[part]
+        if (paint) output.drawImage(paint, 0, 0)
+      }
+      if (detailMask) addMasked(output, compositor, master, detailMask, [], null, preparedDetailOpacity)
+      return output
+    }
     const outline = new Path2D(spec.outline)
-    paintBase(output, outline, colors, background, dark, spec.baseShapes, palette)
-    layer ??= drawing()
+    paintBase(output, outline, colors, background, dark, spec.baseShapes, palette, spec.baseWash)
     if (stages[index]?.block) return output
     if (index >= 0) {
       // Unpainted areas keep the prepared values. Peripheral brushwork fades in
       // around the taught regions as the whole study approaches the final pass.
-      layer.clearRect(0, 0, width, height)
-      layer.drawImage(master, 0, 0, width, height)
-      subtractMasks(layer, masks)
+      compositor.clearRect(0, 0, width, height)
+      compositor.drawImage(master, 0, 0, width, height)
+      subtractMasks(compositor, masks)
       const progress = (index + 1) / (stages.length - 1)
       output.globalAlpha = Math.min(progress, 1) ** 1.8
-      output.drawImage(layer.canvas, 0, 0)
+      output.drawImage(compositor.canvas, 0, 0)
       output.globalAlpha = 1
     }
     for (let part = 0; part <= index; part++) {
@@ -268,15 +351,30 @@ function createAnatomy(spec) {
       const pending = masks.slice(index + 1)
       const tint = (!checkpoint || part !== 0) && (first || index < stages.length - 2)
       const color = tint ? segments[part].actions[0].color : null
-      addMasked(output, layer, master, masks[part], pending, color, first ? .68 : 1)
+      addMasked(output, compositor, master, masks[part], pending, color, first ? .68 : 1)
     }
     return output
   }
 
+  function preparePreview() {
+    previewPromise ??= render(stages.length - 1, true)
+      .then(output => encode(output, 'image/png', true))
+      .then(url => {
+        composedTarget = url
+        Object.assign(segments.at(-1), {target: url, targetSurface: url})
+        return url
+      })
+      .catch(error => {
+        previewPromise = undefined
+        throw error
+      })
+    return previewPromise
+  }
+
   async function target(index) {
-    if (index === stages.length - 1) return masterPath
+    if (index === stages.length - 1) return composeFinal ? preparePreview() : masterPath
     if (!targets.has(index)) {
-      const type = checkpoint && index < 0 ? 'image/png' : 'image/webp'
+      const type = authoredStages || (checkpoint && index < 0) ? 'image/png' : 'image/webp'
       targets.set(index, (async () => encode(await render(index), type))())
     }
     try {
@@ -306,7 +404,9 @@ function createAnatomy(spec) {
     const note = action.note ? text(action.note, 480, 39, 'middle', labelColor, backing) : ''
     if (action.mark) {
       const head = arrowhead('head', labelColor, backing)
-      const diagram = await loadImage(svg(`<defs>${head}</defs>` + arrow(action.mark, 'head', labelColor, backing) + note))
+      const marks = Array.isArray(action.mark) ? action.mark : [action.mark]
+      const arrows = marks.map(mark => arrow(mark, 'head', labelColor, backing)).join('')
+      const diagram = await loadImage(svg(`<defs>${head}</defs>` + arrows + note))
       output.drawImage(diagram, 0, 0)
     }
     return encode(output)
@@ -316,25 +416,29 @@ function createAnatomy(spec) {
     const index = segments.indexOf(segment)
     if (prepared.has(segment) || index < 0) return
     const stage = stages[index]
-    const [[master, lineImage, labels], startSurface, targetSurface, partial] = await Promise.all([
+    const [[master, lineImage, labels], startSurface, targetSurface, partial, halfwayPaint] = await Promise.all([
       getAssets(), target(index - 1), target(index),
-      loadImage(mask(stage.zone, {feather: stage.feather ?? 7, halfway: true, partial: stage.partial})),
+      !stage.halfwayPaint && loadImage(mask(stage.zone, {feather: stage.feather ?? 7, halfway: true, partial: stage.partial,
+        zoneWidth: stage.zoneWidth, outline: spec.outline})),
+      stage.halfwayPaint && loadImage(svg(stage.halfwayPaint)),
     ])
     const [startImage, targetImage] = await Promise.all([
       loadImage(startSurface), targetSurface === masterPath ? master : loadImage(targetSurface),
     ])
     const opacity = index <= 1 ? .55 : .3
+    const targetOpacity = targetSurface === masterPath || authoredStages ? 0 : opacity
     const midway = copy(startImage)
-    addMasked(midway, layer, targetImage, partial, [], null, 1)
+    if (halfwayPaint) midway.drawImage(halfwayPaint, 0, 0)
+    else addMasked(midway, layer, targetImage, partial, [], null, 1)
     addLines(midway, lineImage, opacity)
     const annotated = copy(targetImage)
-    if (targetSurface !== masterPath) addLines(annotated, lineImage, opacity)
+    if (targetOpacity) addLines(annotated, lineImage, targetOpacity)
     annotated.drawImage(labels, 0, 0)
     const [start, illustratedTarget, halfway, landmarks, ...guides] = await Promise.all([
       encode(addLines(copy(startImage), lineImage, opacity)),
-      targetSurface === masterPath ? masterPath : encode(addLines(copy(targetImage), lineImage, opacity)),
+      targetOpacity ? encode(addLines(copy(targetImage), lineImage, targetOpacity)) : targetSurface,
       encode(midway, 'image/png'), encode(annotated),
-      ...stageActions(stage).map(action => guide(targetImage, action, lineImage, targetSurface !== masterPath ? opacity : 0)),
+      ...stageActions(stage).map(action => guide(targetImage, action, lineImage, targetOpacity)),
     ])
     segment.start = start
     segment.startSurface = startSurface
@@ -359,17 +463,18 @@ function createAnatomy(spec) {
     for (const [index, segment] of segments.entries()) {
       const final = index === segments.length - 1
       Object.assign(segment, {start: undefined, startSurface: undefined,
-        target: final ? masterPath : undefined, targetSurface: final ? masterPath : undefined, analysis: [light]})
+        target: final ? composedTarget ?? fallbackTarget : undefined,
+        targetSurface: final ? composedTarget ?? fallbackTarget : undefined, analysis: [light]})
       segment.actions.forEach(action => Object.assign(action, {image: undefined, halfway: undefined}))
     }
   }
 
-  const {subject, view, unit = key.startsWith('quarter-') ? 'Three-quarter lighting' : 'Anatomy studies'} = spec
+  const {subject, view, gender, hairLength, unit = key.startsWith('quarter-') ? 'Three-quarter lighting' : 'Anatomy studies'} = spec
   const options = {title, intro, finishTitle: spec.finishTitle ?? `${title} study`,
-    recallAfter: checkpoint || brief ? undefined : 1, light: spec.lighting, subject, view, unit, checkpoint,
+    recallAfter: checkpoint || brief ? undefined : 1, light: spec.lighting, subject, view, gender, hairLength, unit, checkpoint,
     independent: Boolean(brief)}
   const content = {id: key, background, palette, lineArt, segments,
-    ...(brief ? {} : {prepare, release})}
+    ...(brief ? {} : {prepare, release}), ...(composeFinal ? {preparePreview} : {})}
   return {key, content, options}
 }
 

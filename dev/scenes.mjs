@@ -384,7 +384,10 @@ export const scenes = [
       await expect(drawing.locator('progress')).toHaveAttribute('max', '229')
       await expect(music.locator('progress')).toHaveAttribute('max', '408')
       await expect(painting.locator('progress')).toHaveAttribute('value', '1')
-      await expect(painting.locator('footer small')).toHaveText(/^1 of \d+ segments completed$/)
+      const {paintingStudySegments} = await import('./pilot.mjs')
+      const paintingTotal = Object.values(paintingStudySegments).reduce((total, segments) => total + segments.length, 0)
+      await expect(painting.locator('progress')).toHaveAttribute('max', String(paintingTotal))
+      await expect(painting.locator('footer small')).toHaveText(`1 of ${paintingTotal} segments completed`)
       const drawingCover = await drawing.locator('.cover').boundingBox()
       const paintingCover = await painting.locator('.cover').boundingBox()
       expect(paintingCover.height).toBeCloseTo(drawingCover.height)
@@ -402,7 +405,7 @@ export const scenes = [
       await expect(page.getByRole('heading', {name: 'Music production', exact: true})).toBeVisible()
       await page.goBack()
       await painting.tap()
-      await expect(page.getByRole('heading', {name: 'Painting lessons', exact: true})).toBeVisible()
+      await expect(page.getByRole('heading', {name: 'Body parts', exact: true})).toBeVisible()
     },
   },
   {
@@ -547,19 +550,39 @@ export const scenes = [
     path: '/dev/lab.html', default: true, check: labCheck,
   },
   {
-    id: 'paint-course', app: 'painting', appLabel: 'Digital painting', label: 'Painting course shelf',
+    id: 'paint-course', app: 'painting', appLabel: 'Digital painting', label: 'Painting lesson browser',
     path: '/paint.html',
-    async setup(window) { await element(window, '.pilot-shelf-heading') },
+    async setup(window) { await click(window, '[data-pilot-subject="Upper back"]') },
     async check(page, expect) {
-      const control = page.locator('[data-pilot-study="brush-control"]')
-      await expect(control).toContainText('0 of 4 painting segments complete')
-      await control.getByRole('button', {name: 'Open lesson', exact: true}).tap()
+      const {checkPaintingMenu} = await import('./pilot-test.mjs')
+      await checkPaintingMenu(page, expect)
+      await page.locator('[data-pilot-subject="Foundations"]').tap()
+      const control = page.locator('[data-pilot-card="brush-control"]')
+      await expect(control).toHaveAttribute('aria-description', '0 of 4 painting segments complete')
+      await control.focus()
+      await page.keyboard.press('Enter')
       await page.getByRole('button', {name: /Begin painting/}).tap()
       await expect(page.locator('#paint-stage')).toHaveAttribute('data-ready', 'true')
+      const first = await page.locator('[aria-current="step"]').getAttribute('data-segment')
       await page.locator('[data-pilot-next]').tap()
+      const current = await page.locator('[aria-current="step"]').getAttribute('data-segment')
+      expect(current).not.toBe(first)
+      const lastStep = page.locator('.pilot-timeline [data-segment]').last()
+      const last = await lastStep.getAttribute('data-segment')
+      await lastStep.tap()
+      await expect(page.locator('.pilot-timeline [data-completed="true"]')).toHaveCount(1)
+      await expect(lastStep).toHaveAttribute('data-completed', 'false')
       await page.getByRole('button', {name: 'Lessons', exact: true}).tap()
-      await expect(control).toContainText('1 of 4 painting segments complete')
-      await expect(control.getByRole('button', {name: /First unfinished/})).toBeVisible()
+      await expect(control).toBeFocused()
+      await expect(control).toHaveAttribute('aria-description', '1 of 4 painting segments complete')
+      const resume = page.locator('[data-pilot-resume]')
+      await expect(resume).toHaveCount(1)
+      await resume.tap()
+      await expect(page.locator(`[data-segment="${last}"]`)).toHaveAttribute('aria-current', 'step')
+      await page.getByRole('button', {name: 'Lessons', exact: true}).tap()
+      await control.tap()
+      await page.getByRole('button', {name: /First unfinished/}).tap()
+      await expect(page.locator(`[data-segment="${current}"]`)).toHaveAttribute('aria-current', 'step')
     },
   },
   {

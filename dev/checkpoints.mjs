@@ -11,6 +11,7 @@ function assignment(source, key, title, intro, brief, passes, finishedWhen) {
     intro,
     reference: source.key,
     checkpoint: false,
+    gender: undefined,
     brief,
     finishTitle: `${title} complete`,
     stages: [{
@@ -89,7 +90,7 @@ const torsoOutline = `${torsoSkin} ${torsoCloth}`
 
 const torso = integrated('combined-torso', 'Combined torso', 'Torso', 'Front',
   'Build one continuous torso study from the collarbones through the rib cage, waist and pelvis. Follow the same daylight across the shoulders, skin and cloth.', {
-    outline: torsoOutline, swatches: cloth, baseShapes: [{path: torsoCloth, color: 'cloth'}],
+    outline: torsoOutline, gender: 'Male', swatches: cloth, baseShapes: [{path: torsoCloth, color: 'cloth'}],
     lines: [
       'M374 84 Q424 86 463 92 Q477 93 485 99 Q501 89 535 88 L598 84',
       'M359 167 C368 201 395 214 438 208 Q474 206 482 184 Q486 171 485 145 M486 174 Q487 201 528 208 C567 214 600 198 609 165',

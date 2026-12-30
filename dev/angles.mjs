@@ -1,56 +1,170 @@
-// The three lighting rows use the same face construction. Coordinates use
-// each finished 960 × 640 crop, with extra room around the painted edges.
-const eye = {
-  title: 'Three-quarter eye',
-  outline: 'M105 200 C133 79 311 26 490 23 C631 18 754 73 885 126 Q958 154 955 254 C939 354 820 448 703 518 C604 581 423 619 312 584 C233 560 216 496 222 441 C135 402 81 283 105 200Z',
-  lines: [
-    'M147 191 C226 54 421 36 552 54 C677 65 766 108 846 143',
-    'M300 274 C391 178 533 191 691 256',
-    'M293 507 C326 467 315 389 343 340 C412 255 538 281 691 330 C636 418 516 479 400 489 Q337 499 293 507Z',
-    'M349 328 C326 389 335 454 370 475 C420 501 518 413 500 299',
-  ],
-  landmarks: [
-    ['Brow', 90, 61, 300, 92],
-    ['Lid fold', 610, 184, 515, 219],
-    ['Iris', 191, 407, 405, 406],
-    ['Narrow corner', 913, 373, 695, 335],
-    ['Lower rim', 630, 557, 451, 485],
-  ],
-  stages: {
-    socket: {
-      id: 'eye-socket',
-      zone: 'M233 272 C265 172 385 103 490 108 C624 105 763 159 898 193 L930 237 Q855 313 732 311 C621 291 532 259 454 257 C376 249 316 278 265 322Z M728 329 L902 277 937 298 C864 405 735 495 610 540 L565 507 Q672 413 728 329Z',
-      mark: 'M348 241 C437 186 544 203 648 237', note: 'Follow the lid fold',
-      size: 'large', feather: 16, halfway: 'The fold is established. Soften the color as it turns toward the tapered end of the eye.',
-    },
-    globe: {
-      id: 'eye-globe',
-      zone: 'M283 533 C310 491 309 391 339 346 L370 318 C334 395 337 454 382 493Z M488 283 C565 287 636 320 709 330 C670 416 564 467 455 490 C494 429 527 354 488 283Z',
-      mark: 'M583 345 Q576 387 536 434', note: 'Shade under the upper lid',
-      feather: 8, halfway: 'The upper lid shadow sits against the opening. Build the lighter value below it.',
-    },
-    iris: {
-      id: 'eye-iris',
-      zone: 'M343 316 C377 277 472 275 502 294 C526 314 520 378 505 415 C483 478 427 507 379 501 C342 487 324 446 326 398 C329 367 335 333 343 316Z',
-      mark: 'M364 407 Q371 471 413 469 Q454 464 478 424', note: 'Keep amber at the bottom',
-      feather: 7, halfway: 'Amber is visible low in the iris. Shape the pupil into the dark upper half.',
-    },
-    lashes: {
-      id: 'eye-lashes',
-      zone: 'M112 198 C135 84 285 34 426 27 C620 5 787 82 891 151 L875 174 C664 84 498 75 353 118 C251 145 190 198 141 247Z M190 284 C234 325 266 313 290 301 Q248 267 249 229 Q280 270 331 273 L322 215 Q344 252 370 264 C493 235 587 264 694 283 Q812 310 893 242 L901 273 Q830 342 732 359 C683 386 644 438 582 460 C502 495 416 495 322 531 L303 511 C388 473 487 471 560 440 C617 411 659 361 684 341 C545 306 431 269 350 333 Q254 393 226 450 Q235 392 261 351 Q207 349 190 284Z',
-      mark: 'M300 297 Q268 286 254 258 M743 311 Q821 303 873 263',
-      note: 'Taper the lash clusters', tool: 'pen', size: 'small', color: 'accent',
-      halfway: 'The upper lid and brow read as grouped shapes. Taper the lash tips from their roots.',
-    },
-    reflections: {
-      id: 'eye-reflections',
-      zone: 'M355 315 Q380 292 411 312 Q436 342 406 375 Q379 389 355 370Z M255 545 C290 500 289 454 301 400 L329 391 C320 444 326 478 313 497 Q388 470 469 480 L467 520 C390 528 326 543 271 581Z',
-      mark: 'M388 320 L385 336 M307 522 Q355 502 408 495', note: 'Place the smallest lights',
-      tool: 'pen', size: 'small', feather: 8,
-      halfway: 'The iris catchlight is placed. Finish with a tapered pass along the near lower lid.',
-    },
+import {neonCatchlight, neonCatchlightPass, neonIrisPass, neonIrisSwatches, neonReflectionReserve} from './eye-neon-iris.mjs'
+
+// Eye shapes follow the bright edition. The darker editions sit lower in the crop.
+const quarterOpening = 'M319 476 C323 412 326 354 350 326 C387 289 451 276 503 291 C569 307 635 330 687 338 C641 405 558 451 478 472 C407 490 352 491 318 510Q320 486 319 476Z'
+const quarterIris = 'M349 324 C382 295 449 280 501 292 C526 366 469 474 397 480 C343 487 318 398 349 324Z'
+const quarterLid = 'M333 319 C372 273 431 269 504 282 C578 294 640 324 704 319'
+const quarterFold = 'M300 278 C335 216 407 196 467 202 C540 205 601 227 670 252'
+const quarterBrowContext = 'M104 226 C133 89 280 40 421 23 C615 -1 808 69 902 151 Q887 170 854 159 C689 105 553 86 443 105 C287 126 182 179 123 242Z'
+const upperRoots = 'M349 315 C387 284 451 278 505 290 Q621 322 721 319'
+const upperFlicks = ['M370 284 Q345 261 329 211', 'M343 297 Q285 285 254 235', 'M314 320 Q244 333 198 287', 'M702 321 Q811 311 877 253']
+const lowerFlicks = ['M455 478 Q481 472 501 482', 'M391 492 Q358 502 328 523']
+
+const eyeLighting = {
+  sun: {
+    shift: 0, skin: ['#fbd1a5', '#efb89d', '#bd88b0'], fold: '#dc8a78',
+    white: ['#b680a1', '#f5d6cc', '#fff0d8'], dot: [387, 326], irisShade: '#60292a',
+    lower: {color: '#ab665c', label: 'Soft lash brown'},
+    socket: 'Glaze rose violet over the far lid and cheek. Keep warm peach visible on the raised near lid.',
+    reflection: 'Touch in one warm ivory oval on the upper near side of the pupil.',
   },
-};
+  rim: {
+    shift: 21, skin: ['#d88b4a', '#9b4759', '#703054'], fold: '#9a5066',
+    white: ['#714762', '#bd8590', '#f3b880'], dot: [387, 345], irisShade: '#53272a',
+    lower: {color: '#873d52', label: 'Soft burgundy'},
+    socket: 'Turn the socket in plum. Leave the near lid warmer and let the outside corner recede into wine.',
+    reflection: 'Place one pale gold oval on the upper near side of the pupil.',
+    rim: ['gold', 'gold'],
+  },
+  neon: {
+    shift: 24, skin: ['#2d7a9b', '#b74b86', '#61417e'], fold: '#814875',
+    white: ['#645077', '#a38db8', '#bce5ef'], dot: [389, 349], irisShade: '#462637',
+    lower: {color: '#545487', label: 'Blue-violet lash'},
+    socket: 'Lay violet around the lid. Keep the near side cool and add a softer orchid turn above the fold.',
+    reflection: 'Place one blue-white oval on the upper near side of the pupil.',
+    rim: ['cyan', 'cyan'],
+  },
+}
+
+function quarterEye(light) {
+  const setup = eyeLighting[light]
+  const {shift, skin, fold, white, dot, irisShade} = setup
+  const pathAt = d => d.replace(/(\d+) (\d+)/g, (_, x, y) => `${x} ${+y + shift}`)
+  const opening = pathAt(quarterOpening)
+  const iris = pathAt(quarterIris)
+  const lidFold = pathAt(quarterFold)
+  const [dotX, dotY] = dot
+  const neon = light === 'neon'
+  const reflectionReserve = neon && neonReflectionReserve('quarter-eye-neon')
+  const violetIris = neon && neonIrisPass({
+    shape: 'Fit the tilted iris close to the inner corner.',
+    sweep: 'M343 367 Q339 435 389 483 Q455 496 485 419',
+    pupil: 'M412 356 Q399 390 408 423',
+    cyan: 'M347 365 Q337 419 369 476',
+    pink: 'M496 348 Q505 414 452 477',
+    undertone: 'M375 480 Q403 502 447 474',
+    partial: 'M367 305 H462 V505 H368Z',
+  })
+  const socketPaint = `<defs>
+    <radialGradient id="warm"><stop stop-color="${skin[0]}" stop-opacity=".94"/><stop offset="1" stop-color="${skin[0]}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lid"><stop stop-color="${skin[1]}" stop-opacity=".9"/><stop offset="1" stop-color="${skin[1]}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="turn"><stop stop-color="${skin[2]}" stop-opacity=".92"/><stop offset="1" stop-color="${skin[2]}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fold"><stop stop-color="${fold}" stop-opacity="0"/><stop offset=".31" stop-color="${fold}"/><stop offset=".64" stop-color="${fold}"/><stop offset="1" stop-color="${fold}" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="496" cy="271" rx="428" ry="265" fill="url(#lid)"/>
+  <ellipse cx="357" cy="292" rx="219" ry="261" fill="url(#warm)" transform="rotate(24 357 292)"/>
+  <ellipse cx="674" cy="375" rx="339" ry="191" fill="url(#turn)" transform="rotate(-33 674 375)"/>
+  <path d="${lidFold}" fill="none" stroke="url(#fold)" stroke-width="9" stroke-linecap="round"/>`
+  const whitePaint = `<defs>
+    <linearGradient id="white" x1=".65" y1="0" x2=".32" y2=".97">
+      <stop stop-color="${white[0]}"/><stop offset=".53" stop-color="${white[1]}"/><stop offset="1" stop-color="${white[2]}"/>
+    </linearGradient>
+  </defs><path d="${opening}" fill="url(#white)"/>`
+  const reserveCatchlight = `<defs><filter id="catchlight-reserve" filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="640"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+    <ellipse cx="${dotX}" cy="${dotY}" rx="20" ry="25" transform="rotate(29 ${dotX} ${dotY})" fill="${irisShade}" filter="url(#catchlight-reserve)"/>`
+  const notes = [
+    'Turn the socket under the light', 'Shade the white of the eye', 'Build the amber iris',
+    'Shape the upper and lower lashes', 'Place the catchlight',
+  ]
+  const stages = [
+    {
+      id: 'eye-socket', zone: 'M0 0 H960 V640 H0Z', source: false, previewPaint: socketPaint,
+      mark: lidFold, partial: pathAt('M203 155 Q387 139 495 184 Q508 228 477 284 Q327 329 219 288Z'),
+      feather: 18, size: 'large', color: 'shadow', preset: 'Soft lid turn', copy: setup.socket,
+      why: 'The crease turns the raised lid into the shaded far socket.',
+      lookFor: 'A soft fold with a wider lit lid underneath.',
+      avoid: 'One equally dark ring. Let the fold fade into the far corner.',
+      finishedWhen: 'The lid stands out clearly over the soft socket.',
+      halfway: 'The near side of the fold is placed. Soften the wash toward the narrow corner.',
+    },
+    {
+      id: 'eye-globe', zone: opening, source: false, previewPaint: whitePaint,
+      mark: pathAt('M653 347 Q578 391 483 437 Q394 473 342 491'),
+      partial: pathAt('M437 270 L718 277 L718 519 L442 512 Q459 420 442 347Z'),
+      feather: 10, color: 'shell', preset: 'Shaded eye white',
+      copy: 'Paint the visible white in the opening. Keep the upper edge muted and soften down into the brighter lower curve.',
+      why: 'The upper lid shades the round white and the far corner narrows as the eye turns.',
+      lookFor: 'A darker upper band and a lighter lower curve.',
+      avoid: 'Pure white all the way to the corners. Preserve the shaded upper edge.',
+      finishedWhen: 'The eye white rounds clearly into the narrow corner.',
+      halfway: 'The larger wedge is shaded. Continue the lighter color around the near side of the opening.',
+    },
+    {
+      id: 'eye-iris', zone: iris, previewPaint: neon ? neonReflectionReserve('quarter-eye-neon', iris) : reserveCatchlight,
+      mark: pathAt('M355 369 Q355 440 398 468 Q448 471 478 417'),
+      partial: pathAt('M325 387 Q420 406 514 373 L525 499 H315Z'),
+      feather: 2, color: 'amber', preset: 'Amber iris glaze',
+      copy: 'Paint amber into a tilted iris, with the upper part tucked under the lid and a wide lit crescent below.',
+      why: 'The lid interrupts the upper edge and casts shade into the iris.',
+      lookFor: 'Dark values beneath the lid and a warm crescent underneath.',
+      avoid: 'A complete circle. The upper lid cuts across the iris at this angle.',
+      finishedWhen: 'The iris follows the tilted opening and still has a clear amber crescent.',
+      halfway: 'The lower amber is in place. Deepen the upper iris and set the leaning pupil.',
+      refine: {title: 'Place the pupil', color: 'accent', tool: 'pen', size: 'small', preset: 'Dark pupil',
+        mark: pathAt('M413 315 Q405 355 403 398'), copy: 'Set the dark tilted oval above the amber crescent. Leave the reflection for the final pass.'},
+      ...violetIris,
+    },
+    {
+      id: 'eye-lashes', zone: 'M0 0 H960 V640 H0Z',
+      previewPaint: neon ? reflectionReserve : reserveCatchlight,
+      mark: pathAt(upperRoots), partial: pathAt('M184 274 Q241 199 324 201 C358 239 390 241 421 241 C516 242 651 302 775 279 L902 230 Q864 318 735 344 C658 354 573 309 506 299 C455 285 400 297 363 323 Q307 385 233 432 L227 396 Q253 347 211 330Z'),
+      feather: 3, tool: 'pen', size: 'medium', color: 'accent', preset: 'Joined upper roots',
+      copy: 'Connect the upper lash roots with a tapered dark sweep. Narrow the line as it turns into the far corner.',
+      why: 'The upper roots hold the dark edge, and the shorter lower lashes keep the eye from feeling outlined.',
+      lookFor: 'A connected upper edge with separate tip groups and much shorter lower flicks.',
+      avoid: 'Making lower lashes as long or as dark as the upper groups.',
+      finishedWhen: 'The tapered upper groups frame the iris and the lighter lower flicks follow the lower lid.',
+      halfway: 'The upper roots and tips are in place. Add the short lower flicks next.',
+      refine: {title: 'Flick the upper tips', color: 'accent', tool: 'pen', size: 'small', preset: 'Upper lash flicks',
+        mark: upperFlicks.map(pathAt), copy: 'Start at the dark roots and flick outward. Lift as you follow the curve so each tip ends in a point.'},
+      extraActions: [{
+        title: 'Taper the lower lashes', color: 'lower-lash', tool: 'pen', size: 'small', preset: 'Short lower flicks',
+        mark: lowerFlicks.map(pathAt),
+        copy: `With ${setup.lower.label.toLowerCase()}, place two short flicks below the lower rim. Follow the slant along the lid and lift before the points turn heavy.`,
+      }, ...(setup.rim ? [{
+        title: `Catch ${setup.rim[1]} on the near tips`, color: setup.rim[0], tool: 'pen', size: 'small',
+        preset: 'Lit tip edges', mark: [upperFlicks[1], upperFlicks[2], lowerFlicks[1]].map(pathAt),
+        copy: `Trace a thin touch of ${setup.rim[1]} on the exposed edges. Lift into each point and keep the roots dark.`,
+      }] : [])],
+    },
+    {
+      id: 'eye-reflections', zone: `M${dotX - 20} ${dotY - 24} H${dotX + 20} V${dotY + 24} H${dotX - 20}Z`,
+      partial: `M${dotX - 13} ${dotY - 21} Q${dotX + 2} ${dotY - 20} ${dotX + 4} ${dotY - 4} Q${dotX + 1} ${dotY + 10} ${dotX - 15} ${dotY + 8}Z`,
+      mark: `M${dotX - 6} ${dotY + 8} L${dotX + 4} ${dotY - 8}`,
+      feather: 2, tool: 'pen', size: 'small', color: 'light', preset: 'One small catchlight', copy: setup.reflection,
+      why: 'The small crisp reflection reads on the wet surface above the pupil.',
+      lookFor: 'One lit oval with amber still visible around the pupil.',
+      avoid: 'Additional competing dots. Keep the broad amber glow soft.',
+      finishedWhen: 'The eye has one clear upper reflection and a quieter glow below.',
+      halfway: 'A small touch marks the reflection. Complete the oval with a short pass.',
+      ...(neon ? neonCatchlightPass('Place one icy cyan oval on the upper near side of the violet iris.') : {}),
+    },
+  ]
+  return {
+    title: 'Three-quarter eye', outline: opening, authoredStages: true, preparedDetail: quarterBrowContext,
+    lines: [lidFold, iris, pathAt(quarterLid), pathAt('M411 314 Q386 341 391 378 Q394 399 408 411 Q435 389 437 352 Q437 323 421 314Z')],
+    landmarks: [
+      ['Brow', 99, 80, 299, 93],
+      ['Lid fold', 622, 183 + shift, 508, 208 + shift],
+      ['Iris', 191, 417 + shift, 405, 411 + shift],
+      ['Far corner', 914, 364 + shift, 690, 337 + shift],
+      ['Lower rim', 631, 555 + shift, 451, 478 + shift],
+    ],
+    swatches: [{id: 'lower-lash', ...setup.lower}, ...(neon ? neonIrisSwatches : [])],
+    lightColor: neon ? neonCatchlight : undefined,
+    stages: stages.map((stage,index) => ({title:notes[index],...stage})),
+  }
+}
 
 const nose = {
   title: 'Three-quarter nose',
@@ -107,7 +221,7 @@ const nose = {
 };
 
 const lips = {
-  title: 'Three-quarter lips',
+  title: 'Lips at near profile', view: 'Near profile',
   outline: 'M277 23 C208 112 117 157 108 231 C100 274 128 307 177 334 C116 408 177 464 219 490 C259 528 277 562 271 602 C346 624 470 580 555 527 C692 446 781 359 861 253 C922 173 865 114 778 112 C663 109 500 61 421 34 C365 17 324 11 277 23Z',
   lines: [
     'M182 331 C115 294 103 222 159 197 Q183 184 213 199 C285 131 335 152 420 180 C539 223 643 280 756 234',
@@ -163,122 +277,6 @@ const lips = {
 function pass(geometry, title, color, copy, why, lookFor, avoid, finishedWhen, extra) {
   return {title, ...geometry, color, copy, why, lookFor, avoid, finishedWhen, ...extra};
 }
-
-const sunlightEye = [
-  pass(eye.stages.socket, 'Turn the socket away from sunlight', 'shadow',
-    'Brush rose violet over the tapered right side. Feather the fold into peach above and keep the inner lid warm.',
-    'The socket turns away from upper-left light toward the far corner.',
-    'A plane of cool color that widens past the corner.',
-    'Break up a dark ring by softening the upper edge into peach.',
-    'The pale lid remains visible between the crease and the lash line.'),
-  pass(eye.stages.globe, 'Round the visible white', 'shell',
-    'Brush shell gray below the upper lash. Soften it to pale peach in the larger wedge under the iris.',
-    'The upper lid casts shade across the round surface.',
-    'The lower wedge is brighter, with a gradual transition at its upper edge.',
-    'Glaze the upper wedge with lilac if the whole opening is equally white.',
-    'The opening feels round and narrows toward the outside corner.'),
-  pass(eye.stages.iris, 'Build the amber iris', 'amber',
-    'Brush amber into a tilted oval, then deepen it toward the upper lash and keep the wider crescent lit below.',
-    'The lid interrupts the oval and casts a shadow across its top.',
-    'A warm lower arc tucked behind the lash line.',
-    'Carry the iris into the dark upper lid if there is a gap above it.',
-    'The lower iris nearly touches the lid and the darkest area connects to the lash line.',
-    {refine: {title: 'Place the pupil', color: 'accent', tool: 'pen', size: 'small',
-      mark: 'M413 332 Q395 363 408 396', copy: 'Place a dark, slightly slanted pupil inside the warm iris.'}}),
-  pass(eye.stages.lashes, 'Group the brow and lashes', 'accent',
-    'Use a small pen stroke to connect the upper lash roots and lift into a few tapered flicks. Lay a single dark brow shape above.',
-    'The heavy lid edge frames the visible iris and points toward the tapered corner.',
-    'A continuous lash root with a few separate tips.',
-    'Join evenly spaced marks into two or three clusters.',
-    'The lash silhouette reads from a distance.'),
-  pass(eye.stages.reflections, 'Place sunlight reflections', 'light',
-    'Set a small cream oval above the pupil. Skim a little of the same light along the lower lid near the inner corner.',
-    'The iris has a glossy surface and the narrow lid turn catches upper-left light.',
-    'One clear reflection and a quieter lower edge.',
-    'Reduce any cream spots that compete with the iris reflection.',
-    'The gaze reads with two small accents.'),
-];
-
-const eyeLightZone = eye.stages.reflections.zone +
-  ' M102 224 C133 99 277 41 408 21 C578 0 766 60 909 152 L890 177 C707 105 568 60 427 69 C281 83 160 160 132 256Z M177 301 Q225 360 303 318 L315 345 Q226 396 177 326Z M245 226 Q275 298 341 279 L354 304 Q294 336 242 254Z';
-
-const rimEye = [
-  pass(eye.stages.socket, 'Set a plum socket', 'shadow',
-    'Sweep plum over the far fold and the shadow past the narrow corner. Let the color sink into dark wine toward the right edge.',
-    'A backlight reaches the near edges while the lid plane faces away.',
-    'A continuous low-value socket holding room for the gold later.',
-    'Glaze with plum if the whole lid starts to look orange.',
-    'The fold is readable inside the dark field.'),
-  pass(eye.stages.globe, 'Separate the globe from the lid', 'shell',
-    'Brush dusty gray rose into the narrow opening. Keep the top muted and put the warmest value beside the iris at lower left.',
-    'The lid casts shade while the low wedge catches a little of the side light.',
-    'A quiet far wedge and a brighter turn by the near lid.',
-    'Tone down the far wedge if it competes with the edge light.',
-    'The white of the eye sits inside the dark socket.'),
-  pass(eye.stages.iris, 'Warm the lower iris', 'amber',
-    'Use a soft amber pass in the lower crescent and a small pen for the shaded pupil. Keep dark brown under the upper lash.',
-    'The light entering the eye warms the bottom of the amber iris.',
-    'A bright crescent within darker glassy color.',
-    'Glaze brown over any amber that flattens the pupil.',
-    'The iris stays rounded even where the warm glow is brightest.',
-    {refine: {title: 'Place the pupil', color: 'accent', tool: 'pen', size: 'small',
-      mark: 'M413 355 Q397 386 408 418', copy: 'Set the pupil above the amber crescent with a short, dark stroke.'}}),
-  pass(eye.stages.lashes, 'Keep the lash roots dark', 'accent',
-    'Pen in the brow mass and upper lash edge in dark burgundy. Pull the outer corner into a long taper.',
-    'The backlight runs along selected edges and leaves the root silhouettes deep.',
-    'A dark band between the luminous socket and the eyeball.',
-    'Refill the lash roots if stray bright strokes break up the silhouette.',
-    'The largest lash clusters hold together.'),
-  pass(eye.stages.reflections, 'Pick out the gold rim', 'gold',
-    'Use a small brush to pull gold from the inner brow upward. Echo it on a few near lash tips and the lower lid.',
-    'The light grazes exposed edges and fades quickly across the surface.',
-    'Short bright edges fading into a warm glow at the inner corner.',
-    'Fade back any gold that wraps around the entire opening.',
-    'The far side stays burgundy and the near rim has a crisp center.',
-    {zone: eyeLightZone, tool: 'soft', mark: 'M137 211 Q164 116 323 67 M205 322 Q246 360 295 335 M298 535 Q336 516 428 502',
-      note: 'Break the gold edge into short passes', halfway: 'The near brow edge has gold. Place the lower rim and one small iris reflection.',
-      refine: {title: 'Set the iris catchlight', color: 'light', tool: 'pen', size: 'small',
-        mark: 'M389 339 L385 351', copy: 'Place one pale gold oval at the upper left of the pupil.'}}),
-];
-
-const neonEye = [
-  pass(eye.stages.socket, 'Model the lid in violet', 'shadow',
-    'Lay a broad violet wash over the socket, then add magenta above the fold. Let the outside corner sink toward navy.',
-    'Pink light spreads across the upper plane while the lower and far planes turn away.',
-    'A clear violet transition beneath the pink pool.',
-    'Brush violet over any pink that spreads into the lower rim.',
-    'The lid reads as a curved plane with room for cyan beside it.'),
-  pass(eye.stages.globe, 'Cool the visible white', 'shell',
-    'Brush lavender under the upper lash and cool it below with a lighter blue violet. Leave a small transition under the iris.',
-    'The eyeball picks up both lights while the upper lid still casts shade.',
-    'Cool gray in the opening with a soft violet ceiling.',
-    'Mute saturated blue across the center with shell violet.',
-    'The opening reads in shadow and the lower wedge turns toward cyan.'),
-  pass(eye.stages.iris, 'Keep an amber center', 'amber',
-    'Brush amber into the lower iris and deepen the top with purple brown. Use a small pen for the elongated pupil.',
-    'The iris keeps its own warm color inside the cooler surrounding skin.',
-    'Amber confined to the oval and a continuous dark top.',
-    'Wipe back orange spills along the blue lower rim.',
-    'The amber crescent falls inside a tilted, partly covered iris.',
-    {refine: {title: 'Place the pupil', color: 'accent', tool: 'pen', size: 'small',
-      mark: 'M414 356 Q397 386 409 422', copy: 'Place a narrow pupil in the shaded half of the iris.'}}),
-  pass(eye.stages.lashes, 'Anchor the eye with dark lashes', 'accent',
-    'Use a small pen to link the lash roots in black violet, then taper up and away in distinct groups. Block the brow as one value.',
-    'Deep lash silhouettes keep their shape between the colored light pools.',
-    'Two or three clean flicks and a strong upper lid.',
-    'Recover an even dark mass if stray marks scatter along the whole lid.',
-    'The longest lash guides the eye into the rich dark far corner.'),
-  pass(eye.stages.reflections, 'Split cyan and pink along the rim', 'cyan',
-    'Paint cyan into the near lower lid and tips of the left lashes. Add a tiny blue-white catchlight above the pupil.',
-    'Blue light hits the near surface while upper pink light catches the brow.',
-    'A cool rim that tapers across the lower lid and a warmer band above.',
-    'Keep violet in the transition if the two accents begin to form one bright outline.',
-    'The lower corner and upper brow show distinct light colors.',
-    {zone: eyeLightZone, tool: 'soft', mark: 'M129 216 Q161 136 273 97 M285 537 Q341 517 432 499 M388 346 L386 352',
-      note: 'Keep cyan near the left edge', halfway: 'The cyan is strongest near the inner lid. Carry pink over the upper brow.',
-      refine: {title: 'Skim pink across the brow', color: 'pink', tool: 'pen', size: 'small',
-        mark: 'M381 61 C567 18 721 70 866 143', copy: 'Taper one pink stroke across the upper brow and lift before the far tail.'}}),
-];
 
 const sunlightNose = [
   pass(nose.stages.side, 'Turn the cool side plane', 'shadow',
@@ -533,24 +531,32 @@ const lighting = {
 };
 
 function study(feature, light, geometry, intro, passes) {
-  const {title, outline, lines, landmarks} = geometry;
+  const {title, view, outline, lines, landmarks, authoredStages, preparedDetail, lightColor} = geometry;
   const {swatches, ...colors} = lighting[light];
-  const usedColors = new Set(passes.flatMap(({color, refine}) => [color, refine?.color]));
+  const usedColors = new Set(passes.flatMap(({color, refine, extraActions}) =>
+    [color, refine?.color, ...(extraActions ?? []).map(action => action.color)]));
   return {
-    ...colors, key: `quarter-${feature}-${light}`, title, intro, outline, lines, landmarks,
-    swatches: swatches.filter(({id}) => usedColors.has(id)),
+    ...colors, key: `quarter-${feature}-${light}`, title, view, intro, outline, lines, landmarks, authoredStages, preparedDetail,
+    ...(lightColor ? {light: lightColor, colorLabels: {...colors.colorLabels, light: 'Icy cyan'}} : {}),
+    swatches: [...swatches, ...(geometry.swatches ?? [])].filter(({id}) => usedColors.has(id)),
     stages: passes.map(step => ({...step, id: `quarter-${step.id}`})),
   };
 }
 
+function eyeStudy(light) {
+  const geometry = quarterEye(light)
+  const irisColor = light === 'neon' ? 'violet' : 'amber'
+  return study('eye', light, geometry, `Turn the lids, build the tilted ${irisColor} iris, then taper the upper and lower lashes before placing the catchlight.`, geometry.stages)
+}
+
 export const angles = [
-  study('eye', 'sun', eye, 'Turn the narrow opening with a cool lid shadow, then build an amber iris under warm daylight.', sunlightEye),
+  eyeStudy('sun'),
   study('nose', 'sun', nose, 'Find the raised bridge and warm tip by turning the right-side plane into lilac shadow.', sunlightNose),
   study('lips', 'sun', lips, 'Round the near lobe and let warm daylight pick out the bow and lower lip.', sunlightLips),
-  study('eye', 'rim', eye, 'Build the eye in plum shadows and pick out the near brow, lashes and lid with gold.', rimEye),
+  eyeStudy('rim'),
   study('nose', 'rim', nose, 'Keep the broad side plane dark so a thin gold edge can carry the curve of the bridge and tip.', rimNose),
   study('lips', 'rim', lips, 'Turn wine-colored planes into shadow and let gold graze the two forward lip edges.', rimLips),
-  study('eye', 'neon', eye, 'Set an amber iris inside a violet socket, then split the nearby cyan and overhead pink accents.', neonEye),
+  eyeStudy('neon'),
   study('nose', 'neon', nose, 'Follow the pink bridge down into a violet transition and turn the tip into cyan light.', neonNose),
   study('lips', 'neon', lips, 'Use cyan on the near bow and roll, then carry the pink upper light across the turn.', neonLips),
 ];

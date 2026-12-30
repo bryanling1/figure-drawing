@@ -1,4 +1,4 @@
-import {anatomy} from './anatomy.mjs'
+import {anatomy, anatomyGridKeys} from './anatomy.mjs'
 import {challenge} from './challenge.mjs'
 import {colorJudgment} from './color.mjs'
 import {control} from './control.mjs'
@@ -45,13 +45,12 @@ const recallSlot = {id: 'earlier-blend', kind: 'recall'}
 
 const anatomyViews = {
   nose: 'Profile', eye: 'Profile', lips: 'Profile', ear: 'Profile', jaw: 'Three-quarter',
-  collarbone: 'Front', 'upper-back': 'Back', shoulder: 'Three-quarter', elbow: 'Profile',
-  hand: 'Back', knee: 'Three-quarter', foot: 'Profile',
+  elbow: 'Profile', hand: 'Back', knee: 'Three-quarter', foot: 'Profile',
 }
 
 function createStudy(key, content, {
   title, finishTitle, intro, recallAfter, drill = false, light = 'Soft daylight', previewIndex = -1,
-  independent = false, subject, view, checkpoint = false, unit = drill ? 'Foundations' : 'Profile features',
+  independent = false, subject, view, gender, hairLength, checkpoint = false, unit = drill ? 'Foundations' : 'Profile features',
 }) {
   const guided = content.segments.flatMap((segment, index) =>
     !drill && !checkpoint && !independent && index === recallAfter ? [segment, recallSlot] : [segment])
@@ -60,7 +59,7 @@ function createStudy(key, content, {
   const anatomy = drill ? undefined : {
     subject: subject ?? (angled ? feature[0].toUpperCase() + feature.slice(1) : title.replace(/ in profile$/, '')),
     view: view ?? (angled ? (prefix === 'quarter' ? 'Three-quarter' : 'Front') : anatomyViews[key]),
-    light,
+    light, gender, hairLength,
   }
   return {...content, key, title, finishTitle, intro, drill, light, guided, independent, anatomy, checkpoint, unit,
     preview: content.segments.at(previewIndex), final: content.segments.at(-1)}
@@ -106,12 +105,56 @@ const studies = [
     intro: 'Set the eye into its socket, then shape the lids around the globe. Keep the shadow beneath the upper lid close to the lid before softening it across the eye.',
   }),
   createStudy('lips', lips, {
-    title: 'Lips in profile', finishTitle: 'Lips study', recallAfter: 5,
+    title: 'Lips in profile', finishTitle: 'Lips study', view: 'Side', recallAfter: 5,
     intro: 'Turn the upper and lower lip with large color shapes. Use the seam and the shadow beneath the lower lip to show how the forms project.',
   }),
   ...anatomy.map(({key, content, options}) => createStudy(key, content, options)),
 ]
 const studiesByKey = new Map(studies.map(study => [study.key, study]))
+const studiesById = new Map(studies.map(study => [study.id, study]))
+const retiredNoseStudies = new Map(studies.filter(study => study.key.startsWith('nose-female-')).map(study => {
+  const key = study.key.replace('nose-female-', 'nose-male-')
+  const segments = new Map(study.guided.map(({id}) => [id.replace(study.key, key), id]))
+  return [key, {study, segments}]
+}))
+const frontNose = studiesByKey.get('front-nose')
+retiredNoseStudies.set('nose-male-front-daylight', {
+  study: frontNose,
+  segments: new Map([
+    ...['bridge', 'tip', 'shadow', 'details', 'light'].map((stage, index) =>
+      [`nose-male-front-daylight-${stage}`, frontNose.segments[index].id]),
+    [recallSlot.id, recallSlot.id],
+  ]),
+})
+
+function sharedNoseProgress(saved) {
+  const records = saved?.otherStudies
+  let merged = records
+  for (const [key, {study, segments}] of retiredNoseStudies) {
+    const retired = records?.[key]
+    if (!retired) continue
+    if (merged === records) merged = {...records}
+    const shared = merged[study.id]
+    const sharedCurrent = findSegment(study, shared?.current)?.id
+    const retiredCurrent = segments.get(retired.current)
+    // Keep the active cursor. Inactive conflicts use the existing shared
+    // cursor, or the retired cursor if this is the only valid saved step.
+    const resumeRetired = Boolean(retiredCurrent && (saved.activeStudy === key || !sharedCurrent))
+    const completed = Array.isArray(shared?.completed) ? shared.completed : []
+    const retiredCompleted = Array.isArray(retired.completed) ? retired.completed : []
+    const otherSource = resumeRetired ? shared?.recallSource : retired.recallSource
+    const resume = resumeRetired ? retired : shared
+    merged[study.id] = {
+      completed: [...new Set([...completed, ...retiredCompleted.map(id => segments.get(id)).filter(Boolean)])],
+      current: resumeRetired ? retiredCurrent : sharedCurrent,
+      repaint: resume?.repaint,
+      recallSource: resume?.recallSource ?? otherSource,
+    }
+    delete merged[key]
+  }
+  return merged
+}
+
 export const paintingStudySegments = Object.freeze(Object.fromEntries([
   [foundation.id, Object.freeze([foundation.id])],
   ...studies.map(study => [study === noseStudy ? 'nose' : study.id,
@@ -121,8 +164,9 @@ const paintingSegmentTotal = Object.values(paintingStudySegments).reduce((sum, s
 
 export function paintingProgress(record) {
   let completed = 0
+  const otherStudies = sharedNoseProgress(record)
   for (const [study, ids] of Object.entries(paintingStudySegments)) {
-    const stages = study === 'foundation' || study === 'nose' ? record?.completed : record?.otherStudies?.[study]?.completed
+    const stages = study === 'foundation' || study === 'nose' ? record?.completed : otherStudies?.[study]?.completed
     if (Array.isArray(stages)) completed += ids.filter(id => stages.includes(id)).length
   }
   return {completed, total: paintingSegmentTotal}
@@ -132,25 +176,83 @@ const blendSource = {study: foundation, segment: foundation, key: 'foundation/fo
 const practiceSources = [blendSource, ...studies.flatMap(study => study.segments.map(segment =>
   ({study, segment, key: `${study.key}/${segment.id}`})))]
 const sourcesByKey = new Map(practiceSources.map(source => [source.key, source]))
-const anatomyStudies = studies.filter(study => study.anatomy)
 const units = [...new Set(studies.map(study => study.unit))]
 const courseOrder = units.flatMap(unit => studies.filter(study => study.unit === unit).flatMap(study =>
   study === brushControlStudy ? [study, foundation] : [study]))
 const studyOrder = new Map(courseOrder.map((study, index) => [study, index]))
-const filters = [
-  {key: 'subject', label: 'Subject', all: 'All subjects',
-    choices: [...new Set(anatomyStudies.map(study => study.anatomy.subject))].sort()},
-  {key: 'view', label: 'View', all: 'All views',
-    choices: [...new Set(anatomyStudies.map(study => study.anatomy.view))].sort()},
-  {key: 'light', label: 'Lighting', all: 'All lighting',
-    choices: [...new Set(anatomyStudies.map(study => study.light))]},
+const menuGroups = [
+  ['Head and face', [
+    ['Brows', 'brow'], ['Eyes', 'eye'], ['Lashes', 'lashes'],
+    ['Ears', 'ear'], ['Nose', 'nose'], ['Cheeks', 'cheek'], ['Lips', 'lips'],
+    ['Chin', 'chin'], ['Jaw', 'jaw'], ['Hair', 'chestnut-lock'], ['Combined face', 'combined-face'],
+  ]],
+  ['Upper body', [
+    ['Neck', 'collarbone'], ['Shoulders', 'shoulder'], ['Upper back', 'upper-back'], ['Chest', 'chest'],
+    ['Abdomen', 'abdomen'], ['Lower back', 'lower-back'], ['Arms', 'arm-female-front-daylight'],
+    ['Upper arm', 'flexed-bicep'], ['Elbow', 'elbow'], ['Forearm', 'forearm'], ['Hands', 'hand'],
+    ['Combined upper body', 'combined-torso'],
+  ]],
+  ['Lower body', [
+    ['Hips', 'hip-tilt'], ['Thigh', 'thigh'], ['Knees', 'knee'], ['Shin', 'shin'], ['Calf', 'calf'],
+    ['Feet', 'foot'], ['Combined lower body', 'combined-leg'],
+  ]],
+  ['Other studies', [
+    ['Foundations', 'brush-control'], ['Clothing & shoes', 'structured-jacket'], ['Accessories', 'leather-bag'],
+    ['Portrait lighting', 'overcast-portrait'], ['Full characters', 'daylight-walk'],
+    ['Assignments', 'lighting-assignment'], ['Saved practice'],
+  ]],
 ]
+const subjectGroups = new Map([
+  ['Brow', 'Brows'], ['Eye', 'Eyes'], ['Ear', 'Ears'], ['Cheek', 'Cheeks'],
+  ['Face', 'Combined face'], ['Full head', 'Combined face'],
+  ['Back', 'Lower back'], ['Chest and pectorals', 'Chest'],
+  ['Torso', 'Combined upper body'], ['Arm', 'Combined upper body'], ['Hand', 'Hands'],
+  ['Hip', 'Hips'], ['Knee', 'Knees'], ['Foot', 'Feet'], ['Leg', 'Combined lower body'],
+])
+const unitGroups = new Map([
+  ['Clothing and Materials', 'Clothing & shoes'], ['Advanced lighting', 'Portrait lighting'],
+])
+const combinedMenuSubjects = new Set(['Combined face', 'Combined upper body', 'Combined lower body'])
+const matrixMenuSubjects = new Set(['Brows', 'Neck', 'Shoulders', 'Upper back', 'Portrait lighting'])
+const menuStudies = new Map(menuGroups.flatMap(([, subjects]) => subjects.map(([subject]) => [subject, []])))
+
+function menuSubject(study) {
+  if (study.independent) return 'Assignments'
+  const subject = study.anatomy?.subject
+  return subjectGroups.get(subject) ?? unitGroups.get(study.unit) ?? (menuStudies.has(subject) ? subject : study.unit)
+}
+
+for (const study of studies) menuStudies.get(menuSubject(study)).push(study)
+
+export function paintingMenuLocation(key) {
+  if (key === foundation.id) return {subject: 'Foundations'}
+  const study = studiesByKey.get(key) ?? studiesById.get(key) ?? retiredNoseStudies.get(key)?.study
+  if (study) {
+    const {gender, hairLength} = study.anatomy ?? {}
+    return {subject: menuSubject(study), gender, ...(hairLength && {hairLength})}
+  }
+}
+
+const lightingOrder = ['Daylight', 'Side light', 'Rim light', 'Neon']
+const viewOrder = ['Front', '¾ front', 'Back', '¾ back', 'Side', 'Above', 'Below']
+const earViewOrder = ['Front', '¾ front', 'Side', '¾ rear', 'Rear']
+const lightCaption = light => ({'Soft daylight': 'Daylight', 'Golden rim light': 'Rim light', 'Cyan and pink neon': 'Neon'}[light] ?? light)
 // Older records used the same question ID before each study's cast shadow stage.
 const afterLightQuestion = {nose: 'cast-shadow', eye: 'eye-cast-shadow', lips: 'lips-cast-shadow'}
 const stageName = segment => segment.kind === 'recall' ? 'Earlier lesson' : segment.title
 const previewImage = study => study.independent ? study.preview.prediction?.image ?? study.preview.start : study.preview.target
 const paintingBackground = (study, segment) => segment?.background ?? study.background
 const icon = id => `<svg aria-hidden="true"><use href="#icon-${id}"/></svg>`
+const menuIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`
+const chevron = menuIcon('m9 5 7 7-7 7')
+const searchIcon = menuIcon('M17.3 17.3 22 22M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z')
+const checkpointIcon = menuIcon('m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5')
+const lightingIcons = {
+  Daylight: icon('sun'),
+  'Side light': menuIcon('M12 3a9 9 0 1 0 0 18M12 3a9 9 0 1 1 0 18M12 3v18'),
+  'Rim light': menuIcon('M2 21c2-3 4-3 6-4-1-4 0-12 4-12s5 8 4 12c2 1 4 1 6 4'),
+  Neon: menuIcon('M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10Z'),
+}
 const image = (src, alt = '', lazy = false) => `<img draggable="false"${lazy ? ' loading="lazy" decoding="async"' : ''} src="${esc(src)}" alt="${esc(alt)}">`
 
 function esc(value = '') {
@@ -167,12 +269,16 @@ function sourceRef(source) {
 
 function readSource(ref) {
   if (typeof ref?.study !== 'string' || typeof ref.segment !== 'string') return undefined
+  const retired = retiredNoseStudies.get(ref.study)
+  if (retired) return sourcesByKey.get(`${retired.study.key}/${retired.segments.get(ref.segment)}`)
   return sourcesByKey.get(`${ref.study}/${ref.segment}`)
 }
 
 function sourceTitle({study}) {
   if (study === foundation) return study.title
-  return study.anatomy ? [study.anatomy.subject, study.anatomy.view, study.light].filter(Boolean).join(' · ') : study.title
+  return study.anatomy
+    ? [study.anatomy.subject, study.anatomy.gender ?? study.anatomy.hairLength, study.anatomy.view, study.light].filter(Boolean).join(' · ')
+    : study.title
 }
 
 function readStudyProgress(study, saved) {
@@ -188,16 +294,21 @@ function readStudyProgress(study, saved) {
 }
 
 function readProgress(saved) {
+  const otherStudies = sharedNoseProgress(saved)
   const byStudy = new Map(studies.map(study => [study, readStudyProgress(study,
-    study === noseStudy ? saved : saved?.otherStudies?.[study.id])]))
-  const active = studiesByKey.get(saved?.activeStudy)
+    study === noseStudy ? saved : otherStudies?.[study.id])]))
+  const active = studiesByKey.get(saved?.activeStudy) ?? retiredNoseStudies.get(saved?.activeStudy)?.study
   const foundationActive = saved?.activeStudy === foundation.id || saved?.current === foundation.id
   const stars = new Set(Array.isArray(saved?.stars) ? saved.stars.map(readSource).filter(Boolean) : [])
   if (saved?.starred === true) stars.add(blendSource)
-  const practiceHistory = new Map(practiceSources.flatMap(source => {
-    const timestamp = saved?.practiceHistory?.[source.key]
-    return Number.isFinite(timestamp) && timestamp > 0 ? [[source, timestamp]] : []
-  }))
+  const practiceHistory = new Map()
+  for (const [key, timestamp] of Object.entries(saved?.practiceHistory ?? {})) {
+    const [study, segment, extra] = key.split('/')
+    const source = extra === undefined && readSource({study, segment})
+    if (source && Number.isFinite(timestamp) && timestamp > (practiceHistory.get(source) ?? 0)) {
+      practiceHistory.set(source, timestamp)
+    }
+  }
   const activeStudy = foundationActive ? foundation : byStudy.get(active)?.current ? active : noseStudy
   const reopened = byStudy.get(activeStudy)
   if (saved?.recall === foundation.id && reopened?.current === recallSlot.id) {
@@ -263,6 +374,16 @@ export async function mountPilot(api, {progressKey = paintingProgressKey} = {}) 
   timeline.setAttribute('aria-label', 'Lesson segments')
   barStart.after(timeline)
 
+  const courseProgress = document.createElement('div')
+  courseProgress.className = 'pilot-course-progress'
+  timeline.after(courseProgress)
+  if (hub) {
+    hub.innerHTML = menuIcon('m15 5-7 7 7 7')
+    hub.setAttribute('aria-label', 'Back to Learn Everything')
+    hub.title = 'Back to Learn Everything'
+  }
+  theme.insertAdjacentHTML('beforeend', '<span class="pilot-theme-label" aria-hidden="true">Dark mode</span><span class="pilot-theme-switch" aria-hidden="true"></span>')
+
   const footer = document.createElement('div')
   footer.className = 'pilot-guide-footer'
   guide.append(footer)
@@ -306,9 +427,17 @@ export async function mountPilot(api, {progressKey = paintingProgressKey} = {}) 
   let comparison
   let guideOpen = true
   let repaintSession = 0
-  let shelfScroll = 0
   let shelfStudy
-  const shelfFilters = {subject: '', view: '', light: ''}
+  let shelfReturn
+  let sidebarScroll
+  let menuQuery = ''
+  let searchOpen = false
+  const menuScroll = new Map()
+  const initialMenu = paintingMenuLocation(progress.active.key ?? progress.active.id)
+  let menuSubjectName = progress.active === foundation || progress.active !== noseStudy || progress.byStudy.get(noseStudy).current
+    ? initialMenu.subject : 'Upper back'
+  const menuGenders = new Map(initialMenu.gender ? [[initialMenu.subject, initialMenu.gender]] : [])
+  let menuHairLength = initialMenu.hairLength ?? 'Short'
 
   const studyProgress = (study = nav.study) => progress.byStudy.get(study)
   const foundationComplete = () => studyProgress(noseStudy).completed.has(foundation.id)
@@ -363,7 +492,7 @@ export async function mountPilot(api, {progressKey = paintingProgressKey} = {}) 
   }
 
   function setScreen(screen) {
-    if (nav.screen === 'menu' && screen !== 'menu') shelfScroll = sheet.scrollTop
+    if (nav.screen === 'menu' && screen !== 'menu') rememberMenuScroll()
     nav.screen = screen
     lab.dataset.pilotScreen = screen
     const painting = screen === 'painting'
@@ -385,6 +514,7 @@ export async function mountPilot(api, {progressKey = paintingProgressKey} = {}) 
     lessons.hidden = nav.screen === 'menu'
     if (hub) hub.hidden = nav.screen !== 'menu'
     if (offline) offline.hidden = nav.screen !== 'menu'
+    courseProgress.hidden = nav.screen !== 'menu'
     guideToggle.hidden = !painting
     bar.querySelectorAll('.history, .bar-divider, #reset').forEach(node => node.hidden = !painting)
     heading.textContent = painting && nav.segment === foundation ? 'Foundations' : painting ? nav.study.title : 'Painting'
@@ -430,132 +560,289 @@ export async function mountPilot(api, {progressKey = paintingProgressKey} = {}) 
     return applicableSegments(study, 'guided').find(segment => !studyProgress(study).completed.has(segment.id))
   }
 
-  function studyCard(study) {
-    const {completed, current, repaint} = studyProgress(study)
-    const count = study.segments.filter(segment => completed.has(segment.id)).length
-    const first = firstUnfinished(study)
-    const previous = findSegment(study, current)
-    return `<article class="pilot-lesson-card" data-pilot-study="${study.key}">
-      <button type="button" class="pilot-card-art" style="--card-art: ${esc(study.background)}" data-pilot-card="${study.key}" aria-label="View ${esc(study.title)} lesson${study.drill ? '' : `, ${esc(study.light)}`}">${image(previewImage(study), `${study.title} ${study.independent ? 'brief' : 'finished study'}`, true)}</button>
-      <div class="pilot-card-copy"><p class="pilot-kicker">${study.independent || !study.drill ? esc(study.light) : 'Foundations'}</p><h3>${esc(study.title)}</h3>
-      <p>${count} of ${study.segments.length} painting segments complete</p>
-      <div class="pilot-row">
-        <button type="button" class="pilot-button pilot-primary" data-pilot-start="${study.key}">${count ? 'Guided lesson' : 'Open lesson'}</button>
-        ${count === study.segments.length ? `<button type="button" class="pilot-button" data-pilot-start="practice" data-pilot-study-id="${study.key}">Practice</button>` : ''}
-      </div>
-      ${previous && study !== progress.active ? `<button type="button" class="pilot-list-link" data-pilot-resume-study="${study.key}"><strong>Continue${repaint ? ' repaint' : ''}</strong><span>${esc(stageName(previous))} <span aria-hidden="true">→</span></span></button>` : ''}
-      ${first && count ? `<button type="button" class="pilot-list-link" data-pilot-jump="${esc(first.id)}" data-pilot-study-id="${study.key}"><strong>First unfinished</strong><span>${esc(stageName(first))} <span aria-hidden="true">→</span></span></button>` : ''}
-      </div>
-    </article>`
+  function progressBar(done, total) {
+    return `<span class="pilot-progress-track" aria-hidden="true"><i style="--pilot-progress:${total ? done / total * 100 : 0}%"></i></span>`
   }
 
-  function bindShelfFilters() {
-    const controls = sheet.querySelector('.pilot-filters')
-    const selects = [...controls.querySelectorAll('select')]
-    const clear = controls.querySelector('button')
-    const status = controls.querySelector('[role="status"]')
-    const library = sheet.querySelector('.pilot-units')
-    const sections = [...library.children].map(section => {
-      const grid = section.querySelector('.pilot-library')
-      return {section, grid, cards: [...grid.children],
-        link: sheet.querySelector(`[href="#${section.id}"]`), foundation: section.dataset.unit === 'Foundations'}
-    })
-    const matches = (study, except) => filters.every(({key}) =>
-      key === except || !shelfFilters[key] || study.anatomy[key] === shelfFilters[key])
-
-    function update() {
-      const active = filters.some(({key}) => shelfFilters[key])
-      const matching = anatomyStudies.filter(study => matches(study))
-      const matchingKeys = new Set(matching.map(study => study.key))
-      const visible = []
-      const ordered = active ? [...sections.slice(1), sections[0]] : sections
-      for (const {section, grid, cards, link, foundation} of ordered) {
-        const matchingCards = active && !foundation ? cards.filter(card => matchingKeys.has(card.dataset.pilotStudy)) : cards
-        grid.replaceChildren(...matchingCards)
-        link.hidden = !matchingCards.length
-        if (matchingCards.length) visible.push(section)
-      }
-      library.replaceChildren(...visible)
-      for (const select of selects) {
-        const key = select.name
-        const available = new Set(anatomyStudies.filter(study => matches(study, key)).map(study => study.anatomy[key]))
-        for (const option of select.options) option.disabled = Boolean(option.value) && !available.has(option.value)
-        select.value = shelfFilters[key]
-      }
-      clear.disabled = !active
-      status.textContent = active ? `${matching.length} ${matching.length === 1 ? 'lesson' : 'lessons'}` : ''
+  function completion(study) {
+    if (study === foundation) return {done: Number(foundationComplete()), total: 1}
+    const {completed} = studyProgress(study)
+    return {
+      done: study.segments.filter(segment => completed.has(segment.id)).length,
+      total: study.segments.length,
     }
+  }
 
-    controls.addEventListener('change', event => {
-      const select = event.target
-      if (!selects.includes(select)) return
-      shelfFilters[select.name] = select.value
-      update()
+  function studyPreview(study, alt = '', lazy = false) {
+    const markup = image(study === foundation ? foundation.target : previewImage(study), alt, lazy)
+    return study.preparePreview ? markup.replace('<img', `<img data-pilot-preview="${esc(study.key)}"`) : markup
+  }
+
+  async function prepareStudyPreviews() {
+    const previews = [...sheet.querySelectorAll('[data-pilot-preview]')]
+    const batchSize = 4
+    for (let start = 0; start < previews.length; start += batchSize) {
+      const batch = previews.slice(start, start + batchSize).filter(element => element.isConnected)
+      await Promise.all(batch.map(element => {
+        const study = studiesByKey.get(element.dataset.pilotPreview)
+        return study.preparePreview().then(src => { if (element.isConnected) element.src = src }, () => {})
+      }))
+    }
+  }
+
+  function menuThumbnail(study) {
+    return study ? studyPreview(study, '', true) : ''
+  }
+
+  function menuSearch() {
+    const query = menuQuery.trim().toLowerCase()
+    let found = false
+    for (const group of sheet.querySelectorAll('.pilot-subject-group')) {
+      let groupFound = false
+      const region = group.querySelector('h3').textContent
+      for (const button of group.querySelectorAll('[data-pilot-subject]')) {
+        const subject = button.dataset.pilotSubject
+        const terms = [region, subject, ...menuStudies.get(subject).flatMap(study =>
+          [study.title, study.anatomy?.subject, study.anatomy?.view, study.anatomy?.gender, study.anatomy?.hairLength, study.light]),
+        ...(subject === 'Foundations' ? [foundation.title] : [])]
+        button.hidden = !terms.join(' ').toLowerCase().includes(query)
+        groupFound ||= !button.hidden
+      }
+      group.hidden = !groupFound
+      found ||= groupFound
+    }
+    sheet.querySelector('.pilot-search-empty').hidden = found
+  }
+
+  function menuSubjectButton(subject, preview) {
+    const items = subject === 'Foundations' ? [foundation, ...menuStudies.get(subject)] : menuStudies.get(subject)
+    let done = 0
+    let total = 0
+    for (const study of items) {
+      const count = completion(study)
+      done += count.done
+      total += count.total
+    }
+    return `<button type="button" class="pilot-subject" data-pilot-subject="${esc(subject)}" aria-pressed="${menuSubjectName === subject}"${total ? ` aria-description="${done} of ${total} painting segments complete"` : ''}>
+      <span class="pilot-subject-art">${menuThumbnail(studiesByKey.get(preview)) || menuIcon('m2 5 5 1 5-2 5 2 5-1v15l-5 1-5-2-5 2-5-1V5Zm10 0v14')}</span>
+      <span class="pilot-subject-copy"><strong>${esc(subject)}</strong>${total ? progressBar(done, total) : ''}</span>
+      ${chevron}
+    </button>`
+  }
+
+  function menuSidebar() {
+    const groups = menuGroups.map(([region, subjects], index) => `<section class="pilot-subject-group" aria-labelledby="pilot-region-${index}">
+      <h3 id="pilot-region-${index}">${esc(region)}</h3>
+      ${subjects.map(([subject, preview]) => menuSubjectButton(subject, preview)).join('')}
+    </section>`).join('')
+    return `<aside class="pilot-menu-sidebar" aria-labelledby="pilot-subjects-heading">
+      <div class="pilot-sidebar-heading">
+        <div><h2 id="pilot-subjects-heading">Body parts</h2><button type="button" class="pilot-search-button" data-pilot-search aria-label="Search lesson categories" aria-expanded="${searchOpen}" aria-controls="pilot-subject-search">${searchIcon}</button></div>
+        <input id="pilot-subject-search" class="pilot-subject-search" type="search" aria-label="Search lesson categories" placeholder="Search lessons" value="${esc(menuQuery)}"${searchOpen ? '' : ' hidden'}>
+      </div>
+      <nav class="pilot-subjects" aria-label="Lesson categories">${groups}
+        <p class="pilot-search-empty" role="status" hidden>No matching subjects</p>
+      </nav>
+      <div class="pilot-menu-tools">
+        <button type="button" data-pilot-transfer class="pilot-button">Transfer progress</button>
+      </div>
+    </aside>`
+  }
+
+  function studyTile(study, {showName = true, showDetails = false, active = false} = {}) {
+    const key = study.key ?? study.id
+    const {done, total} = completion(study)
+    const complete = done === total
+    const description = `${done} of ${total} painting segments complete`
+    const label = `View ${study.title} ${study === foundation ? 'drill' : 'lesson'}${study.drill || study === foundation ? '' : `, ${study.light}`}`
+    const details = showDetails && study.anatomy && !study.independent
+      ? [study.anatomy.view, lightCaption(study.light)].filter(Boolean).join(' · ') : ''
+    const artBackground = !showName && ['Ears', 'Nose', 'Cheeks', 'Hair', 'Combined face'].includes(menuSubjectName)
+      ? ` style="background:${esc(study.background)}"` : ''
+    return `<button type="button" class="pilot-study-tile" data-pilot-study="${esc(study === noseStudy ? key : study.id)}" data-pilot-card="${esc(key)}"${study === foundation ? ' data-pilot-start="foundation"' : ''} aria-label="${esc(label)}" aria-description="${description}"${active ? ' aria-current="true"' : ''} title="${esc(study.title)}">
+      <span class="pilot-study-art"${artBackground}>${menuThumbnail(study)}</span>
+      ${showName ? `<span class="pilot-study-name">${esc(study.title)}${details ? `<span class="pilot-study-details">${esc(details)}</span>` : ''}</span>` : ''}
+      ${complete ? '<span class="pilot-study-check" aria-hidden="true">✓</span>' : done ? progressBar(done, total) : ''}
+    </button>`
+  }
+
+  function menuMatrix(items, featured, authoredOrder = false) {
+    const lights = [...new Set(items.map(study => lightCaption(study.anatomy.light)))]
+    const ordered = [...lightingOrder.filter(light => lights.includes(light)), ...lights.filter(light => !lightingOrder.includes(light))]
+    const hasMultipleSubjects = new Set(items.map(study => study.anatomy.subject)).size > 1
+    const rows = new Map()
+    for (const study of items) {
+      const {subject, view, light} = study.anatomy
+      const row = hasMultipleSubjects ? `${subject} · ${view}` : view || subject
+      if (!rows.has(row)) rows.set(row, new Map())
+      const cells = rows.get(row)
+      const column = lightCaption(light)
+      if (!cells.has(column)) cells.set(column, [])
+      cells.get(column).push(study)
+    }
+    const views = [...rows.keys()]
+    const orderedViews = menuSubjectName === 'Ears' ? earViewOrder.filter(view => rows.has(view)) :
+      authoredOrder && !['Cheeks', 'Lips', 'Jaw'].includes(menuSubjectName)
+      ? views : [...viewOrder.filter(view => rows.has(view)), ...views.filter(view => !viewOrder.includes(view))]
+    const matrixClass = {Eyes: ' pilot-eye-matrix', Ears: ' pilot-ear-matrix', Nose: ' pilot-nose-matrix', Cheeks: ' pilot-cheek-matrix',
+      Hair: ' pilot-hair-matrix', 'Combined face': ' pilot-face-matrix', Hands: ' pilot-hand-matrix', Feet: ' pilot-foot-matrix'}[menuSubjectName] ?? ''
+    return `<div class="pilot-matrix-wrap"><table class="pilot-matrix${matrixClass}" aria-label="${esc(menuSubjectName)} studies" style="--pilot-columns:${ordered.length}">
+      <thead><tr><td></td>${ordered.map(light => `<th scope="col"><span>${lightingIcons[light] ?? ''}${esc(light)}</span></th>`).join('')}</tr></thead>
+      <tbody>${orderedViews.map(view => `<tr><th scope="row">${esc(view)}</th>
+        ${ordered.map(light => {
+          const cell = rows.get(view).get(light) ?? []
+          return `<td>${cell.map(study => studyTile(study, {showName: cell.length > 1, active: study === featured})).join('')}</td>`
+        }).join('')}
+      </tr>`).join('')}</tbody>
+    </table></div>`
+  }
+
+  function menuTiles(items, featured) {
+    return items.length ? `<div class="pilot-menu-gallery">${items.map(study =>
+      studyTile(study, {showDetails: true, active: study === featured})).join('')}</div>` : ''
+  }
+
+  function menuCheckpointLinks(items) {
+    return items.length ? `<div class="pilot-checkpoints">${items.map(study => {
+      const {done, total} = completion(study)
+      return `<button type="button" class="pilot-checkpoint-link" data-pilot-card="${esc(study.key)}" data-pilot-study="${esc(study.id)}" aria-description="${done} of ${total} painting segments complete">
+        ${checkpointIcon}<strong>${esc(study.title)}</strong>${done === total ? '<span class="pilot-study-check" aria-hidden="true">✓</span>' : ''}${chevron}
+      </button>`
+    }).join('')}</div>` : ''
+  }
+
+  function continueBanner(featured, current, matrix) {
+    if (!featured) return ''
+    const study = featured
+    const repaint = study !== foundation && studyProgress(study).repaint
+    const steps = study === foundation ? [foundation] : applicableSegments(study, repaint ? 'repaint' : 'guided')
+    const step = current ? steps.findIndex(segment => segment.id === current.id) + 1 : 1
+    const view = study.anatomy?.view
+    const title = view && matrix && study.anatomy.subject === menuSubjectName && !study.checkpoint
+      ? `${view} view · ${lightCaption(study.anatomy.light)}` : study.title
+    const action = current
+      ? study === progress.active ? 'data-pilot-resume' : `data-pilot-resume-study="${esc(study.key)}"`
+      : `data-pilot-start="${esc(study.key ?? study.id)}"`
+    return `<div class="pilot-menu-continue">
+      <span class="pilot-continue-art"${['Hair', 'Combined face'].includes(menuSubjectName) ? ` style="background:${esc(study.background)}"` : ''}>${menuThumbnail(study)}</span>
+      <div><strong>${esc(title)}</strong><span>${step ? `Step ${step} of ${steps.length}` : esc(stageName(current))}</span></div>
+      <button type="button" class="pilot-button pilot-primary" ${action}>${current ? repaint ? 'Continue repaint' : 'Continue' : 'Open lesson'} <span aria-hidden="true">→</span></button>
+    </div>`
+  }
+
+  function renderMenuContent() {
+    const subject = menuSubjectName
+    const studiesInGroup = menuStudies.get(subject)
+    const genders = ['Female', 'Male'].filter(gender => studiesInGroup.some(study => study.anatomy?.gender === gender))
+    const gender = menuGenders.get(subject) ?? genders[0]
+    const hairLengths = subject === 'Hair' ? ['Short', 'Long'].filter(length =>
+      studiesInGroup.some(study => study.anatomy?.hairLength === length)) : []
+    const items = (subject === 'Foundations' ? [foundation, ...studiesInGroup] : studiesInGroup).filter(study =>
+      (genders.length < 2 || !study.anatomy?.gender || study.anatomy.gender === gender) &&
+      (hairLengths.length < 2 || !study.anatomy?.hairLength || study.anatomy.hairLength === menuHairLength))
+    const regular = items.filter(study => !study.checkpoint)
+    const checkpoints = items.filter(study => study.checkpoint)
+    const gridStudies = regular.filter(study => anatomyGridKeys.has(study.key))
+    const hasGrid = gridStudies.length > 0
+    const isCombined = combinedMenuSubjects.has(subject) && !hasGrid
+    const matrix = hasGrid || matrixMenuSubjects.has(subject)
+    const primary = hasGrid ? gridStudies : isCombined ? items : regular
+    const additional = hasGrid ? items.filter(study => !anatomyGridKeys.has(study.key)) : []
+    const lessons = subject === 'Hair' && hasGrid ? gridStudies : isCombined ? items : regular.length ? regular : checkpoints
+    const finished = items.filter(study => {
+      const {done, total} = completion(study)
+      return done === total
     })
-    clear.addEventListener('click', () => {
-      for (const {key} of filters) shelfFilters[key] = ''
-      update()
-      selects[0].focus({preventScroll: true})
-    })
-    update()
+    const inProgress = study => study === foundation
+      ? progress.active === foundation : Boolean(studyProgress(study).current)
+    const active = items.includes(progress.active) && inProgress(progress.active) ? progress.active : undefined
+    const resuming = active ?? items.find(study => inProgress(study) && !finished.includes(study))
+    const featured = resuming ?? primary.find(study => !finished.includes(study)) ??
+      regular.find(study => !finished.includes(study))
+    const current = resuming === foundation ? foundation : resuming && findSegment(resuming, studyProgress(resuming).current)
+    const heading = `<div class="pilot-menu-heading">
+      <div><h2 id="pilot-menu-heading" tabindex="-1">${esc(subject)}</h2>
+        ${lessons.length ? `<p>${lessons.filter(study => finished.includes(study)).length} of ${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}</p>` : ''}</div>
+      ${genders.length > 1 ? `<div class="pilot-genders" role="group" aria-label="Study models">${genders.map(option =>
+        `<button type="button" data-pilot-gender="${option}" aria-pressed="${option === gender}">${option}</button>`).join('')}</div>` : ''}
+      ${hairLengths.length > 1 ? `<div class="pilot-genders" role="group" aria-label="Hair length">${hairLengths.map(option =>
+        `<button type="button" data-pilot-hair-length="${option}" aria-pressed="${option === menuHairLength}">${option}</button>`).join('')}</div>` : ''}
+    </div>`
+    const gallery = subject === 'Saved practice'
+      ? `<section class="pilot-saved" aria-label="Saved painting exercises">${progress.stars.size ? `<ul>${[...progress.stars].map(source =>
+        `<li><button type="button" class="pilot-button" data-pilot-saved="${esc(source.key)}">${esc(source === blendSource ? foundation.title : `${sourceTitle(source)} · ${source.segment.title}`)}</button>
+        ${starButton(source)}</li>`).join('')}</ul>` : '<p>Save an exercise while painting to find it here.</p>'}</section>`
+      : matrix
+        ? menuMatrix(primary, featured, hasGrid)
+        : menuTiles(primary, featured)
+    const links = isCombined ? '' : menuCheckpointLinks(hasGrid
+      ? checkpoints.filter(study => anatomyGridKeys.has(study.key)) : checkpoints)
+    const extras = additional.length ? `<section class="pilot-menu-extras" aria-labelledby="pilot-extras-heading">
+      <h3 id="pilot-extras-heading">Additional studies</h3>
+      ${menuTiles(additional.filter(study => !study.checkpoint), featured)}
+      ${menuCheckpointLinks(additional.filter(study => study.checkpoint))}
+    </section>` : ''
+    const globalResume = progress.active !== resuming && inProgress(progress.active)
+      ? `<button type="button" class="pilot-menu-resume-link pilot-button" data-pilot-resume>Continue ${esc(progress.active.title)} <span aria-hidden="true">→</span></button>` : ''
+    const content = sheet.querySelector('.pilot-menu-content')
+    content.innerHTML = `${heading}${continueBanner(featured, current, matrix && primary.includes(featured))}${gallery}${links}${extras}${globalResume}`
+    content.scrollTop = menuScroll.get(subject) ?? 0
+    prepareStudyPreviews()
+  }
+
+  function rememberMenuScroll() {
+    const sidebar = sheet.querySelector('.pilot-menu-sidebar')
+    const content = sheet.querySelector('.pilot-menu-content')
+    if (sidebar) sidebarScroll = sidebar.scrollTop
+    if (content) menuScroll.set(menuSubjectName, content.scrollTop)
+  }
+
+  function showSelectedSubject({showRegion = false} = {}) {
+    const selected = sheet.querySelector('[data-pilot-subject][aria-pressed="true"]')
+    if (showRegion) selected?.closest('.pilot-subject-group').scrollIntoView({block: 'start'})
+    selected?.scrollIntoView({block: 'nearest'})
+  }
+
+  function chooseMenuSubject(subject) {
+    rememberMenuScroll()
+    menuSubjectName = subject
+    for (const button of sheet.querySelectorAll('[data-pilot-subject]')) {
+      button.setAttribute('aria-pressed', button.dataset.pilotSubject === subject)
+    }
+    renderMenuContent()
   }
 
   function showMenu() {
-    if (nav.screen === 'menu') shelfScroll = sheet.scrollTop
+    if (nav.screen === 'menu') rememberMenuScroll()
     nav.segment = null
     nav.mode = 'guided'
     setScreen('menu')
-    const active = progress.active
-    const {current, repaint} = active === foundation ? {} : studyProgress(active)
-    const previous = active === foundation ? foundation : findSegment(active, current)
-    sheet.innerHTML = `<div class="pilot-page">
-      <div class="pilot-shelf-heading"><h2 tabindex="-1">Painting lessons</h2>
-      <button type="button" data-pilot-transfer class="pilot-button">Transfer progress</button></div>
-      ${previous ? `<div class="pilot-row pilot-continue"><button type="button" class="pilot-list-link" data-pilot-resume><strong>Continue${repaint ? ' repaint' : ''}</strong><span>${previous === foundation ? esc(foundation.title) : `${esc(active.title)} · ${esc(stageName(previous))}`} <span aria-hidden="true">→</span></span></button>
-      ${repaint || active.checkpoint ? `<button type="button" class="pilot-button" data-pilot-start="${active.checkpoint ? 'checkpoint-outline' : 'repaint'}" data-pilot-study-id="${active.key}">Start from outline</button>` : ''}</div>` : ''}
-      ${progress.stars.size ? `<section class="pilot-saved"><h3>Saved practice</h3><ul>${[...progress.stars].map(source =>
-        `<li><button type="button" class="pilot-button" data-pilot-saved="${esc(source.key)}">${esc(source === blendSource ? foundation.title : `${sourceTitle(source)} · ${source.segment.title}`)}</button>
-        ${starButton(source)}</li>`).join('')}</ul></section>` : ''}
-      <div class="pilot-filters" role="group" aria-label="Filter lessons">
-        ${filters.map(({key, label, all, choices}) => `<label>${label}<select name="${key}"><option value="">${all}</option>${choices.map(choice =>
-          `<option value="${esc(choice)}">${esc(choice)}</option>`).join('')}</select></label>`).join('')}
-        <button type="button" class="pilot-button">Clear filters</button>
-        <span role="status"></span>
-      </div>
-      <nav class="pilot-unit-nav" aria-label="Lesson units">${units.map((unit, index) =>
-        `<a href="#paint-unit-${index}" class="pilot-button">${esc(unit)}</a>`).join('')}</nav>
-      <div class="pilot-units">
-        ${units.map((unit, index) => `<section class="pilot-unit" id="paint-unit-${index}" data-unit="${esc(unit)}" aria-labelledby="paint-unit-heading-${index}">
-        <h2 id="paint-unit-heading-${index}" tabindex="-1">${esc(unit)}</h2>
-        <div class="pilot-library">
-        ${unit === 'Foundations' ? `
-        ${studyCard(brushControlStudy)}
-        <article class="pilot-lesson-card">
-          <button type="button" class="pilot-card-art pilot-swatch" data-pilot-card="foundation" aria-label="View ${foundation.title} drill">${image(foundation.target, 'Peach and mauve swatches with a softened join', true)}</button>
-          <div class="pilot-card-copy"><p class="pilot-kicker">Foundations</p><h3>${foundation.title}</h3>
-          <p>${foundationComplete() ? '✓ Complete' : 'Practice softening the join between two colors.'}</p>
-          <button type="button" class="pilot-button" data-pilot-start="foundation">${foundationComplete() ? 'Replay drill' : 'Open drill'}</button></div>
-        </article>` : ''}
-        ${studies.filter(study => study.unit === unit && study !== brushControlStudy).map(studyCard).join('')}
-        </div></section>`).join('')}
-      </div>
+    const {completed, total} = paintingProgress(serializeProgress(progress))
+    const percentage = Math.round(completed / total * 100)
+    courseProgress.innerHTML = `${progressBar(completed, total)}<span>${percentage}% complete</span>`
+    sheet.innerHTML = `<div class="pilot-menu">${menuSidebar()}
+      <section class="pilot-menu-content" aria-labelledby="pilot-menu-heading"></section>
     </div>`
-    bindShelfFilters()
-    sheet.querySelector('.pilot-unit-nav').addEventListener('click', event => {
-      const link = event.target.closest('a')
-      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      event.preventDefault()
-      const section = sheet.querySelector(link.hash)
-      section.querySelector('h2').focus({preventScroll: true})
-      section.scrollIntoView({block: 'start'})
+    if (offline) sheet.querySelector('.pilot-menu-tools').append(offline)
+    const search = sheet.querySelector('.pilot-subject-search')
+    search.addEventListener('input', () => {
+      menuQuery = search.value
+      menuSearch()
     })
-    sheet.scrollTop = shelfScroll
-    const returnCard = shelfStudy && sheet.querySelector(`[data-pilot-card="${shelfStudy}"]`)
-    if (returnCard) {
-      returnCard.focus({preventScroll: true})
-      returnCard.scrollIntoView({block: 'nearest'})
-    } else focusTitle()
+    renderMenuContent()
+    menuSearch()
+    const sidebar = sheet.querySelector('.pilot-menu-sidebar')
+    if (sidebarScroll === undefined) showSelectedSubject({showRegion: true})
+    else sidebar.scrollTop = sidebarScroll
+    const returnButton = shelfStudy
+      ? [...sheet.querySelectorAll('[data-pilot-card]')].find(button => button.dataset.pilotCard === shelfStudy)
+      : shelfReturn && sheet.querySelector(shelfReturn)
+    if (returnButton) {
+      returnButton.focus({preventScroll: true})
+      returnButton.scrollIntoView({block: 'nearest'})
+    } else sheet.querySelector('#pilot-menu-heading').focus({preventScroll: true})
   }
+
 
   function showIntro(study = nav.study, {fresh = true} = {}) {
     nav.study = study
@@ -566,16 +853,28 @@ export async function mountPilot(api, {progressKey = paintingProgressKey} = {}) 
     const lightView = study.independent ? null : study.segments.flatMap(segment => segment.analysis ?? []).find(view => /light/i.test(view.label))
     const caption = study.independent ? study.preview.prediction?.label ?? 'Painting brief' : 'Finished study'
     const alt = study.independent ? study.preview.prediction?.alt ?? caption : caption
+    const {done, total} = completion(study)
+    const {current, repaint} = studyProgress(study)
+    const previous = findSegment(study, current)
+    const first = firstUnfinished(study)
     sheet.innerHTML = `<div class="pilot-page pilot-intro">
-      <figure><button type="button" class="pilot-card-art" data-pilot-intro-image="target" aria-label="Enlarge ${esc(caption.toLowerCase())}">${image(previewImage(study), alt)}</button><figcaption>${esc(caption)}</figcaption></figure>
+      <figure><button type="button" class="pilot-card-art" data-pilot-intro-image="target" aria-label="Enlarge ${esc(caption.toLowerCase())}">${studyPreview(study, alt)}</button><figcaption>${esc(caption)}</figcaption></figure>
       <div><p class="pilot-kicker">${esc(study.light)}</p><h2 tabindex="-1">${esc(study.title)}</h2>
       <p>${esc(study.intro)}</p>
+      <p>${done} of ${total} painting segments complete</p>
       ${study.checkpoint ? '<p>Your painting carries forward through each step.</p>' : ''}
       <div class="pilot-row">
       ${lightView ? '<button type="button" class="pilot-button" data-pilot-intro-image="light">Light direction</button>' : ''}
-      </div><button type="button" class="pilot-button pilot-primary" data-pilot-start="guided">Begin painting <span aria-hidden="true">→</span></button>
+      </div><div class="pilot-row">
+      <button type="button" class="pilot-button pilot-primary" data-pilot-start="guided">Begin painting <span aria-hidden="true">→</span></button>
+      ${done === total ? '<button type="button" class="pilot-button" data-pilot-start="practice">Practice</button>' : ''}
+      ${previous && (study.checkpoint || repaint) ? `<button type="button" class="pilot-button" data-pilot-start="${study.checkpoint ? 'checkpoint-outline' : 'repaint'}">Start from outline</button>` : ''}
+      </div>
+      ${previous ? `<button type="button" class="pilot-list-link" data-pilot-resume-study="${esc(study.key)}"><strong>Continue${repaint ? ' repaint' : ''}</strong><span>${esc(stageName(previous))} <span aria-hidden="true">→</span></span></button>` : ''}
+      ${first && done ? `<button type="button" class="pilot-list-link" data-pilot-jump="${esc(first.id)}"><strong>First unfinished</strong><span>${esc(stageName(first))} <span aria-hidden="true">→</span></span></button>` : ''}
       </div></div>`
     sheet.querySelector('[data-pilot-intro-image="light"]')?.addEventListener('click', () => enlarge(lightView.image, lightView.label))
+    prepareStudyPreviews()
     focusTitle()
   }
 
@@ -1017,7 +1316,46 @@ export async function mountPilot(api, {progressKey = paintingProgressKey} = {}) 
     const {dataset} = button
     const segment = nav.segment
     const study = studiesByKey.get(dataset.pilotStudyId) ?? nav.study
-    if (nav.screen === 'menu') shelfStudy = button.closest('.pilot-lesson-card')?.querySelector('[data-pilot-card]')?.dataset.pilotCard
+    if (nav.screen === 'menu') {
+      if ('pilotSearch' in dataset) {
+        searchOpen = !searchOpen
+        const search = sheet.querySelector('.pilot-subject-search')
+        button.setAttribute('aria-expanded', searchOpen)
+        search.hidden = !searchOpen
+        if (searchOpen) search.focus()
+        else {
+          menuQuery = search.value = ''
+          menuSearch()
+          showSelectedSubject()
+        }
+        return
+      }
+      if ('pilotSubject' in dataset) {
+        chooseMenuSubject(dataset.pilotSubject)
+        return
+      }
+      if ('pilotGender' in dataset) {
+        menuGenders.set(menuSubjectName, dataset.pilotGender)
+        menuScroll.delete(menuSubjectName)
+        renderMenuContent()
+        sheet.querySelector(`[data-pilot-gender="${dataset.pilotGender}"]`).focus({preventScroll: true})
+        return
+      }
+      if ('pilotHairLength' in dataset) {
+        menuHairLength = dataset.pilotHairLength
+        menuScroll.delete(menuSubjectName)
+        renderMenuContent()
+        sheet.querySelector(`[data-pilot-hair-length="${menuHairLength}"]`).focus({preventScroll: true})
+        return
+      }
+      if ('pilotCard' in dataset || 'pilotStart' in dataset || 'pilotResume' in dataset ||
+          'pilotResumeStudy' in dataset || 'pilotSaved' in dataset) {
+        shelfStudy = dataset.pilotCard
+        const attribute = [...button.attributes].find(item => ['data-pilot-start', 'data-pilot-resume',
+          'data-pilot-resume-study', 'data-pilot-saved'].includes(item.name))
+        shelfReturn = attribute ? `[${attribute.name}="${CSS.escape(attribute.value)}"]` : undefined
+      }
+    }
     if (button === lessons || 'pilotLeave' in dataset) leave()
     else if ('pilotLeaveConfirm' in dataset) discard()
     else if ('segment' in dataset) jump(dataset.segment, nav.mode)

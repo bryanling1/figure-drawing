@@ -36,6 +36,7 @@ function cropStudy([x, y, width, height], spec) {
 export const figure = [
   cropStudy([0, 0, 420, 336], {
     key: 'chest',
+    gender: 'Male',
     title: 'Chest and pectorals',
     subject: 'Chest',
     view: 'Front',
@@ -114,6 +115,7 @@ export const figure = [
   }),
   cropStudy([428, 0, 344, 336], {
     key: 'fitted-top',
+    gender: 'Female',
     title: 'Torso in a fitted top',
     subject: 'Torso',
     view: 'Three-quarter',
@@ -656,6 +658,7 @@ export const figure = [
   }),
   cropStudy([44, 674, 280, 348], {
     key: 'hip-tilt',
+    gender: 'Female',
     title: 'Hip tilt',
     subject: 'Hip',
     view: 'Three-quarter',
@@ -739,6 +742,7 @@ export const figure = [
   }),
   cropStudy([452, 674, 260, 348], {
     key: 'thigh',
+    gender: 'Male',
     title: 'Front thigh',
     subject: 'Thigh',
     view: 'Front',
@@ -817,6 +821,7 @@ export const figure = [
   }),
   cropStudy([820, 674, 280, 348], {
     key: 'calf',
+    gender: 'Female',
     title: 'Calf and heel',
     subject: 'Calf',
     view: 'Back',
@@ -890,6 +895,7 @@ export const figure = [
   }),
   cropStudy([1184, 674, 336, 348], {
     key: 'shin',
+    gender: 'Male',
     title: 'Shin and ankle',
     subject: 'Shin',
     view: 'Three-quarter',
